@@ -100,9 +100,7 @@ export class CaptionManager {
 
   saveCaptionPreferences() {
     const trackIndex =
-      this.currentTrack != null
-        ? this.tracks.findIndex((t) => t === this.currentTrack)
-        : undefined;
+      this.currentTrack != null ? this.tracks.findIndex((t) => t === this.currentTrack) : undefined;
     const trackLanguage = this.currentTrack?.language;
 
     this.storage.saveCaptionPreferences({
@@ -159,7 +157,11 @@ export class CaptionManager {
 
     if (this._hasSavedCaptionDisplayPreference()) {
       this.applySavedCaptionDisplayState();
-    } else if (this.player.options.captionsDefault && this.tracks.length > 0 && !this.currentTrack) {
+    } else if (
+      this.player.options.captionsDefault &&
+      this.tracks.length > 0 &&
+      !this.currentTrack
+    ) {
       // Only enable captions via captionsDefault if no default track was found
       // (loadTracks() already enables tracks with the default attribute)
       this.enable();
