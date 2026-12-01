@@ -5,7 +5,32 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.2.30] - 2026-12-01
+
+### Added
+
+- Demo page `demo/single-player-video-sign-main.html`: WWA sample with
+  `signLanguageDisplayMode: "main"` and `wwa_sign_640x480_small.mp4` (mpc-vidply
+  Einzel Video Überlagerung parity), linked from the demo hub.
+- README, USAGE, Users-Guide, and accessibility test plans: sign main view, MP4/WebM variants.
+- **`signLanguageMediaSources`**: MP4 + WebM (or more) progressive variants for
+  sign video in PiP and main-view mode; HTML shorthand
+  `data-sign-language-src-webm` with `data-sign-language-src`. Multi-language
+  sign uses `data-sign-language-src-en-webm` (etc.) →
+  `signLanguageMediaSourcesByLang`. mpc-vidply passes every FAL `sign_language`
+  file as format variants.
+
+### Fixed
+
+- Sign language **main view** (source swap): preserve the user’s mute preference and keep
+  `player.state.muted` in sync with the `<video>` element so sign-track audio is audible
+  when unmuted (controls no longer show “unmuted” while playback stays silent).
+- Download button follows the **sign language main-view** source (not the original main file).
+- Caption **on/off and track choice** persist in `localStorage` with caption style prefs.
+
+### Changed
+
+- Restoring saved caption display prefs overrides `captionsDefault` and HTML `default` tracks.
 
 ## [1.2.29] - 2026-11-18
 
@@ -1125,6 +1150,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial release of the vidply accessible media player.
 
+[1.2.30]: https://github.com/MatthiasPeltzer/vidply/compare/v1.2.29...v1.2.30
 [1.2.29]: https://github.com/MatthiasPeltzer/vidply/compare/v1.2.28...v1.2.29
 [1.2.28]: https://github.com/MatthiasPeltzer/vidply/compare/v1.2.27...v1.2.28
 [1.2.27]: https://github.com/MatthiasPeltzer/vidply/compare/v1.2.26...v1.2.27
