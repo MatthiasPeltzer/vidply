@@ -1,5 +1,10 @@
 import type { Player } from '../core/Player.js';
 
+export interface SignLanguageMediaSource {
+  src: string;
+  type?: string;
+}
+
 export interface KeyboardShortcuts {
   'play-pause'?: string[];
   'volume-up'?: string[];
@@ -168,6 +173,10 @@ export interface PlayerOptions {
   signLanguagePosition: 'bottom-right' | 'bottom-left' | 'top-right' | 'top-left';
   signLanguageDisplayMode: 'pip' | 'main' | 'both';
   signLanguageSources?: Record<string, string>;
+  /** Progressive sign video variants (e.g. MP4 + WebM) for native `<source>` fallback. */
+  signLanguageMediaSources?: SignLanguageMediaSource[];
+  /** Format fallbacks per locale when using `signLanguageSources`. */
+  signLanguageMediaSourcesByLang?: Record<string, SignLanguageMediaSource[]>;
 
   // Transcripts
   transcript: boolean;

@@ -496,6 +496,7 @@ Overlay a sign language interpreter video synchronized with the main video:
   data-vidply
   src="main-video.mp4"
   data-sign-language-src="sign-language-video.mp4"
+  data-sign-language-src-webm="sign-language-video.webm"
   data-sign-language-position="bottom-right"
 ></video>
 ```
@@ -503,6 +504,10 @@ Overlay a sign language interpreter video synchronized with the main video:
 ```javascript
 const player = new Player('#video', {
   signLanguageSrc: 'path/to/sign-language-video.mp4',
+  signLanguageMediaSources: [
+    { src: 'path/to/sign-language-video.mp4', type: 'video/mp4' },
+    { src: 'path/to/sign-language-video.webm', type: 'video/webm' }
+  ],
   signLanguageButton: true,
   signLanguagePosition: 'bottom-right' // Options: 'bottom-right', 'bottom-left', 'top-right', 'top-left'
 });
@@ -527,7 +532,9 @@ You can provide multiple sign language videos for different languages. The playe
   data-vidply
   src="main-video.mp4"
   data-sign-language-src-en="sign-language-en.mp4"
+  data-sign-language-src-en-webm="sign-language-en.webm"
   data-sign-language-src-de="sign-language-de.mp4"
+  data-sign-language-src-de-webm="sign-language-de.webm"
   data-sign-language-src-es="sign-language-es.mp4"
   data-sign-language-position="bottom-right"
 ></video>

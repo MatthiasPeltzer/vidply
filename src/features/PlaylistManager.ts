@@ -44,6 +44,7 @@ type PlaylistTrack = {
   audioDescriptionDuration?: number | string | null;
   signLanguageSrc?: string | null;
   signLanguageSources?: Record<string, string>;
+  signLanguageMediaSources?: import('../types/options.js').SignLanguageMediaSource[];
   duration?: number | string | null;
   title?: string;
   artist?: string;
@@ -352,7 +353,8 @@ export class PlaylistManager {
       poster: track.poster,
       audioDescriptionSrc: track.audioDescriptionSrc || null,
       audioDescriptionDuration: track.audioDescriptionDuration || null,
-      signLanguageSrc: track.signLanguageSrc || null
+      signLanguageSrc: track.signLanguageSrc || null,
+      signLanguageMediaSources: track.signLanguageMediaSources || []
     });
 
     this.player = new this.PlayerClass(mediaElement, playerOptions);
@@ -428,7 +430,8 @@ export class PlaylistManager {
       poster: track.poster,
       tracks: track.tracks || [],
       audioDescriptionSrc: track.audioDescriptionSrc || null,
-      signLanguageSrc: track.signLanguageSrc || null
+      signLanguageSrc: track.signLanguageSrc || null,
+      signLanguageMediaSources: track.signLanguageMediaSources || []
     };
 
     // Await load so embed renderers (YouTube/Vimeo/SoundCloud) finish init
@@ -1456,7 +1459,8 @@ export class PlaylistManager {
         tracks: track.tracks || [],
         audioDescriptionSrc: track.audioDescriptionSrc || null,
         signLanguageSrc: track.signLanguageSrc || null,
-        signLanguageSources: track.signLanguageSources || {}
+        signLanguageSources: track.signLanguageSources || {},
+        signLanguageMediaSources: track.signLanguageMediaSources || []
       });
 
       if (loadGeneration !== this._trackLoadGeneration) {
@@ -1521,8 +1525,10 @@ export class PlaylistManager {
       this.player.audioDescriptionSrc = track.audioDescriptionSrc || null;
       this.player.signLanguageSrc = track.signLanguageSrc || null;
       this.player.signLanguageSources = track.signLanguageSources || {};
+      this.player.signLanguageMediaSources = track.signLanguageMediaSources || [];
       this.player.options.signLanguageSrc = track.signLanguageSrc || null;
       this.player.options.signLanguageSources = track.signLanguageSources || {};
+      this.player.options.signLanguageMediaSources = track.signLanguageMediaSources || [];
 
       // Fill duration early for UI (progress/time display) without loading media
       if (track.duration && Number(track.duration) > 0) {
@@ -1726,7 +1732,8 @@ export class PlaylistManager {
       tracks: track.tracks || [],
       audioDescriptionSrc: track.audioDescriptionSrc || null,
       signLanguageSrc: track.signLanguageSrc || null,
-      signLanguageSources: track.signLanguageSources || {}
+      signLanguageSources: track.signLanguageSources || {},
+      signLanguageMediaSources: track.signLanguageMediaSources || []
     };
 
     try {

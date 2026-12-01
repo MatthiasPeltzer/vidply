@@ -38,6 +38,7 @@ export interface PlaylistTrack {
     audioDescription?: string;
     signLanguage?: string;
     signLanguageSources?: Record<string, string>;
+    signLanguageMediaSources?: import('./options.js').SignLanguageMediaSource[];
     [key: string]: unknown;
 }
 /**

@@ -4,6 +4,7 @@
  */
 import { DraggableResizable } from '../utils/DraggableResizable.js';
 import type { Player } from './Player.js';
+import type { SignLanguageMediaSource } from '../types/options.js';
 /**
  * Bag of player-event handlers the sign-language overlay binds to so it
  * can mirror the main player's playback state.
@@ -70,6 +71,18 @@ export declare class SignLanguageManager {
      */
     static resolveSrc(player: Player): string | null;
     static resolveSources(player: Player): Record<string, string>;
+    /**
+     * Progressive format variants for a single sign track (MP4 + WebM, …).
+     * Language-specific `signLanguageSources` stays one URL per locale.
+     */
+    static resolveMediaSources(player: Player): SignLanguageMediaSource[];
+    static normalizeMediaSources(input: unknown): SignLanguageMediaSource[];
+    static inferVideoTypeFromUrl(url: string): string;
+    _playbackSourcesForUrl(url: string | null, includeFormatVariants: boolean): SignLanguageMediaSource[];
+    _playbackSourcesForLanguage(langCode: string | null, primaryUrl: string | null): SignLanguageMediaSource[];
+    _resolveSignPlaybackSources(hasMultipleSources: boolean, url: string | null, langCode: string | null): SignLanguageMediaSource[];
+    _createSourceElements(sources: SignLanguageMediaSource[]): HTMLSourceElement[];
+    _mountSignSourcesOnVideo(video: HTMLVideoElement, sources: SignLanguageMediaSource[]): void;
     /**
      * Check if sign language is available
      */
@@ -145,7 +158,7 @@ export declare class SignLanguageManager {
     /**
      * Create video element
      */
-    _createVideo(src: string | null): void;
+    _createVideo(sources: SignLanguageMediaSource[]): void;
     /**
      * Create resize handles
      */

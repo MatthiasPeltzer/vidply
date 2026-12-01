@@ -27,7 +27,7 @@ import {
 } from "./vidply.chunk-KZM3O7JJ.js";
 import {
   CaptionManager
-} from "./vidply.chunk-YWIHRJHC.js";
+} from "./vidply.chunk-LLAZG5LV.js";
 import {
   StorageManager
 } from "./vidply.chunk-36TRBGN4.js";
@@ -3115,9 +3115,11 @@ var ControlBar = class {
     const manager = this.player.signLanguageManager;
     let url = "";
     if (manager?.inMainView) {
-      if (manager.currentLanguage && manager.sources[manager.currentLanguage]) {
-        url = manager.sources[manager.currentLanguage];
-      } else if (manager.src) {
+      const lang = manager.currentLanguage;
+      const fromSources = lang && typeof manager.sources[lang] === "string" ? manager.sources[lang] : "";
+      if (fromSources) {
+        url = fromSources;
+      } else if (typeof manager.src === "string" && manager.src) {
         url = manager.src;
       }
     }
@@ -7199,14 +7201,14 @@ var SignLanguageManagerModule = null;
 var FloatingPlayerManagerModule = null;
 async function loadAudioDescriptionManager() {
   if (!AudioDescriptionManagerModule) {
-    const module = await import("./vidply.AudioDescriptionManager-VBDUZWPF.js");
+    const module = await import("./vidply.AudioDescriptionManager-XN5LAK2N.js");
     AudioDescriptionManagerModule = module.AudioDescriptionManager;
   }
   return AudioDescriptionManagerModule;
 }
 async function loadSignLanguageManager() {
   if (!SignLanguageManagerModule) {
-    const module = await import("./vidply.SignLanguageManager-NJMYLJHV.js");
+    const module = await import("./vidply.SignLanguageManager-IJS6DFRL.js");
     SignLanguageManagerModule = module.SignLanguageManager;
   }
   return SignLanguageManagerModule;
@@ -7354,6 +7356,8 @@ var Player = class _Player extends EventEmitter {
   signLanguageSettingsMenu = null;
   signLanguageSettingsMenuVisible = false;
   signLanguageSources = {};
+  signLanguageMediaSources = [];
+  signLanguageMediaSourcesByLang = {};
   signLanguageSrc = null;
   signLanguageVideo = null;
   signLanguageWrapper = null;
@@ -7512,6 +7516,9 @@ var Player = class _Player extends EventEmitter {
       // Position: 'bottom-right', 'bottom-left', 'top-right', 'top-left'
       signLanguageDisplayMode: "both",
       // Display mode: 'pip' (overlay), 'main' (source swap), 'both'
+      signLanguageMediaSources: [],
+      // Format fallbacks for sign video (MP4 + WebM, …)
+      signLanguageMediaSourcesByLang: {},
       // Transcripts
       transcript: false,
       transcriptPosition: "external",
@@ -7647,6 +7654,8 @@ var Player = class _Player extends EventEmitter {
     this.audioDescriptionSrc = this.options.audioDescriptionSrc;
     this.signLanguageSrc = this.options.signLanguageSrc;
     this.signLanguageSources = this.options.signLanguageSources || {};
+    this.signLanguageMediaSources = this.options.signLanguageMediaSources || [];
+    this.signLanguageMediaSourcesByLang = this.options.signLanguageMediaSourcesByLang || {};
     this.currentSignLanguage = null;
     this.signLanguageVideo = null;
     this.audioDescriptionSourceElement = null;
@@ -8934,8 +8943,12 @@ var Player = class _Player extends EventEmitter {
       this.audioDescriptionSrc = config.audioDescriptionSrc || null;
       this.signLanguageSrc = config.signLanguageSrc || null;
       this.signLanguageSources = config.signLanguageSources || {};
+      this.signLanguageMediaSources = config.signLanguageMediaSources || [];
+      this.signLanguageMediaSourcesByLang = config.signLanguageMediaSourcesByLang || {};
       this.options.signLanguageSrc = config.signLanguageSrc || null;
       this.options.signLanguageSources = config.signLanguageSources || {};
+      this.options.signLanguageMediaSources = config.signLanguageMediaSources || [];
+      this.options.signLanguageMediaSourcesByLang = config.signLanguageMediaSourcesByLang || {};
       this.originalSrc = config.src;
       if (this.audioDescriptionManager) {
         this.audioDescriptionManager.updateSources(config.audioDescriptionSrc);
@@ -10503,7 +10516,8 @@ var PlaylistManager = class _PlaylistManager {
       poster: track.poster,
       audioDescriptionSrc: track.audioDescriptionSrc || null,
       audioDescriptionDuration: track.audioDescriptionDuration || null,
-      signLanguageSrc: track.signLanguageSrc || null
+      signLanguageSrc: track.signLanguageSrc || null,
+      signLanguageMediaSources: track.signLanguageMediaSources || []
     });
     this.player = new this.PlayerClass(mediaElement, playerOptions);
     this.player.playlistManager = this;
@@ -10555,7 +10569,8 @@ var PlaylistManager = class _PlaylistManager {
       poster: track.poster,
       tracks: track.tracks || [],
       audioDescriptionSrc: track.audioDescriptionSrc || null,
-      signLanguageSrc: track.signLanguageSrc || null
+      signLanguageSrc: track.signLanguageSrc || null,
+      signLanguageMediaSources: track.signLanguageMediaSources || []
     };
     await this.player.load({
       ...loadConfig
@@ -11352,7 +11367,8 @@ var PlaylistManager = class _PlaylistManager {
         tracks: track.tracks || [],
         audioDescriptionSrc: track.audioDescriptionSrc || null,
         signLanguageSrc: track.signLanguageSrc || null,
-        signLanguageSources: track.signLanguageSources || {}
+        signLanguageSources: track.signLanguageSources || {},
+        signLanguageMediaSources: track.signLanguageMediaSources || []
       });
       if (loadGeneration !== this._trackLoadGeneration) {
         return;
@@ -11399,8 +11415,10 @@ var PlaylistManager = class _PlaylistManager {
       this.player.audioDescriptionSrc = track.audioDescriptionSrc || null;
       this.player.signLanguageSrc = track.signLanguageSrc || null;
       this.player.signLanguageSources = track.signLanguageSources || {};
+      this.player.signLanguageMediaSources = track.signLanguageMediaSources || [];
       this.player.options.signLanguageSrc = track.signLanguageSrc || null;
       this.player.options.signLanguageSources = track.signLanguageSources || {};
+      this.player.options.signLanguageMediaSources = track.signLanguageMediaSources || [];
       if (track.duration && Number(track.duration) > 0) {
         this.player.state.duration = Number(track.duration);
       }
@@ -11538,7 +11556,8 @@ var PlaylistManager = class _PlaylistManager {
       tracks: track.tracks || [],
       audioDescriptionSrc: track.audioDescriptionSrc || null,
       signLanguageSrc: track.signLanguageSrc || null,
-      signLanguageSources: track.signLanguageSources || {}
+      signLanguageSources: track.signLanguageSources || {},
+      signLanguageMediaSources: track.signLanguageMediaSources || []
     };
     try {
       await this.player.load(loadConfig);
@@ -12605,6 +12624,31 @@ function parseDataAttributes(dataset) {
     if (dataset.signLanguageSrc && !options.signLanguageSrc) {
       options.signLanguageSrc = dataset.signLanguageSrc;
     }
+  }
+  const signLanguageMediaSourcesByLang = /* @__PURE__ */ Object.create(null);
+  for (const key of Object.keys(dataset)) {
+    const webmMatch = key.match(/^signLanguageSrc([A-Z][a-z]*)Webm$/);
+    if (!webmMatch || !webmMatch[1]) {
+      continue;
+    }
+    const langCode = webmMatch[1].toLowerCase();
+    const webmSrc = dataset[key];
+    const mp4Src = signLanguageSources[langCode];
+    if (webmSrc && mp4Src) {
+      signLanguageMediaSourcesByLang[langCode] = [
+        { src: mp4Src, type: "video/mp4" },
+        { src: webmSrc, type: "video/webm" }
+      ];
+    }
+  }
+  if (Object.keys(signLanguageMediaSourcesByLang).length > 0) {
+    options.signLanguageMediaSourcesByLang = signLanguageMediaSourcesByLang;
+  }
+  if (!options.signLanguageMediaSources && dataset.signLanguageSrc && dataset.signLanguageSrcWebm) {
+    options.signLanguageMediaSources = [
+      { src: dataset.signLanguageSrc, type: "video/mp4" },
+      { src: dataset.signLanguageSrcWebm, type: "video/webm" }
+    ];
   }
   if (dataset.vidplyLanguageFiles) {
     try {

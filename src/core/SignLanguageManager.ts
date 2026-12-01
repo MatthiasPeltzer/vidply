@@ -10,6 +10,7 @@ import { DraggableResizable } from '../utils/DraggableResizable.js';
 import { createLabeledSelect, preventDragOnElement } from '../utils/FormUtils.js';
 import { DraggablePanel } from '../utils/DraggablePanel.js';
 import type { Player } from './Player.js';
+import type { SignLanguageMediaSource } from '../types/options.js';
 
 /**
  * Bag of player-event handlers the sign-language overlay binds to so it
@@ -155,6 +156,148 @@ export class SignLanguageManager {
   }
 
   /**
+   * Progressive format variants for a single sign track (MP4 + WebM, …).
+   * Language-specific `signLanguageSources` stays one URL per locale.
+   */
+  static resolveMediaSources(player: Player): SignLanguageMediaSource[] {
+    const fromPlayer = player.signLanguageMediaSources;
+    const fromOptions = player.options.signLanguageMediaSources;
+    const configured =
+      fromPlayer && fromPlayer.length > 0
+        ? fromPlayer
+        : fromOptions && fromOptions.length > 0
+          ? fromOptions
+          : [];
+    const normalized = SignLanguageManager.normalizeMediaSources(configured);
+    if (normalized.length > 0) {
+      return normalized;
+    }
+    const src = SignLanguageManager.resolveSrc(player);
+    if (!src) {
+      return [];
+    }
+    const type = SignLanguageManager.inferVideoTypeFromUrl(src);
+    return [{ src, ...(type ? { type } : {}) }];
+  }
+
+  static normalizeMediaSources(input: unknown): SignLanguageMediaSource[] {
+    if (!Array.isArray(input)) {
+      return [];
+    }
+    const out: SignLanguageMediaSource[] = [];
+    for (const item of input) {
+      if (!item || typeof item !== 'object') {
+        continue;
+      }
+      const src = (item as { src?: unknown }).src;
+      if (typeof src !== 'string' || !src.trim()) {
+        continue;
+      }
+      const type = (item as { type?: unknown }).type;
+      out.push({
+        src: src.trim(),
+        ...(typeof type === 'string' && type.trim() ? { type: type.trim() } : {})
+      });
+    }
+    return out;
+  }
+
+  static inferVideoTypeFromUrl(url: string): string {
+    if (!url) {
+      return '';
+    }
+    const cleanUrl = (url.split('?')[0] ?? '').toLowerCase();
+    if (cleanUrl.endsWith('.mp4')) {
+      return 'video/mp4';
+    }
+    if (cleanUrl.endsWith('.webm')) {
+      return 'video/webm';
+    }
+    if (cleanUrl.endsWith('.ogv') || cleanUrl.endsWith('.ogg')) {
+      return 'video/ogg';
+    }
+    return '';
+  }
+
+  _playbackSourcesForUrl(
+    url: string | null,
+    includeFormatVariants: boolean
+  ): SignLanguageMediaSource[] {
+    if (!url) {
+      return [];
+    }
+    if (includeFormatVariants) {
+      const variants = SignLanguageManager.resolveMediaSources(this.player);
+      if (variants.length > 0) {
+        return variants;
+      }
+    }
+    const type = this._inferVideoType(url);
+    return [{ src: url, ...(type ? { type } : {}) }];
+  }
+
+  _playbackSourcesForLanguage(
+    langCode: string | null,
+    primaryUrl: string | null
+  ): SignLanguageMediaSource[] {
+    if (langCode) {
+      const map =
+        this.player.signLanguageMediaSourcesByLang &&
+        Object.keys(this.player.signLanguageMediaSourcesByLang).length > 0
+          ? this.player.signLanguageMediaSourcesByLang
+          : this.player.options.signLanguageMediaSourcesByLang || {};
+      const forLang = SignLanguageManager.normalizeMediaSources(map[langCode]);
+      if (forLang.length > 0) {
+        return forLang;
+      }
+    }
+    if (primaryUrl) {
+      return this._playbackSourcesForUrl(primaryUrl, false);
+    }
+    return SignLanguageManager.resolveMediaSources(this.player);
+  }
+
+  _resolveSignPlaybackSources(
+    hasMultipleSources: boolean,
+    url: string | null,
+    langCode: string | null
+  ): SignLanguageMediaSource[] {
+    if (hasMultipleSources) {
+      return this._playbackSourcesForLanguage(langCode, url);
+    }
+    return this._playbackSourcesForUrl(url, true);
+  }
+
+  _createSourceElements(sources: SignLanguageMediaSource[]): HTMLSourceElement[] {
+    return sources
+      .filter((entry) => entry.src)
+      .map((entry) => {
+        const source = document.createElement('source');
+        source.setAttribute('src', entry.src);
+        const type = entry.type || this._inferVideoType(entry.src);
+        if (type) {
+          source.setAttribute('type', type);
+        }
+        return source;
+      });
+  }
+
+  _mountSignSourcesOnVideo(video: HTMLVideoElement, sources: SignLanguageMediaSource[]) {
+    video.removeAttribute('src');
+    Array.from(video.querySelectorAll('source')).forEach((source) => source.remove());
+    const elements = this._createSourceElements(sources);
+    const trackNode = video.querySelector('track');
+    elements.forEach((source) => {
+      if (trackNode) {
+        video.insertBefore(source, trackNode);
+      } else {
+        video.appendChild(source);
+      }
+    });
+    video.load();
+  }
+
+  /**
    * Check if sign language is available
    */
   isAvailable() {
@@ -201,10 +344,16 @@ export class SignLanguageManager {
       initialSrc = this.src;
     }
 
+    const playbackSources = this._resolveSignPlaybackSources(
+      hasMultipleSources,
+      initialSrc,
+      initialLang
+    );
+
     // Create UI
     this._createWrapper();
     this._createHeader(hasMultipleSources, initialLang);
-    this._createVideo(initialSrc);
+    this._createVideo(playbackSources);
     this._createResizeHandles();
 
     // Assemble. The create methods mutate this.wrapper/this.video, but
@@ -339,29 +488,45 @@ export class SignLanguageManager {
     if (posterValue && shouldKeepPoster && el.tagName === 'VIDEO') {
       el.poster = posterValue;
     }
-    if (sourceElements.length > 0) {
-      this.mainViewOriginalSources = sourceElements;
-      this.mainViewOriginalSources.forEach((source) => source.remove());
-      const signSource = document.createElement('source');
-      const signSrcValue = signSrc ?? '';
-      signSource.setAttribute('src', signSrcValue);
-      const type = this._inferVideoType(signSrcValue);
-      if (type) {
-        signSource.setAttribute('type', type);
+    const activeLang = hasMultipleSources
+      ? this.currentLanguage || this._determineInitialLanguage()
+      : null;
+    const mediaSources = this._resolveSignPlaybackSources(
+      hasMultipleSources,
+      signSrc ?? null,
+      activeLang
+    );
+    if (mediaSources.length === 0) {
+      return;
+    }
+
+    const useSourceElements = sourceElements.length > 0 || mediaSources.length > 0;
+    if (useSourceElements) {
+      if (sourceElements.length > 0) {
+        this.mainViewOriginalSources = sourceElements;
+        this.mainViewOriginalSources.forEach((source) => source.remove());
       }
+      if (el.hasAttribute('src')) {
+        el.removeAttribute('src');
+      }
+      Array.from(el.querySelectorAll('source')).forEach((source) => source.remove());
       const trackNode = el.querySelector('track');
-      if (trackNode) {
-        el.insertBefore(signSource, trackNode);
-      } else {
-        el.appendChild(signSource);
-      }
+      const signSourceElements = this._createSourceElements(mediaSources);
+      signSourceElements.forEach((source) => {
+        if (trackNode) {
+          el.insertBefore(source, trackNode);
+        } else {
+          el.appendChild(source);
+        }
+      });
       this._mainViewUsingSourceSwap = true;
     } else {
       el.src = signSrc ?? '';
       this._mainViewUsingSourceSwap = false;
     }
     this._applyMainViewMutedState(this._mainViewMutedBefore);
-    this.player.currentSource = signSrc ?? '';
+    this.player.currentSource =
+      this.player.signLanguageSrc ?? signSrc ?? mediaSources[0]?.src ?? '';
     if (typeof this.player.invalidateTrackCache === 'function') {
       this.player.invalidateTrackCache();
     }
@@ -530,7 +695,8 @@ export class SignLanguageManager {
     if (this.video) {
       const currentTime = this.video.currentTime;
       const wasPlaying = !this.video.paused;
-      this.video.src = this.sources[langCode];
+      const nextSources = this._playbackSourcesForLanguage(langCode, this.sources[langCode]);
+      this._mountSignSourcesOnVideo(this.video, nextSources);
       this.video.currentTime = currentTime;
       if (wasPlaying) {
         // Autoplay can be rejected by browser policy; debug-log
@@ -546,15 +712,20 @@ export class SignLanguageManager {
     if (this.inMainView && this.player.element && this.player.element.tagName === 'VIDEO') {
       const currentTime = this.player.state.currentTime;
       const wasPlaying = this.player.state.playing;
+      const nextSources = this._playbackSourcesForLanguage(langCode, this.sources[langCode]);
       if (this._mainViewUsingSourceSwap) {
-        const signSource = this.player.element.querySelector('source');
-        if (signSource) {
-          signSource.setAttribute('src', this.sources[langCode]);
-          const type = this._inferVideoType(this.sources[langCode]);
-          if (type) {
-            signSource.setAttribute('type', type);
+        Array.from(this.player.element.querySelectorAll('source')).forEach((source) =>
+          source.remove()
+        );
+        const trackNode = this.player.element.querySelector('track');
+        const signSourceElements = this._createSourceElements(nextSources);
+        signSourceElements.forEach((source) => {
+          if (trackNode) {
+            this.player.element.insertBefore(source, trackNode);
+          } else {
+            this.player.element.appendChild(source);
           }
-        }
+        });
       } else {
         this.player.element.src = this.sources[langCode];
       }
@@ -849,13 +1020,13 @@ export class SignLanguageManager {
   /**
    * Create video element
    */
-  _createVideo(src: string | null) {
+  _createVideo(sources: SignLanguageMediaSource[]) {
     this.video = document.createElement('video');
     this.video.className = 'vidply-sign-language-video';
-    this.video.src = src ?? '';
     this.video.setAttribute('aria-label', i18n.t('player.signLanguage'));
     this.video.muted = true;
     this.video.setAttribute('playsinline', '');
+    this._mountSignSourcesOnVideo(this.video, sources);
   }
 
   /**

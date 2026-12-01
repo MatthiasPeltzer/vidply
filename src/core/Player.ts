@@ -172,6 +172,11 @@ export interface PlayerLoadConfig {
   audioDescriptionSrc?: string | null;
   signLanguageSrc?: string | null;
   signLanguageSources?: Record<string, string>;
+  signLanguageMediaSources?: import('../types/options.js').SignLanguageMediaSource[];
+  signLanguageMediaSourcesByLang?: Record<
+    string,
+    import('../types/options.js').SignLanguageMediaSource[]
+  >;
 
   [key: string]: unknown;
 }
@@ -323,6 +328,11 @@ export class Player extends EventEmitter<PlayerEventMap> {
   signLanguageSettingsMenu: HTMLElement | null = null;
   signLanguageSettingsMenuVisible: boolean = false;
   signLanguageSources: Record<string, string> = {};
+  signLanguageMediaSources: import('../types/options.js').SignLanguageMediaSource[] = [];
+  signLanguageMediaSourcesByLang: Record<
+    string,
+    import('../types/options.js').SignLanguageMediaSource[]
+  > = {};
   signLanguageSrc: string | null = null;
   signLanguageVideo: HTMLVideoElement | null = null;
   signLanguageWrapper: HTMLElement | null = null;
@@ -511,6 +521,8 @@ export class Player extends EventEmitter<PlayerEventMap> {
       signLanguageButton: true,
       signLanguagePosition: 'bottom-right', // Position: 'bottom-right', 'bottom-left', 'top-right', 'top-left'
       signLanguageDisplayMode: 'both', // Display mode: 'pip' (overlay), 'main' (source swap), 'both'
+      signLanguageMediaSources: [], // Format fallbacks for sign video (MP4 + WebM, …)
+      signLanguageMediaSourcesByLang: {},
 
       // Transcripts
       transcript: false,
@@ -664,6 +676,8 @@ export class Player extends EventEmitter<PlayerEventMap> {
     this.audioDescriptionSrc = this.options.audioDescriptionSrc;
     this.signLanguageSrc = this.options.signLanguageSrc;
     this.signLanguageSources = this.options.signLanguageSources || {}; // Map of lang codes to video URLs
+    this.signLanguageMediaSources = this.options.signLanguageMediaSources || [];
+    this.signLanguageMediaSourcesByLang = this.options.signLanguageMediaSourcesByLang || {};
     this.currentSignLanguage = null; // Current selected sign language code
     this.signLanguageVideo = null;
     // Store references to source elements with audio description attributes
@@ -2402,8 +2416,12 @@ export class Player extends EventEmitter<PlayerEventMap> {
       this.audioDescriptionSrc = config.audioDescriptionSrc || null;
       this.signLanguageSrc = config.signLanguageSrc || null;
       this.signLanguageSources = config.signLanguageSources || {};
+      this.signLanguageMediaSources = config.signLanguageMediaSources || [];
+      this.signLanguageMediaSourcesByLang = config.signLanguageMediaSourcesByLang || {};
       this.options.signLanguageSrc = config.signLanguageSrc || null;
       this.options.signLanguageSources = config.signLanguageSources || {};
+      this.options.signLanguageMediaSources = config.signLanguageMediaSources || [];
+      this.options.signLanguageMediaSourcesByLang = config.signLanguageMediaSourcesByLang || {};
 
       // Update original source for toggling
       this.originalSrc = config.src;

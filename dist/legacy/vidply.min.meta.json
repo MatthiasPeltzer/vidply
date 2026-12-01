@@ -172,7 +172,7 @@
       "format": "esm"
     },
     "src/controls/ControlBar.ts": {
-      "bytes": 190221,
+      "bytes": 190329,
       "imports": [
         {
           "path": "src/utils/DOMUtils.ts",
@@ -265,7 +265,7 @@
       "format": "esm"
     },
     "src/controls/CaptionManager.ts": {
-      "bytes": 27087,
+      "bytes": 27095,
       "imports": [
         {
           "path": "src/utils/DOMUtils.ts",
@@ -701,7 +701,7 @@
       "format": "esm"
     },
     "src/core/SignLanguageManager.ts": {
-      "bytes": 44324,
+      "bytes": 49812,
       "imports": [
         {
           "path": "src/utils/DOMUtils.ts",
@@ -1026,7 +1026,7 @@
       "format": "esm"
     },
     "src/core/Player.ts": {
-      "bytes": 145550,
+      "bytes": 146623,
       "imports": [
         {
           "path": "src/utils/EventEmitter.ts",
@@ -1217,7 +1217,7 @@
       "format": "esm"
     },
     "src/features/PlaylistManager.ts": {
-      "bytes": 97762,
+      "bytes": 98304,
       "imports": [
         {
           "path": "src/utils/DOMUtils.ts",
@@ -1278,7 +1278,7 @@
       "format": "esm"
     },
     "src/index.ts": {
-      "bytes": 6891,
+      "bytes": 7969,
       "imports": [
         {
           "path": "src/core/Player.ts",
@@ -1309,7 +1309,7 @@
       "imports": [],
       "exports": [],
       "inputs": {},
-      "bytes": 1770309
+      "bytes": 1783395
     },
     "dist/legacy/vidply.min.js": {
       "imports": [],
@@ -1401,7 +1401,7 @@
           "bytesInOutput": 14238
         },
         "src/core/SignLanguageManager.ts": {
-          "bytesInOutput": 47959
+          "bytesInOutput": 53640
         },
         "src/core/FloatingPlayerManager.ts": {
           "bytesInOutput": 22243
@@ -1449,10 +1449,10 @@
           "bytesInOutput": 1034
         },
         "src/core/Player.ts": {
-          "bytesInOutput": 127934
+          "bytesInOutput": 128735
         },
         "src/controls/ControlBar.ts": {
-          "bytesInOutput": 164956
+          "bytesInOutput": 165060
         },
         "src/utils/DownloadInfo.ts": {
           "bytesInOutput": 3863
@@ -1509,13 +1509,13 @@
           "bytesInOutput": 11608
         },
         "src/features/PlaylistManager.ts": {
-          "bytesInOutput": 81849
+          "bytesInOutput": 82317
         },
         "src/index.ts": {
-          "bytesInOutput": 5473
+          "bytesInOutput": 6518
         }
       },
-      "bytes": 1082665
+      "bytes": 1090764
     }
   }
 }

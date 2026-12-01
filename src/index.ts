@@ -7,7 +7,7 @@ import { Player } from './core/Player.js';
 import { observeForLazyInit } from './core/LazyInit.js';
 import { PlaylistManager } from './features/PlaylistManager.js';
 import { isForbiddenKey } from './utils/Sanitize.js';
-import type { PlayerOptions } from './types/options.js';
+import type { PlayerOptions, SignLanguageMediaSource } from './types/options.js';
 
 // Re-export so existing consumers of `import { LazyHandle } from 'vidply'`
 // keep working; the canonical definition now lives in core/LazyInit.
@@ -150,6 +150,34 @@ function parseDataAttributes(dataset: DOMStringMap): Partial<PlayerOptions> {
     }
   }
 
+  const signLanguageMediaSourcesByLang: Record<string, SignLanguageMediaSource[]> =
+    Object.create(null);
+  for (const key of Object.keys(dataset)) {
+    const webmMatch = key.match(/^signLanguageSrc([A-Z][a-z]*)Webm$/);
+    if (!webmMatch || !webmMatch[1]) {
+      continue;
+    }
+    const langCode = webmMatch[1].toLowerCase();
+    const webmSrc = dataset[key];
+    const mp4Src = signLanguageSources[langCode];
+    if (webmSrc && mp4Src) {
+      signLanguageMediaSourcesByLang[langCode] = [
+        { src: mp4Src, type: 'video/mp4' },
+        { src: webmSrc, type: 'video/webm' }
+      ];
+    }
+  }
+  if (Object.keys(signLanguageMediaSourcesByLang).length > 0) {
+    options.signLanguageMediaSourcesByLang = signLanguageMediaSourcesByLang;
+  }
+
+  if (!options.signLanguageMediaSources && dataset.signLanguageSrc && dataset.signLanguageSrcWebm) {
+    options.signLanguageMediaSources = [
+      { src: dataset.signLanguageSrc, type: 'video/mp4' },
+      { src: dataset.signLanguageSrcWebm, type: 'video/webm' }
+    ];
+  }
+
   if (dataset.vidplyLanguageFiles) {
     try {
       const parsed = JSON.parse(dataset.vidplyLanguageFiles);
@@ -188,7 +216,7 @@ if (document.readyState === 'loading') {
 }
 
 export { Player, PlaylistManager };
-export type { PlayerOptions } from './types/options.js';
+export type { PlayerOptions, SignLanguageMediaSource } from './types/options.js';
 export type { PlayerEventMap, PlaylistTrack, FloatingChangeDetail } from './types/events.js';
 export type { PlayerState } from './types/state.js';
 export type { Renderer, QualityLevel } from './types/renderer.js';

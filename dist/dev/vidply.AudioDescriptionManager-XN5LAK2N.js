@@ -5,7 +5,7 @@
  */
 import {
   CaptionManager
-} from "./vidply.chunk-YWIHRJHC.js";
+} from "./vidply.chunk-LLAZG5LV.js";
 import "./vidply.chunk-36TRBGN4.js";
 import "./vidply.chunk-WPCADM4J.js";
 import "./vidply.chunk-TK3VZCZE.js";
@@ -864,4 +864,4 @@ var AudioDescriptionManager = class {
 export {
   AudioDescriptionManager
 };
-//# sourceMappingURL=vidply.AudioDescriptionManager-VBDUZWPF.js.map
+//# sourceMappingURL=vidply.AudioDescriptionManager-XN5LAK2N.js.map

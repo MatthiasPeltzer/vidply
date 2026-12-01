@@ -48,6 +48,8 @@ export interface PlayerLoadConfig {
     audioDescriptionSrc?: string | null;
     signLanguageSrc?: string | null;
     signLanguageSources?: Record<string, string>;
+    signLanguageMediaSources?: import('../types/options.js').SignLanguageMediaSource[];
+    signLanguageMediaSourcesByLang?: Record<string, import('../types/options.js').SignLanguageMediaSource[]>;
     [key: string]: unknown;
 }
 export declare class Player extends EventEmitter<PlayerEventMap> {
@@ -174,6 +176,8 @@ export declare class Player extends EventEmitter<PlayerEventMap> {
     signLanguageSettingsMenu: HTMLElement | null;
     signLanguageSettingsMenuVisible: boolean;
     signLanguageSources: Record<string, string>;
+    signLanguageMediaSources: import('../types/options.js').SignLanguageMediaSource[];
+    signLanguageMediaSourcesByLang: Record<string, import('../types/options.js').SignLanguageMediaSource[]>;
     signLanguageSrc: string | null;
     signLanguageVideo: HTMLVideoElement | null;
     signLanguageWrapper: HTMLElement | null;

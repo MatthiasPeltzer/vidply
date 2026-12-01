@@ -6481,6 +6481,119 @@
           return { ...player.options.signLanguageSources || {} };
         }
         /**
+         * Progressive format variants for a single sign track (MP4 + WebM, …).
+         * Language-specific `signLanguageSources` stays one URL per locale.
+         */
+        static resolveMediaSources(player) {
+          const fromPlayer = player.signLanguageMediaSources;
+          const fromOptions = player.options.signLanguageMediaSources;
+          const configured = fromPlayer && fromPlayer.length > 0 ? fromPlayer : fromOptions && fromOptions.length > 0 ? fromOptions : [];
+          const normalized = _SignLanguageManager.normalizeMediaSources(configured);
+          if (normalized.length > 0) {
+            return normalized;
+          }
+          const src = _SignLanguageManager.resolveSrc(player);
+          if (!src) {
+            return [];
+          }
+          const type = _SignLanguageManager.inferVideoTypeFromUrl(src);
+          return [{ src, ...type ? { type } : {} }];
+        }
+        static normalizeMediaSources(input) {
+          if (!Array.isArray(input)) {
+            return [];
+          }
+          const out = [];
+          for (const item of input) {
+            if (!item || typeof item !== "object") {
+              continue;
+            }
+            const src = item.src;
+            if (typeof src !== "string" || !src.trim()) {
+              continue;
+            }
+            const type = item.type;
+            out.push({
+              src: src.trim(),
+              ...typeof type === "string" && type.trim() ? { type: type.trim() } : {}
+            });
+          }
+          return out;
+        }
+        static inferVideoTypeFromUrl(url) {
+          if (!url) {
+            return "";
+          }
+          const cleanUrl = (url.split("?")[0] ?? "").toLowerCase();
+          if (cleanUrl.endsWith(".mp4")) {
+            return "video/mp4";
+          }
+          if (cleanUrl.endsWith(".webm")) {
+            return "video/webm";
+          }
+          if (cleanUrl.endsWith(".ogv") || cleanUrl.endsWith(".ogg")) {
+            return "video/ogg";
+          }
+          return "";
+        }
+        _playbackSourcesForUrl(url, includeFormatVariants) {
+          if (!url) {
+            return [];
+          }
+          if (includeFormatVariants) {
+            const variants = _SignLanguageManager.resolveMediaSources(this.player);
+            if (variants.length > 0) {
+              return variants;
+            }
+          }
+          const type = this._inferVideoType(url);
+          return [{ src: url, ...type ? { type } : {} }];
+        }
+        _playbackSourcesForLanguage(langCode, primaryUrl) {
+          if (langCode) {
+            const map = this.player.signLanguageMediaSourcesByLang && Object.keys(this.player.signLanguageMediaSourcesByLang).length > 0 ? this.player.signLanguageMediaSourcesByLang : this.player.options.signLanguageMediaSourcesByLang || {};
+            const forLang = _SignLanguageManager.normalizeMediaSources(map[langCode]);
+            if (forLang.length > 0) {
+              return forLang;
+            }
+          }
+          if (primaryUrl) {
+            return this._playbackSourcesForUrl(primaryUrl, false);
+          }
+          return _SignLanguageManager.resolveMediaSources(this.player);
+        }
+        _resolveSignPlaybackSources(hasMultipleSources, url, langCode) {
+          if (hasMultipleSources) {
+            return this._playbackSourcesForLanguage(langCode, url);
+          }
+          return this._playbackSourcesForUrl(url, true);
+        }
+        _createSourceElements(sources) {
+          return sources.filter((entry) => entry.src).map((entry) => {
+            const source = document.createElement("source");
+            source.setAttribute("src", entry.src);
+            const type = entry.type || this._inferVideoType(entry.src);
+            if (type) {
+              source.setAttribute("type", type);
+            }
+            return source;
+          });
+        }
+        _mountSignSourcesOnVideo(video, sources) {
+          video.removeAttribute("src");
+          Array.from(video.querySelectorAll("source")).forEach((source) => source.remove());
+          const elements = this._createSourceElements(sources);
+          const trackNode = video.querySelector("track");
+          elements.forEach((source) => {
+            if (trackNode) {
+              video.insertBefore(source, trackNode);
+            } else {
+              video.appendChild(source);
+            }
+          });
+          video.load();
+        }
+        /**
          * Check if sign language is available
          */
         isAvailable() {
@@ -6517,9 +6630,14 @@
           } else {
             initialSrc = this.src;
           }
+          const playbackSources = this._resolveSignPlaybackSources(
+            hasMultipleSources,
+            initialSrc,
+            initialLang
+          );
           this._createWrapper();
           this._createHeader(hasMultipleSources, initialLang);
-          this._createVideo(initialSrc);
+          this._createVideo(playbackSources);
           this._createResizeHandles();
           const wrapper = this.wrapper;
           const video = this.video;
@@ -6592,6 +6710,7 @@
          * Same video element, different URL; no overlay.
          */
         async enableInMainView() {
+          var _a;
           const hasMultipleSources = Object.keys(this.sources).length > 0;
           const hasSingleSource = Boolean(this.src);
           if (!hasMultipleSources && !hasSingleSource) return;
@@ -6617,29 +6736,41 @@
           if (posterValue && shouldKeepPoster && el.tagName === "VIDEO") {
             el.poster = posterValue;
           }
-          if (sourceElements.length > 0) {
-            this.mainViewOriginalSources = sourceElements;
-            this.mainViewOriginalSources.forEach((source) => source.remove());
-            const signSource = document.createElement("source");
-            const signSrcValue = signSrc ?? "";
-            signSource.setAttribute("src", signSrcValue);
-            const type = this._inferVideoType(signSrcValue);
-            if (type) {
-              signSource.setAttribute("type", type);
+          const activeLang = hasMultipleSources ? this.currentLanguage || this._determineInitialLanguage() : null;
+          const mediaSources = this._resolveSignPlaybackSources(
+            hasMultipleSources,
+            signSrc ?? null,
+            activeLang
+          );
+          if (mediaSources.length === 0) {
+            return;
+          }
+          const useSourceElements = sourceElements.length > 0 || mediaSources.length > 0;
+          if (useSourceElements) {
+            if (sourceElements.length > 0) {
+              this.mainViewOriginalSources = sourceElements;
+              this.mainViewOriginalSources.forEach((source) => source.remove());
             }
+            if (el.hasAttribute("src")) {
+              el.removeAttribute("src");
+            }
+            Array.from(el.querySelectorAll("source")).forEach((source) => source.remove());
             const trackNode = el.querySelector("track");
-            if (trackNode) {
-              el.insertBefore(signSource, trackNode);
-            } else {
-              el.appendChild(signSource);
-            }
+            const signSourceElements = this._createSourceElements(mediaSources);
+            signSourceElements.forEach((source) => {
+              if (trackNode) {
+                el.insertBefore(source, trackNode);
+              } else {
+                el.appendChild(source);
+              }
+            });
             this._mainViewUsingSourceSwap = true;
           } else {
             el.src = signSrc ?? "";
             this._mainViewUsingSourceSwap = false;
           }
           this._applyMainViewMutedState(this._mainViewMutedBefore);
-          this.player.currentSource = signSrc ?? "";
+          this.player.currentSource = this.player.signLanguageSrc ?? signSrc ?? ((_a = mediaSources[0]) == null ? void 0 : _a.src) ?? "";
           if (typeof this.player.invalidateTrackCache === "function") {
             this.player.invalidateTrackCache();
           }
@@ -6791,7 +6922,8 @@
           if (this.video) {
             const currentTime = this.video.currentTime;
             const wasPlaying = !this.video.paused;
-            this.video.src = this.sources[langCode];
+            const nextSources = this._playbackSourcesForLanguage(langCode, this.sources[langCode]);
+            this._mountSignSourcesOnVideo(this.video, nextSources);
             this.video.currentTime = currentTime;
             if (wasPlaying) {
               this.video.play().catch((e) => {
@@ -6804,15 +6936,20 @@
           if (this.inMainView && this.player.element && this.player.element.tagName === "VIDEO") {
             const currentTime = this.player.state.currentTime;
             const wasPlaying = this.player.state.playing;
+            const nextSources = this._playbackSourcesForLanguage(langCode, this.sources[langCode]);
             if (this._mainViewUsingSourceSwap) {
-              const signSource = this.player.element.querySelector("source");
-              if (signSource) {
-                signSource.setAttribute("src", this.sources[langCode]);
-                const type = this._inferVideoType(this.sources[langCode]);
-                if (type) {
-                  signSource.setAttribute("type", type);
+              Array.from(this.player.element.querySelectorAll("source")).forEach(
+                (source) => source.remove()
+              );
+              const trackNode = this.player.element.querySelector("track");
+              const signSourceElements = this._createSourceElements(nextSources);
+              signSourceElements.forEach((source) => {
+                if (trackNode) {
+                  this.player.element.insertBefore(source, trackNode);
+                } else {
+                  this.player.element.appendChild(source);
                 }
-              }
+              });
             } else {
               this.player.element.src = this.sources[langCode];
             }
@@ -7063,13 +7200,13 @@
         /**
          * Create video element
          */
-        _createVideo(src) {
+        _createVideo(sources) {
           this.video = document.createElement("video");
           this.video.className = "vidply-sign-language-video";
-          this.video.src = src ?? "";
           this.video.setAttribute("aria-label", i18n.t("player.signLanguage"));
           this.video.muted = true;
           this.video.setAttribute("playsinline", "");
+          this._mountSignSourcesOnVideo(this.video, sources);
         }
         /**
          * Create resize handles
@@ -17087,9 +17224,11 @@
       const manager = this.player.signLanguageManager;
       let url = "";
       if (manager == null ? void 0 : manager.inMainView) {
-        if (manager.currentLanguage && manager.sources[manager.currentLanguage]) {
-          url = manager.sources[manager.currentLanguage];
-        } else if (manager.src) {
+        const lang = manager.currentLanguage;
+        const fromSources = lang && typeof manager.sources[lang] === "string" ? manager.sources[lang] : "";
+        if (fromSources) {
+          url = fromSources;
+        } else if (typeof manager.src === "string" && manager.src) {
           url = manager.src;
         }
       }
@@ -21365,6 +21504,8 @@
       __publicField(this, "signLanguageSettingsMenu", null);
       __publicField(this, "signLanguageSettingsMenuVisible", false);
       __publicField(this, "signLanguageSources", {});
+      __publicField(this, "signLanguageMediaSources", []);
+      __publicField(this, "signLanguageMediaSourcesByLang", {});
       __publicField(this, "signLanguageSrc", null);
       __publicField(this, "signLanguageVideo", null);
       __publicField(this, "signLanguageWrapper", null);
@@ -21521,6 +21662,9 @@
         // Position: 'bottom-right', 'bottom-left', 'top-right', 'top-left'
         signLanguageDisplayMode: "both",
         // Display mode: 'pip' (overlay), 'main' (source swap), 'both'
+        signLanguageMediaSources: [],
+        // Format fallbacks for sign video (MP4 + WebM, …)
+        signLanguageMediaSourcesByLang: {},
         // Transcripts
         transcript: false,
         transcriptPosition: "external",
@@ -21656,6 +21800,8 @@
       this.audioDescriptionSrc = this.options.audioDescriptionSrc;
       this.signLanguageSrc = this.options.signLanguageSrc;
       this.signLanguageSources = this.options.signLanguageSources || {};
+      this.signLanguageMediaSources = this.options.signLanguageMediaSources || [];
+      this.signLanguageMediaSourcesByLang = this.options.signLanguageMediaSourcesByLang || {};
       this.currentSignLanguage = null;
       this.signLanguageVideo = null;
       this.audioDescriptionSourceElement = null;
@@ -23015,8 +23161,12 @@
         this.audioDescriptionSrc = config.audioDescriptionSrc || null;
         this.signLanguageSrc = config.signLanguageSrc || null;
         this.signLanguageSources = config.signLanguageSources || {};
+        this.signLanguageMediaSources = config.signLanguageMediaSources || [];
+        this.signLanguageMediaSourcesByLang = config.signLanguageMediaSourcesByLang || {};
         this.options.signLanguageSrc = config.signLanguageSrc || null;
         this.options.signLanguageSources = config.signLanguageSources || {};
+        this.options.signLanguageMediaSources = config.signLanguageMediaSources || [];
+        this.options.signLanguageMediaSourcesByLang = config.signLanguageMediaSourcesByLang || {};
         this.originalSrc = config.src;
         if (this.audioDescriptionManager) {
           this.audioDescriptionManager.updateSources(config.audioDescriptionSrc);
@@ -24634,7 +24784,8 @@
         poster: track.poster,
         audioDescriptionSrc: track.audioDescriptionSrc || null,
         audioDescriptionDuration: track.audioDescriptionDuration || null,
-        signLanguageSrc: track.signLanguageSrc || null
+        signLanguageSrc: track.signLanguageSrc || null,
+        signLanguageMediaSources: track.signLanguageMediaSources || []
       });
       this.player = new this.PlayerClass(mediaElement, playerOptions);
       this.player.playlistManager = this;
@@ -24687,7 +24838,8 @@
         poster: track.poster,
         tracks: track.tracks || [],
         audioDescriptionSrc: track.audioDescriptionSrc || null,
-        signLanguageSrc: track.signLanguageSrc || null
+        signLanguageSrc: track.signLanguageSrc || null,
+        signLanguageMediaSources: track.signLanguageMediaSources || []
       };
       await this.player.load({
         ...loadConfig
@@ -25499,7 +25651,8 @@
           tracks: track.tracks || [],
           audioDescriptionSrc: track.audioDescriptionSrc || null,
           signLanguageSrc: track.signLanguageSrc || null,
-          signLanguageSources: track.signLanguageSources || {}
+          signLanguageSources: track.signLanguageSources || {},
+          signLanguageMediaSources: track.signLanguageMediaSources || []
         });
         if (loadGeneration !== this._trackLoadGeneration) {
           return;
@@ -25547,8 +25700,10 @@
         this.player.audioDescriptionSrc = track.audioDescriptionSrc || null;
         this.player.signLanguageSrc = track.signLanguageSrc || null;
         this.player.signLanguageSources = track.signLanguageSources || {};
+        this.player.signLanguageMediaSources = track.signLanguageMediaSources || [];
         this.player.options.signLanguageSrc = track.signLanguageSrc || null;
         this.player.options.signLanguageSources = track.signLanguageSources || {};
+        this.player.options.signLanguageMediaSources = track.signLanguageMediaSources || [];
         if (track.duration && Number(track.duration) > 0) {
           this.player.state.duration = Number(track.duration);
         }
@@ -25687,7 +25842,8 @@
         tracks: track.tracks || [],
         audioDescriptionSrc: track.audioDescriptionSrc || null,
         signLanguageSrc: track.signLanguageSrc || null,
-        signLanguageSources: track.signLanguageSources || {}
+        signLanguageSources: track.signLanguageSources || {},
+        signLanguageMediaSources: track.signLanguageMediaSources || []
       };
       try {
         await this.player.load(loadConfig);
@@ -26763,6 +26919,31 @@
       if (dataset.signLanguageSrc && !options.signLanguageSrc) {
         options.signLanguageSrc = dataset.signLanguageSrc;
       }
+    }
+    const signLanguageMediaSourcesByLang = /* @__PURE__ */ Object.create(null);
+    for (const key of Object.keys(dataset)) {
+      const webmMatch = key.match(/^signLanguageSrc([A-Z][a-z]*)Webm$/);
+      if (!webmMatch || !webmMatch[1]) {
+        continue;
+      }
+      const langCode = webmMatch[1].toLowerCase();
+      const webmSrc = dataset[key];
+      const mp4Src = signLanguageSources[langCode];
+      if (webmSrc && mp4Src) {
+        signLanguageMediaSourcesByLang[langCode] = [
+          { src: mp4Src, type: "video/mp4" },
+          { src: webmSrc, type: "video/webm" }
+        ];
+      }
+    }
+    if (Object.keys(signLanguageMediaSourcesByLang).length > 0) {
+      options.signLanguageMediaSourcesByLang = signLanguageMediaSourcesByLang;
+    }
+    if (!options.signLanguageMediaSources && dataset.signLanguageSrc && dataset.signLanguageSrcWebm) {
+      options.signLanguageMediaSources = [
+        { src: dataset.signLanguageSrc, type: "video/mp4" },
+        { src: dataset.signLanguageSrcWebm, type: "video/webm" }
+      ];
     }
     if (dataset.vidplyLanguageFiles) {
       try {

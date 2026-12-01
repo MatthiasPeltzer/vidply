@@ -428,7 +428,32 @@ describe('SignLanguageManager', () => {
     it('should update video src', () => {
       manager.switchLanguage('de');
 
-      expect(manager.video.src).toContain('/sign/de.mp4');
+      const source = manager.video.querySelector('source');
+      expect(source?.getAttribute('src')).toContain('/sign/de.mp4');
+    });
+
+    it('should mount MP4 and WebM sources per language in PiP', () => {
+      mockPlayer.options.signLanguageMediaSourcesByLang = {
+        en: [
+          { src: '/sign/en.mp4', type: 'video/mp4' },
+          { src: '/sign/en.webm', type: 'video/webm' }
+        ],
+        de: [
+          { src: '/sign/de.mp4', type: 'video/mp4' },
+          { src: '/sign/de.webm', type: 'video/webm' }
+        ]
+      };
+      manager = new SignLanguageManager(mockPlayer);
+      manager.enable();
+
+      const sources = Array.from(manager.video.querySelectorAll('source'));
+      expect(sources).toHaveLength(2);
+      expect(sources[0].getAttribute('src')).toBe('/sign/en.mp4');
+      expect(sources[1].getAttribute('src')).toBe('/sign/en.webm');
+
+      manager.switchLanguage('de');
+      const deSources = Array.from(manager.video.querySelectorAll('source'));
+      expect(deSources[1].getAttribute('src')).toBe('/sign/de.webm');
     });
 
     it('should ignore invalid language code', () => {
@@ -461,6 +486,31 @@ describe('SignLanguageManager', () => {
 
     it('should track _mainViewMutedBefore', () => {
       expect(manager._mainViewMutedBefore).toBe(false);
+    });
+
+    it('should insert format fallback sources in main view', async () => {
+      mockPlayer.options.signLanguageMediaSources = [
+        { src: '/sign/video.mp4', type: 'video/mp4' },
+        { src: '/sign/video.webm', type: 'video/webm' }
+      ];
+      const mainSrc = 'https://example.com/main.mp4';
+      const source = document.createElement('source');
+      source.setAttribute('src', mainSrc);
+      source.setAttribute('type', 'video/mp4');
+      mockPlayer.element.appendChild(source);
+      mockPlayer.renderer = { setMuted: vi.fn() };
+      mockPlayer.seek = vi.fn();
+      mockPlayer.play = vi.fn().mockResolvedValue();
+      mockPlayer.pause = vi.fn();
+      mockPlayer.invalidateTrackCache = vi.fn();
+      vi.spyOn(manager, '_waitForMediaReadyMainView').mockResolvedValue();
+
+      await manager.enableInMainView();
+
+      const signSources = Array.from(mockPlayer.element.querySelectorAll('source'));
+      expect(signSources).toHaveLength(2);
+      expect(signSources[0].getAttribute('src')).toBe('/sign/video.mp4');
+      expect(signSources[1].getAttribute('src')).toBe('/sign/video.webm');
     });
 
     it('should preserve unmuted state when enabling main view', async () => {

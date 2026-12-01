@@ -31,6 +31,7 @@ type PlaylistTrack = {
     audioDescriptionDuration?: number | string | null;
     signLanguageSrc?: string | null;
     signLanguageSources?: Record<string, string>;
+    signLanguageMediaSources?: import('../types/options.js').SignLanguageMediaSource[];
     duration?: number | string | null;
     title?: string;
     artist?: string;
