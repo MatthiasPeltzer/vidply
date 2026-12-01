@@ -3848,6 +3848,47 @@ export class ControlBar {
    * Playlists without any of those, and single media, keep using the player
    * option and the `data-vidply-download-url` attribute.
    */
+  /**
+   * Sign language in main view replaces the primary `<video>` source; the download
+   * button should offer that file, not the original main download URL.
+   */
+  resolveSignLanguageMainViewDownloadUrl(): string | null {
+    if (!this.player.state?.signLanguageInMainView) {
+      return null;
+    }
+
+    const manager = this.player.signLanguageManager;
+    let url = '';
+
+    if (manager?.inMainView) {
+      const lang = manager.currentLanguage;
+      const fromSources =
+        lang && typeof manager.sources[lang] === 'string' ? manager.sources[lang] : '';
+      if (fromSources) {
+        url = fromSources;
+      } else if (typeof manager.src === 'string' && manager.src) {
+        url = manager.src;
+      }
+    }
+
+    if (!url) {
+      const candidate =
+        this.player.currentSource ||
+        this.player.signLanguageSrc ||
+        this.player.options.signLanguageSrc;
+      url = typeof candidate === 'string' ? candidate : '';
+    }
+
+    if (!url) {
+      const el = this.player.element as HTMLVideoElement | undefined;
+      if (el?.currentSrc) {
+        url = el.currentSrc;
+      }
+    }
+
+    return url || null;
+  }
+
   resolveDownloadTarget(): DownloadTarget | null {
     const track = this.resolveDownloadTrack();
 
@@ -3862,6 +3903,15 @@ export class ControlBar {
         url,
         format: trackFormat || inferFormatFromMime(mime) || inferFormatFromUrl(url),
         sizeBytes: normalizeDownloadSize(track.downloadFileSize)
+      };
+    }
+
+    const signMainUrl = this.resolveSignLanguageMainViewDownloadUrl();
+    if (signMainUrl) {
+      return {
+        url: signMainUrl,
+        format: this.resolveDownloadFormat(signMainUrl),
+        sizeBytes: null
       };
     }
 
@@ -4059,12 +4109,19 @@ export class ControlBar {
     this.subscribe('events', 'audiodescriptiondisabled', () => this.updateAudioDescriptionButton());
     this.subscribe('events', 'signlanguageenabled', () => this.updateSignLanguageButton());
     this.subscribe('events', 'signlanguagedisabled', () => this.updateSignLanguageButton());
-    this.subscribe('events', 'signlanguageinmainviewenabled', () =>
-      this.updateSignLanguageInMainViewButton()
-    );
-    this.subscribe('events', 'signlanguageinmainviewdisabled', () =>
-      this.updateSignLanguageInMainViewButton()
-    );
+    this.subscribe('events', 'signlanguageinmainviewenabled', () => {
+      this.updateSignLanguageInMainViewButton();
+      this.updateDownloadButton();
+    });
+    this.subscribe('events', 'signlanguageinmainviewdisabled', () => {
+      this.updateSignLanguageInMainViewButton();
+      this.updateDownloadButton();
+    });
+    this.subscribe('events', 'signlanguagelanguagechanged', () => {
+      if (this.player.state.signLanguageInMainView) {
+        this.updateDownloadButton();
+      }
+    });
     this.subscribe('events', 'qualitychange', () => this.updateQualityIndicator());
     this.subscribe('events', 'hlslevelswitched', () => this.updateQualityIndicator());
     this.subscribe('events', 'hlsmanifestparsed', () => {

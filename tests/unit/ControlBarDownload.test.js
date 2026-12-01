@@ -144,6 +144,27 @@ describe('ControlBar download button', () => {
 
       expect(controlBar.resolveDownloadTarget()?.url).toBe('https://example.com/album.zip');
     });
+
+    it('offers the sign language file when sign is shown in main view', () => {
+      const player = createPlayer({
+        downloadUrl: 'https://example.com/main.mp4',
+        signLanguageSrc: 'https://example.com/sign-small.mp4'
+      });
+      player.state = { signLanguageInMainView: true };
+      player.signLanguageManager = {
+        inMainView: true,
+        src: 'https://example.com/sign-small.mp4',
+        sources: {},
+        currentLanguage: null
+      };
+      player.currentSource = 'https://example.com/sign-small.mp4';
+
+      expect(createControlBar(player).resolveDownloadTarget()).toEqual({
+        url: 'https://example.com/sign-small.mp4',
+        format: 'MP4',
+        sizeBytes: null
+      });
+    });
   });
 
   describe('updateDownloadButton', () => {

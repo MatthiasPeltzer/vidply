@@ -27,7 +27,7 @@ import {
 } from "./vidply.chunk-KZM3O7JJ.js";
 import {
   CaptionManager
-} from "./vidply.chunk-2MX6LJS4.js";
+} from "./vidply.chunk-YWIHRJHC.js";
 import {
   StorageManager
 } from "./vidply.chunk-36TRBGN4.js";
@@ -3104,6 +3104,35 @@ var ControlBar = class {
    * Playlists without any of those, and single media, keep using the player
    * option and the `data-vidply-download-url` attribute.
    */
+  /**
+   * Sign language in main view replaces the primary `<video>` source; the download
+   * button should offer that file, not the original main download URL.
+   */
+  resolveSignLanguageMainViewDownloadUrl() {
+    if (!this.player.state?.signLanguageInMainView) {
+      return null;
+    }
+    const manager = this.player.signLanguageManager;
+    let url = "";
+    if (manager?.inMainView) {
+      if (manager.currentLanguage && manager.sources[manager.currentLanguage]) {
+        url = manager.sources[manager.currentLanguage];
+      } else if (manager.src) {
+        url = manager.src;
+      }
+    }
+    if (!url) {
+      const candidate = this.player.currentSource || this.player.signLanguageSrc || this.player.options.signLanguageSrc;
+      url = typeof candidate === "string" ? candidate : "";
+    }
+    if (!url) {
+      const el = this.player.element;
+      if (el?.currentSrc) {
+        url = el.currentSrc;
+      }
+    }
+    return url || null;
+  }
   resolveDownloadTarget() {
     const track = this.resolveDownloadTrack();
     if (track) {
@@ -3115,6 +3144,14 @@ var ControlBar = class {
         url: url2,
         format: trackFormat || inferFormatFromMime(mime) || inferFormatFromUrl(url2),
         sizeBytes: normalizeDownloadSize(track.downloadFileSize)
+      };
+    }
+    const signMainUrl = this.resolveSignLanguageMainViewDownloadUrl();
+    if (signMainUrl) {
+      return {
+        url: signMainUrl,
+        format: this.resolveDownloadFormat(signMainUrl),
+        sizeBytes: null
       };
     }
     const url = this.player.options.downloadUrl || this.player.element?.dataset?.vidplyDownloadUrl || "";
@@ -3274,16 +3311,19 @@ var ControlBar = class {
     this.subscribe("events", "audiodescriptiondisabled", () => this.updateAudioDescriptionButton());
     this.subscribe("events", "signlanguageenabled", () => this.updateSignLanguageButton());
     this.subscribe("events", "signlanguagedisabled", () => this.updateSignLanguageButton());
-    this.subscribe(
-      "events",
-      "signlanguageinmainviewenabled",
-      () => this.updateSignLanguageInMainViewButton()
-    );
-    this.subscribe(
-      "events",
-      "signlanguageinmainviewdisabled",
-      () => this.updateSignLanguageInMainViewButton()
-    );
+    this.subscribe("events", "signlanguageinmainviewenabled", () => {
+      this.updateSignLanguageInMainViewButton();
+      this.updateDownloadButton();
+    });
+    this.subscribe("events", "signlanguageinmainviewdisabled", () => {
+      this.updateSignLanguageInMainViewButton();
+      this.updateDownloadButton();
+    });
+    this.subscribe("events", "signlanguagelanguagechanged", () => {
+      if (this.player.state.signLanguageInMainView) {
+        this.updateDownloadButton();
+      }
+    });
     this.subscribe("events", "qualitychange", () => this.updateQualityIndicator());
     this.subscribe("events", "hlslevelswitched", () => this.updateQualityIndicator());
     this.subscribe("events", "hlsmanifestparsed", () => {
@@ -7159,14 +7199,14 @@ var SignLanguageManagerModule = null;
 var FloatingPlayerManagerModule = null;
 async function loadAudioDescriptionManager() {
   if (!AudioDescriptionManagerModule) {
-    const module = await import("./vidply.AudioDescriptionManager-RQSONDKH.js");
+    const module = await import("./vidply.AudioDescriptionManager-VBDUZWPF.js");
     AudioDescriptionManagerModule = module.AudioDescriptionManager;
   }
   return AudioDescriptionManagerModule;
 }
 async function loadSignLanguageManager() {
   if (!SignLanguageManagerModule) {
-    const module = await import("./vidply.SignLanguageManager-IA4G72SU.js");
+    const module = await import("./vidply.SignLanguageManager-NJMYLJHV.js");
     SignLanguageManagerModule = module.SignLanguageManager;
   }
   return SignLanguageManagerModule;

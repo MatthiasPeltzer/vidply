@@ -47,6 +47,10 @@ export class CaptionManager {
   element!: HTMLElement;
   storage: StorageManager;
   tracks: CaptionTrackEntry[];
+  /** Saved on/off + track choice from localStorage (distinct from style prefs). */
+  _savedCaptionDisplay: { enabled?: boolean; trackLanguage?: string; trackIndex?: number } | null =
+    null;
+  _appliedSavedCaptionDisplay = false;
 
   constructor(player: Player) {
     this.player = player;
@@ -63,6 +67,10 @@ export class CaptionManager {
     this.init();
   }
 
+  _hasSavedCaptionDisplayPreference(): boolean {
+    return typeof this._savedCaptionDisplay?.enabled === 'boolean';
+  }
+
   loadSavedPreferences() {
     const saved = this.storage.getCaptionPreferences();
     if (saved) {
@@ -73,17 +81,75 @@ export class CaptionManager {
       if (typeof saved.backgroundColor === 'string')
         this.player.options.captionsBackgroundColor = saved.backgroundColor;
       if (typeof saved.opacity === 'number') this.player.options.captionsOpacity = saved.opacity;
+
+      this._savedCaptionDisplay = {};
+      if (typeof saved.enabled === 'boolean') {
+        this._savedCaptionDisplay.enabled = saved.enabled;
+      }
+      if (typeof saved.trackLanguage === 'string') {
+        this._savedCaptionDisplay.trackLanguage = saved.trackLanguage;
+      }
+      if (typeof saved.trackIndex === 'number' && Number.isFinite(saved.trackIndex)) {
+        this._savedCaptionDisplay.trackIndex = saved.trackIndex;
+      }
+      if (Object.keys(this._savedCaptionDisplay).length === 0) {
+        this._savedCaptionDisplay = null;
+      }
     }
   }
 
   saveCaptionPreferences() {
+    const trackIndex =
+      this.currentTrack != null
+        ? this.tracks.findIndex((t) => t === this.currentTrack)
+        : undefined;
+    const trackLanguage = this.currentTrack?.language;
+
     this.storage.saveCaptionPreferences({
       fontSize: this.player.options.captionsFontSize,
       fontFamily: this.player.options.captionsFontFamily,
       color: this.player.options.captionsColor,
       backgroundColor: this.player.options.captionsBackgroundColor,
-      opacity: this.player.options.captionsOpacity
+      opacity: this.player.options.captionsOpacity,
+      enabled: this.player.state.captionsEnabled,
+      ...(typeof trackLanguage === 'string' && trackLanguage ? { trackLanguage } : {}),
+      ...(typeof trackIndex === 'number' && trackIndex >= 0 ? { trackIndex } : {})
     });
+  }
+
+  applySavedCaptionDisplayState(): void {
+    if (this._appliedSavedCaptionDisplay || !this._hasSavedCaptionDisplayPreference()) {
+      return;
+    }
+
+    const saved = this._savedCaptionDisplay;
+    if (!saved || typeof saved.enabled !== 'boolean') {
+      return;
+    }
+
+    if (!saved.enabled) {
+      this._appliedSavedCaptionDisplay = true;
+      this.disable();
+      return;
+    }
+
+    if (this.tracks.length === 0) {
+      return;
+    }
+
+    this._appliedSavedCaptionDisplay = true;
+
+    let index = typeof saved.trackIndex === 'number' ? saved.trackIndex : -1;
+    if (typeof saved.trackLanguage === 'string' && saved.trackLanguage) {
+      const byLanguage = this.tracks.findIndex((t) => t.language === saved.trackLanguage);
+      if (byLanguage >= 0) {
+        index = byLanguage;
+      }
+    }
+    if (index < 0 || index >= this.tracks.length) {
+      index = 0;
+    }
+    this.enable(index);
   }
 
   init() {
@@ -91,9 +157,11 @@ export class CaptionManager {
     this.loadTracks();
     this.attachEvents();
 
-    // Only enable captions via captionsDefault option if no default track was found
-    // (loadTracks() already enables tracks with the default attribute)
-    if (this.player.options.captionsDefault && this.tracks.length > 0 && !this.currentTrack) {
+    if (this._hasSavedCaptionDisplayPreference()) {
+      this.applySavedCaptionDisplayState();
+    } else if (this.player.options.captionsDefault && this.tracks.length > 0 && !this.currentTrack) {
+      // Only enable captions via captionsDefault if no default track was found
+      // (loadTracks() already enables tracks with the default attribute)
       this.enable();
     }
   }
@@ -168,7 +236,7 @@ export class CaptionManager {
       }
     }
 
-    if (defaultTrackIndex >= 0) {
+    if (defaultTrackIndex >= 0 && !this._hasSavedCaptionDisplayPreference()) {
       requestAnimationFrame(() => {
         this.enable(defaultTrackIndex);
       });
@@ -225,6 +293,10 @@ export class CaptionManager {
 
     if (added > 0) {
       this.player.controlBar?.syncCaptionControlsFromTracks();
+    }
+
+    if (!this._appliedSavedCaptionDisplay) {
+      this.applySavedCaptionDisplayState();
     }
 
     return added;
@@ -326,6 +398,7 @@ export class CaptionManager {
       void Promise.resolve(
         this.player.renderer.setEmbedCaptionTrack(selectedTrack.embedCaptionId)
       ).then(() => {
+        this.saveCaptionPreferences();
         this.player.emit('captionsenabled', selectedTrack);
       });
       return;
@@ -422,6 +495,7 @@ export class CaptionManager {
       // Sync hls.js subtitle rendition to match the selected track language
       this._syncHlsSubtitleTrack(selectedTrack.language, selectedTrack.label);
 
+      this.saveCaptionPreferences();
       this.player.emit('captionsenabled', selectedTrack);
     }
   }
@@ -456,6 +530,7 @@ export class CaptionManager {
     this.element.removeAttribute('lang');
     this.currentCue = null;
     this.player.state.captionsEnabled = false;
+    this.saveCaptionPreferences();
     this.player.emit('captionsdisabled');
   }
 

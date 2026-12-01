@@ -30,6 +30,9 @@ var CaptionManager = class {
   element;
   storage;
   tracks;
+  /** Saved on/off + track choice from localStorage (distinct from style prefs). */
+  _savedCaptionDisplay = null;
+  _appliedSavedCaptionDisplay = false;
   constructor(player) {
     this.player = player;
     this.tracks = [];
@@ -38,6 +41,9 @@ var CaptionManager = class {
     this.storage = new StorageManager("vidply");
     this.loadSavedPreferences();
     this.init();
+  }
+  _hasSavedCaptionDisplayPreference() {
+    return typeof this._savedCaptionDisplay?.enabled === "boolean";
   }
   loadSavedPreferences() {
     const saved = this.storage.getCaptionPreferences();
@@ -49,22 +55,71 @@ var CaptionManager = class {
       if (typeof saved.backgroundColor === "string")
         this.player.options.captionsBackgroundColor = saved.backgroundColor;
       if (typeof saved.opacity === "number") this.player.options.captionsOpacity = saved.opacity;
+      this._savedCaptionDisplay = {};
+      if (typeof saved.enabled === "boolean") {
+        this._savedCaptionDisplay.enabled = saved.enabled;
+      }
+      if (typeof saved.trackLanguage === "string") {
+        this._savedCaptionDisplay.trackLanguage = saved.trackLanguage;
+      }
+      if (typeof saved.trackIndex === "number" && Number.isFinite(saved.trackIndex)) {
+        this._savedCaptionDisplay.trackIndex = saved.trackIndex;
+      }
+      if (Object.keys(this._savedCaptionDisplay).length === 0) {
+        this._savedCaptionDisplay = null;
+      }
     }
   }
   saveCaptionPreferences() {
+    const trackIndex = this.currentTrack != null ? this.tracks.findIndex((t) => t === this.currentTrack) : void 0;
+    const trackLanguage = this.currentTrack?.language;
     this.storage.saveCaptionPreferences({
       fontSize: this.player.options.captionsFontSize,
       fontFamily: this.player.options.captionsFontFamily,
       color: this.player.options.captionsColor,
       backgroundColor: this.player.options.captionsBackgroundColor,
-      opacity: this.player.options.captionsOpacity
+      opacity: this.player.options.captionsOpacity,
+      enabled: this.player.state.captionsEnabled,
+      ...typeof trackLanguage === "string" && trackLanguage ? { trackLanguage } : {},
+      ...typeof trackIndex === "number" && trackIndex >= 0 ? { trackIndex } : {}
     });
+  }
+  applySavedCaptionDisplayState() {
+    if (this._appliedSavedCaptionDisplay || !this._hasSavedCaptionDisplayPreference()) {
+      return;
+    }
+    const saved = this._savedCaptionDisplay;
+    if (!saved || typeof saved.enabled !== "boolean") {
+      return;
+    }
+    if (!saved.enabled) {
+      this._appliedSavedCaptionDisplay = true;
+      this.disable();
+      return;
+    }
+    if (this.tracks.length === 0) {
+      return;
+    }
+    this._appliedSavedCaptionDisplay = true;
+    let index = typeof saved.trackIndex === "number" ? saved.trackIndex : -1;
+    if (typeof saved.trackLanguage === "string" && saved.trackLanguage) {
+      const byLanguage = this.tracks.findIndex((t) => t.language === saved.trackLanguage);
+      if (byLanguage >= 0) {
+        index = byLanguage;
+      }
+    }
+    if (index < 0 || index >= this.tracks.length) {
+      index = 0;
+    }
+    this.enable(index);
   }
   init() {
     this.createElement();
     this.loadTracks();
     this.attachEvents();
-    if (this.player.options.captionsDefault && this.tracks.length > 0 && !this.currentTrack) {
+    if (this._hasSavedCaptionDisplayPreference()) {
+      this.applySavedCaptionDisplayState();
+    } else if (this.player.options.captionsDefault && this.tracks.length > 0 && !this.currentTrack) {
       this.enable();
     }
   }
@@ -114,7 +169,7 @@ var CaptionManager = class {
         }
       }
     }
-    if (defaultTrackIndex >= 0) {
+    if (defaultTrackIndex >= 0 && !this._hasSavedCaptionDisplayPreference()) {
       requestAnimationFrame(() => {
         this.enable(defaultTrackIndex);
       });
@@ -164,6 +219,9 @@ var CaptionManager = class {
     }
     if (added > 0) {
       this.player.controlBar?.syncCaptionControlsFromTracks();
+    }
+    if (!this._appliedSavedCaptionDisplay) {
+      this.applySavedCaptionDisplayState();
     }
     return added;
   }
@@ -233,6 +291,7 @@ var CaptionManager = class {
       void Promise.resolve(
         this.player.renderer.setEmbedCaptionTrack(selectedTrack.embedCaptionId)
       ).then(() => {
+        this.saveCaptionPreferences();
         this.player.emit("captionsenabled", selectedTrack);
       });
       return;
@@ -306,6 +365,7 @@ var CaptionManager = class {
         }
       });
       this._syncHlsSubtitleTrack(selectedTrack.language, selectedTrack.label);
+      this.saveCaptionPreferences();
       this.player.emit("captionsenabled", selectedTrack);
     }
   }
@@ -336,6 +396,7 @@ var CaptionManager = class {
     this.element.removeAttribute("lang");
     this.currentCue = null;
     this.player.state.captionsEnabled = false;
+    this.saveCaptionPreferences();
     this.player.emit("captionsdisabled");
   }
   updateCaptions() {
@@ -560,4 +621,4 @@ var CaptionManager = class {
 export {
   CaptionManager
 };
-//# sourceMappingURL=vidply.chunk-2MX6LJS4.js.map
+//# sourceMappingURL=vidply.chunk-YWIHRJHC.js.map

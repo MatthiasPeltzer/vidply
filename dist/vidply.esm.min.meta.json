@@ -161,7 +161,7 @@
       "format": "esm"
     },
     "src/controls/ControlBar.ts": {
-      "bytes": 188699,
+      "bytes": 190221,
       "imports": [
         {
           "path": "src/utils/DOMUtils.ts",
@@ -244,7 +244,7 @@
       "format": "esm"
     },
     "src/controls/CaptionManager.ts": {
-      "bytes": 24490,
+      "bytes": 27087,
       "imports": [
         {
           "path": "src/utils/DOMUtils.ts",
@@ -584,7 +584,7 @@
       "format": "esm"
     },
     "src/core/SignLanguageManager.ts": {
-      "bytes": 43628,
+      "bytes": 44324,
       "imports": [
         {
           "path": "src/utils/DOMUtils.ts",
@@ -1138,13 +1138,13 @@
     }
   },
   "outputs": {
-    "dist/prod/vidply.SignLanguageManager-UER2PQBV.min.js.map": {
+    "dist/prod/vidply.SignLanguageManager-HV7WWJLK.min.js.map": {
       "imports": [],
       "exports": [],
       "inputs": {},
-      "bytes": 67664
+      "bytes": 68693
     },
-    "dist/prod/vidply.SignLanguageManager-UER2PQBV.min.js": {
+    "dist/prod/vidply.SignLanguageManager-HV7WWJLK.min.js": {
       "imports": [
         {
           "path": "dist/prod/vidply.chunk-NWLJNC6P.min.js",
@@ -1177,10 +1177,10 @@
       "entryPoint": "src/core/SignLanguageManager.ts",
       "inputs": {
         "src/core/SignLanguageManager.ts": {
-          "bytesInOutput": 37587
+          "bytesInOutput": 38251
         }
       },
-      "bytes": 38198
+      "bytes": 38862
     },
     "dist/prod/vidply.FloatingPlayerManager-YGXODFMG.min.js.map": {
       "imports": [],
@@ -1552,7 +1552,7 @@
       "imports": [],
       "exports": [],
       "inputs": {},
-      "bytes": 860793
+      "bytes": 863193
     },
     "dist/prod/vidply.esm.min.js": {
       "imports": [
@@ -1577,7 +1577,7 @@
           "kind": "import-statement"
         },
         {
-          "path": "dist/prod/vidply.chunk-UELAKZ2X.min.js",
+          "path": "dist/prod/vidply.chunk-O4XVIWPT.min.js",
           "kind": "import-statement"
         },
         {
@@ -1597,11 +1597,11 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "dist/prod/vidply.AudioDescriptionManager-2JOOMZ53.min.js",
+          "path": "dist/prod/vidply.AudioDescriptionManager-IFDV3ILL.min.js",
           "kind": "dynamic-import"
         },
         {
-          "path": "dist/prod/vidply.SignLanguageManager-UER2PQBV.min.js",
+          "path": "dist/prod/vidply.SignLanguageManager-HV7WWJLK.min.js",
           "kind": "dynamic-import"
         },
         {
@@ -1657,7 +1657,7 @@
           "bytesInOutput": 2656
         },
         "src/controls/ControlBar.ts": {
-          "bytesInOutput": 151899
+          "bytesInOutput": 153317
         },
         "src/controls/KeyboardManager.ts": {
           "bytesInOutput": 11882
@@ -1714,7 +1714,7 @@
           "bytesInOutput": 5158
         }
       },
-      "bytes": 453312
+      "bytes": 454730
     },
     "dist/prod/vidply.chunk-4ECLNOJ4.min.js.map": {
       "imports": [],
@@ -1958,16 +1958,16 @@
       },
       "bytes": 11135
     },
-    "dist/prod/vidply.AudioDescriptionManager-2JOOMZ53.min.js.map": {
+    "dist/prod/vidply.AudioDescriptionManager-IFDV3ILL.min.js.map": {
       "imports": [],
       "exports": [],
       "inputs": {},
       "bytes": 52677
     },
-    "dist/prod/vidply.AudioDescriptionManager-2JOOMZ53.min.js": {
+    "dist/prod/vidply.AudioDescriptionManager-IFDV3ILL.min.js": {
       "imports": [
         {
-          "path": "dist/prod/vidply.chunk-UELAKZ2X.min.js",
+          "path": "dist/prod/vidply.chunk-O4XVIWPT.min.js",
           "kind": "import-statement"
         },
         {
@@ -1997,13 +1997,13 @@
       },
       "bytes": 29005
     },
-    "dist/prod/vidply.chunk-UELAKZ2X.min.js.map": {
+    "dist/prod/vidply.chunk-O4XVIWPT.min.js.map": {
       "imports": [],
       "exports": [],
       "inputs": {},
-      "bytes": 37335
+      "bytes": 41471
     },
-    "dist/prod/vidply.chunk-UELAKZ2X.min.js": {
+    "dist/prod/vidply.chunk-O4XVIWPT.min.js": {
       "imports": [
         {
           "path": "dist/prod/vidply.chunk-5STIN2ON.min.js",
@@ -2023,10 +2023,10 @@
       ],
       "inputs": {
         "src/controls/CaptionManager.ts": {
-          "bytesInOutput": 19241
+          "bytesInOutput": 21708
         }
       },
-      "bytes": 19718
+      "bytes": 22185
     },
     "dist/prod/vidply.chunk-5STIN2ON.min.js.map": {
       "imports": [],

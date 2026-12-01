@@ -218,6 +218,18 @@ var SignLanguageManager = class _SignLanguageManager {
     }
   }
   /**
+   * Keep `<video>.muted` and `player.state.muted` in sync during main-view source swap
+   * (volume UI reads state; direct `el.muted` writes desync and silence the sign track).
+   */
+  _applyMainViewMutedState(muted) {
+    if (this.player.renderer?.setMuted) {
+      this.player.renderer.setMuted(muted);
+    } else if (this.player.element?.tagName === "VIDEO") {
+      this.player.element.muted = muted;
+    }
+    this.player.state.muted = muted;
+  }
+  /**
    * Enable sign language in main view: replace main video src with sign language URL (like audio description).
    * Same video element, different URL; no overlay.
    */
@@ -268,13 +280,14 @@ var SignLanguageManager = class _SignLanguageManager {
       el.src = signSrc ?? "";
       this._mainViewUsingSourceSwap = false;
     }
-    el.muted = true;
+    this._applyMainViewMutedState(this._mainViewMutedBefore);
     this.player.currentSource = signSrc ?? "";
     if (typeof this.player.invalidateTrackCache === "function") {
       this.player.invalidateTrackCache();
     }
     el.load();
     await this._waitForMediaReadyMainView(currentTime > 0 || wasPlaying);
+    this._applyMainViewMutedState(this._mainViewMutedBefore);
     if (currentTime > 0) {
       this.player.seek(currentTime);
       await new Promise((r) => setTimeout(r, 100));
@@ -327,13 +340,14 @@ var SignLanguageManager = class _SignLanguageManager {
     } else if (this.mainViewOriginalSrc) {
       el.src = this.mainViewOriginalSrc;
     }
-    el.muted = this._mainViewMutedBefore;
+    this._applyMainViewMutedState(this._mainViewMutedBefore);
     this.player.currentSource = this.mainViewOriginalSrc || el.querySelector("source")?.src || "";
     if (typeof this.player.invalidateTrackCache === "function") {
       this.player.invalidateTrackCache();
     }
     el.load();
     await this._waitForMediaReadyMainView(currentTime > 0 || wasPlaying);
+    this._applyMainViewMutedState(this._mainViewMutedBefore);
     if (currentTime > 0) {
       this.player.seek(currentTime);
     }
@@ -1042,7 +1056,7 @@ var SignLanguageManager = class _SignLanguageManager {
       } else if (this.mainViewOriginalSrc) {
         el.src = this.mainViewOriginalSrc;
       }
-      el.muted = this._mainViewMutedBefore;
+      this._applyMainViewMutedState(this._mainViewMutedBefore);
       if (typeof this.player.invalidateTrackCache === "function") {
         this.player.invalidateTrackCache();
       }
@@ -1112,4 +1126,4 @@ var SignLanguageManager = class _SignLanguageManager {
 export {
   SignLanguageManager
 };
-//# sourceMappingURL=vidply.SignLanguageManager-IA4G72SU.js.map
+//# sourceMappingURL=vidply.SignLanguageManager-NJMYLJHV.js.map

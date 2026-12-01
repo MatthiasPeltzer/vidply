@@ -286,6 +286,19 @@ export class SignLanguageManager {
   }
 
   /**
+   * Keep `<video>.muted` and `player.state.muted` in sync during main-view source swap
+   * (volume UI reads state; direct `el.muted` writes desync and silence the sign track).
+   */
+  _applyMainViewMutedState(muted: boolean) {
+    if (this.player.renderer?.setMuted) {
+      this.player.renderer.setMuted(muted);
+    } else if (this.player.element?.tagName === 'VIDEO') {
+      (this.player.element as HTMLVideoElement).muted = muted;
+    }
+    this.player.state.muted = muted;
+  }
+
+  /**
    * Enable sign language in main view: replace main video src with sign language URL (like audio description).
    * Same video element, different URL; no overlay.
    */
@@ -347,7 +360,7 @@ export class SignLanguageManager {
       el.src = signSrc ?? '';
       this._mainViewUsingSourceSwap = false;
     }
-    el.muted = true;
+    this._applyMainViewMutedState(this._mainViewMutedBefore);
     this.player.currentSource = signSrc ?? '';
     if (typeof this.player.invalidateTrackCache === 'function') {
       this.player.invalidateTrackCache();
@@ -355,6 +368,7 @@ export class SignLanguageManager {
     el.load();
 
     await this._waitForMediaReadyMainView(currentTime > 0 || wasPlaying);
+    this._applyMainViewMutedState(this._mainViewMutedBefore);
 
     if (currentTime > 0) {
       this.player.seek(currentTime);
@@ -416,7 +430,7 @@ export class SignLanguageManager {
     } else if (this.mainViewOriginalSrc) {
       el.src = this.mainViewOriginalSrc;
     }
-    el.muted = this._mainViewMutedBefore;
+    this._applyMainViewMutedState(this._mainViewMutedBefore);
     this.player.currentSource = this.mainViewOriginalSrc || el.querySelector('source')?.src || '';
     if (typeof this.player.invalidateTrackCache === 'function') {
       this.player.invalidateTrackCache();
@@ -424,6 +438,7 @@ export class SignLanguageManager {
     el.load();
 
     await this._waitForMediaReadyMainView(currentTime > 0 || wasPlaying);
+    this._applyMainViewMutedState(this._mainViewMutedBefore);
 
     if (currentTime > 0) {
       this.player.seek(currentTime);
@@ -1271,7 +1286,7 @@ export class SignLanguageManager {
       } else if (this.mainViewOriginalSrc) {
         el.src = this.mainViewOriginalSrc;
       }
-      el.muted = this._mainViewMutedBefore;
+      this._applyMainViewMutedState(this._mainViewMutedBefore);
       if (typeof this.player.invalidateTrackCache === 'function') {
         this.player.invalidateTrackCache();
       }

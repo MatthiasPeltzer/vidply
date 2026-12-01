@@ -2927,6 +2927,9 @@
           __publicField(this, "element");
           __publicField(this, "storage");
           __publicField(this, "tracks");
+          /** Saved on/off + track choice from localStorage (distinct from style prefs). */
+          __publicField(this, "_savedCaptionDisplay", null);
+          __publicField(this, "_appliedSavedCaptionDisplay", false);
           this.player = player;
           this.tracks = [];
           this.currentTrack = null;
@@ -2934,6 +2937,10 @@
           this.storage = new StorageManager("vidply");
           this.loadSavedPreferences();
           this.init();
+        }
+        _hasSavedCaptionDisplayPreference() {
+          var _a;
+          return typeof ((_a = this._savedCaptionDisplay) == null ? void 0 : _a.enabled) === "boolean";
         }
         loadSavedPreferences() {
           const saved = this.storage.getCaptionPreferences();
@@ -2945,22 +2952,72 @@
             if (typeof saved.backgroundColor === "string")
               this.player.options.captionsBackgroundColor = saved.backgroundColor;
             if (typeof saved.opacity === "number") this.player.options.captionsOpacity = saved.opacity;
+            this._savedCaptionDisplay = {};
+            if (typeof saved.enabled === "boolean") {
+              this._savedCaptionDisplay.enabled = saved.enabled;
+            }
+            if (typeof saved.trackLanguage === "string") {
+              this._savedCaptionDisplay.trackLanguage = saved.trackLanguage;
+            }
+            if (typeof saved.trackIndex === "number" && Number.isFinite(saved.trackIndex)) {
+              this._savedCaptionDisplay.trackIndex = saved.trackIndex;
+            }
+            if (Object.keys(this._savedCaptionDisplay).length === 0) {
+              this._savedCaptionDisplay = null;
+            }
           }
         }
         saveCaptionPreferences() {
+          var _a;
+          const trackIndex = this.currentTrack != null ? this.tracks.findIndex((t) => t === this.currentTrack) : void 0;
+          const trackLanguage = (_a = this.currentTrack) == null ? void 0 : _a.language;
           this.storage.saveCaptionPreferences({
             fontSize: this.player.options.captionsFontSize,
             fontFamily: this.player.options.captionsFontFamily,
             color: this.player.options.captionsColor,
             backgroundColor: this.player.options.captionsBackgroundColor,
-            opacity: this.player.options.captionsOpacity
+            opacity: this.player.options.captionsOpacity,
+            enabled: this.player.state.captionsEnabled,
+            ...typeof trackLanguage === "string" && trackLanguage ? { trackLanguage } : {},
+            ...typeof trackIndex === "number" && trackIndex >= 0 ? { trackIndex } : {}
           });
+        }
+        applySavedCaptionDisplayState() {
+          if (this._appliedSavedCaptionDisplay || !this._hasSavedCaptionDisplayPreference()) {
+            return;
+          }
+          const saved = this._savedCaptionDisplay;
+          if (!saved || typeof saved.enabled !== "boolean") {
+            return;
+          }
+          if (!saved.enabled) {
+            this._appliedSavedCaptionDisplay = true;
+            this.disable();
+            return;
+          }
+          if (this.tracks.length === 0) {
+            return;
+          }
+          this._appliedSavedCaptionDisplay = true;
+          let index = typeof saved.trackIndex === "number" ? saved.trackIndex : -1;
+          if (typeof saved.trackLanguage === "string" && saved.trackLanguage) {
+            const byLanguage = this.tracks.findIndex((t) => t.language === saved.trackLanguage);
+            if (byLanguage >= 0) {
+              index = byLanguage;
+            }
+          }
+          if (index < 0 || index >= this.tracks.length) {
+            index = 0;
+          }
+          this.enable(index);
         }
         init() {
           this.createElement();
           this.loadTracks();
           this.attachEvents();
-          if (this.player.options.captionsDefault && this.tracks.length > 0 && !this.currentTrack) {
+          if (this._hasSavedCaptionDisplayPreference()) {
+            this.applySavedCaptionDisplayState();
+          } else if (this.player.options.captionsDefault && this.tracks.length > 0 && !this.currentTrack) {
             this.enable();
           }
         }
@@ -3010,7 +3067,7 @@
               }
             }
           }
-          if (defaultTrackIndex >= 0) {
+          if (defaultTrackIndex >= 0 && !this._hasSavedCaptionDisplayPreference()) {
             requestAnimationFrame(() => {
               this.enable(defaultTrackIndex);
             });
@@ -3061,6 +3118,9 @@
           }
           if (added > 0) {
             (_a = this.player.controlBar) == null ? void 0 : _a.syncCaptionControlsFromTracks();
+          }
+          if (!this._appliedSavedCaptionDisplay) {
+            this.applySavedCaptionDisplayState();
           }
           return added;
         }
@@ -3132,6 +3192,7 @@
             void Promise.resolve(
               this.player.renderer.setEmbedCaptionTrack(selectedTrack.embedCaptionId)
             ).then(() => {
+              this.saveCaptionPreferences();
               this.player.emit("captionsenabled", selectedTrack);
             });
             return;
@@ -3205,6 +3266,7 @@
               }
             });
             this._syncHlsSubtitleTrack(selectedTrack.language, selectedTrack.label);
+            this.saveCaptionPreferences();
             this.player.emit("captionsenabled", selectedTrack);
           }
         }
@@ -3236,6 +3298,7 @@
           this.element.removeAttribute("lang");
           this.currentCue = null;
           this.player.state.captionsEnabled = false;
+          this.saveCaptionPreferences();
           this.player.emit("captionsdisabled");
         }
         updateCaptions() {
@@ -6512,6 +6575,19 @@
           }
         }
         /**
+         * Keep `<video>.muted` and `player.state.muted` in sync during main-view source swap
+         * (volume UI reads state; direct `el.muted` writes desync and silence the sign track).
+         */
+        _applyMainViewMutedState(muted) {
+          var _a, _b;
+          if ((_a = this.player.renderer) == null ? void 0 : _a.setMuted) {
+            this.player.renderer.setMuted(muted);
+          } else if (((_b = this.player.element) == null ? void 0 : _b.tagName) === "VIDEO") {
+            this.player.element.muted = muted;
+          }
+          this.player.state.muted = muted;
+        }
+        /**
          * Enable sign language in main view: replace main video src with sign language URL (like audio description).
          * Same video element, different URL; no overlay.
          */
@@ -6562,13 +6638,14 @@
             el.src = signSrc ?? "";
             this._mainViewUsingSourceSwap = false;
           }
-          el.muted = true;
+          this._applyMainViewMutedState(this._mainViewMutedBefore);
           this.player.currentSource = signSrc ?? "";
           if (typeof this.player.invalidateTrackCache === "function") {
             this.player.invalidateTrackCache();
           }
           el.load();
           await this._waitForMediaReadyMainView(currentTime > 0 || wasPlaying);
+          this._applyMainViewMutedState(this._mainViewMutedBefore);
           if (currentTime > 0) {
             this.player.seek(currentTime);
             await new Promise((r) => setTimeout(r, 100));
@@ -6622,13 +6699,14 @@
           } else if (this.mainViewOriginalSrc) {
             el.src = this.mainViewOriginalSrc;
           }
-          el.muted = this._mainViewMutedBefore;
+          this._applyMainViewMutedState(this._mainViewMutedBefore);
           this.player.currentSource = this.mainViewOriginalSrc || ((_a = el.querySelector("source")) == null ? void 0 : _a.src) || "";
           if (typeof this.player.invalidateTrackCache === "function") {
             this.player.invalidateTrackCache();
           }
           el.load();
           await this._waitForMediaReadyMainView(currentTime > 0 || wasPlaying);
+          this._applyMainViewMutedState(this._mainViewMutedBefore);
           if (currentTime > 0) {
             this.player.seek(currentTime);
           }
@@ -7360,7 +7438,7 @@
             } else if (this.mainViewOriginalSrc) {
               el.src = this.mainViewOriginalSrc;
             }
-            el.muted = this._mainViewMutedBefore;
+            this._applyMainViewMutedState(this._mainViewMutedBefore);
             if (typeof this.player.invalidateTrackCache === "function") {
               this.player.invalidateTrackCache();
             }
@@ -16997,6 +17075,36 @@
      * Playlists without any of those, and single media, keep using the player
      * option and the `data-vidply-download-url` attribute.
      */
+    /**
+     * Sign language in main view replaces the primary `<video>` source; the download
+     * button should offer that file, not the original main download URL.
+     */
+    resolveSignLanguageMainViewDownloadUrl() {
+      var _a;
+      if (!((_a = this.player.state) == null ? void 0 : _a.signLanguageInMainView)) {
+        return null;
+      }
+      const manager = this.player.signLanguageManager;
+      let url = "";
+      if (manager == null ? void 0 : manager.inMainView) {
+        if (manager.currentLanguage && manager.sources[manager.currentLanguage]) {
+          url = manager.sources[manager.currentLanguage];
+        } else if (manager.src) {
+          url = manager.src;
+        }
+      }
+      if (!url) {
+        const candidate = this.player.currentSource || this.player.signLanguageSrc || this.player.options.signLanguageSrc;
+        url = typeof candidate === "string" ? candidate : "";
+      }
+      if (!url) {
+        const el = this.player.element;
+        if (el == null ? void 0 : el.currentSrc) {
+          url = el.currentSrc;
+        }
+      }
+      return url || null;
+    }
     resolveDownloadTarget() {
       var _a, _b;
       const track = this.resolveDownloadTrack();
@@ -17009,6 +17117,14 @@
           url: url2,
           format: trackFormat || inferFormatFromMime(mime) || inferFormatFromUrl(url2),
           sizeBytes: normalizeDownloadSize(track.downloadFileSize)
+        };
+      }
+      const signMainUrl = this.resolveSignLanguageMainViewDownloadUrl();
+      if (signMainUrl) {
+        return {
+          url: signMainUrl,
+          format: this.resolveDownloadFormat(signMainUrl),
+          sizeBytes: null
         };
       }
       const url = this.player.options.downloadUrl || ((_b = (_a = this.player.element) == null ? void 0 : _a.dataset) == null ? void 0 : _b.vidplyDownloadUrl) || "";
@@ -17171,16 +17287,19 @@
       this.subscribe("events", "audiodescriptiondisabled", () => this.updateAudioDescriptionButton());
       this.subscribe("events", "signlanguageenabled", () => this.updateSignLanguageButton());
       this.subscribe("events", "signlanguagedisabled", () => this.updateSignLanguageButton());
-      this.subscribe(
-        "events",
-        "signlanguageinmainviewenabled",
-        () => this.updateSignLanguageInMainViewButton()
-      );
-      this.subscribe(
-        "events",
-        "signlanguageinmainviewdisabled",
-        () => this.updateSignLanguageInMainViewButton()
-      );
+      this.subscribe("events", "signlanguageinmainviewenabled", () => {
+        this.updateSignLanguageInMainViewButton();
+        this.updateDownloadButton();
+      });
+      this.subscribe("events", "signlanguageinmainviewdisabled", () => {
+        this.updateSignLanguageInMainViewButton();
+        this.updateDownloadButton();
+      });
+      this.subscribe("events", "signlanguagelanguagechanged", () => {
+        if (this.player.state.signLanguageInMainView) {
+          this.updateDownloadButton();
+        }
+      });
       this.subscribe("events", "qualitychange", () => this.updateQualityIndicator());
       this.subscribe("events", "hlslevelswitched", () => this.updateQualityIndicator());
       this.subscribe("events", "hlsmanifestparsed", () => {

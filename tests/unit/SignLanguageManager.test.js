@@ -462,6 +462,33 @@ describe('SignLanguageManager', () => {
     it('should track _mainViewMutedBefore', () => {
       expect(manager._mainViewMutedBefore).toBe(false);
     });
+
+    it('should preserve unmuted state when enabling main view', async () => {
+      const mainSrc = 'https://example.com/main.mp4';
+      const source = document.createElement('source');
+      source.setAttribute('src', mainSrc);
+      source.setAttribute('type', 'video/mp4');
+      mockPlayer.element.appendChild(source);
+      Object.defineProperty(mockPlayer.element, 'currentSrc', {
+        get: () => mainSrc,
+        configurable: true
+      });
+      mockPlayer.renderer = { setMuted: vi.fn() };
+      mockPlayer.seek = vi.fn();
+      mockPlayer.play = vi.fn().mockResolvedValue();
+      mockPlayer.pause = vi.fn();
+      mockPlayer.invalidateTrackCache = vi.fn();
+      mockPlayer.currentSource = mainSrc;
+      mockPlayer.state.muted = false;
+      vi.spyOn(manager, '_waitForMediaReadyMainView').mockResolvedValue();
+
+      await manager.enableInMainView();
+
+      expect(manager._mainViewMutedBefore).toBe(false);
+      expect(mockPlayer.renderer.setMuted).toHaveBeenCalledWith(false);
+      expect(mockPlayer.state.muted).toBe(false);
+      expect(mockPlayer.element.muted).toBe(false);
+    });
   });
 
   describe('toggleInMainView', () => {

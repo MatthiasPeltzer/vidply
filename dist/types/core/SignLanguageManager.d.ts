@@ -87,6 +87,11 @@ export declare class SignLanguageManager {
      */
     toggle(): void;
     /**
+     * Keep `<video>.muted` and `player.state.muted` in sync during main-view source swap
+     * (volume UI reads state; direct `el.muted` writes desync and silence the sign track).
+     */
+    _applyMainViewMutedState(muted: boolean): void;
+    /**
      * Enable sign language in main view: replace main video src with sign language URL (like audio description).
      * Same video element, different URL; no overlay.
      */

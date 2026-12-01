@@ -32,9 +32,18 @@ export declare class CaptionManager {
     element: HTMLElement;
     storage: StorageManager;
     tracks: CaptionTrackEntry[];
+    /** Saved on/off + track choice from localStorage (distinct from style prefs). */
+    _savedCaptionDisplay: {
+        enabled?: boolean;
+        trackLanguage?: string;
+        trackIndex?: number;
+    } | null;
+    _appliedSavedCaptionDisplay: boolean;
     constructor(player: Player);
+    _hasSavedCaptionDisplayPreference(): boolean;
     loadSavedPreferences(): void;
     saveCaptionPreferences(): void;
+    applySavedCaptionDisplayState(): void;
     init(): void;
     createElement(): void;
     loadTracks(): void;

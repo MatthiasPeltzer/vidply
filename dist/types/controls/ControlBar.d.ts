@@ -251,6 +251,11 @@ export declare class ControlBar {
      * Playlists without any of those, and single media, keep using the player
      * option and the `data-vidply-download-url` attribute.
      */
+    /**
+     * Sign language in main view replaces the primary `<video>` source; the download
+     * button should offer that file, not the original main download URL.
+     */
+    resolveSignLanguageMainViewDownloadUrl(): string | null;
     resolveDownloadTarget(): DownloadTarget | null;
     /**
      * The selected playlist track, but only for playlists that describe their
