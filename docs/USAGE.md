@@ -485,7 +485,9 @@ The transcript window includes a settings menu (⚙️ icon) with options to:
 
 See [TRANSCRIPT.md](TRANSCRIPT.md) for complete documentation.
 
-### Sign Language Video Overlay
+### Sign language (PiP, main view, formats)
+
+VidPly can show sign language as a **PiP overlay** on the main video, as a **main-view swap** (same `<video>` element, different source), or **both** (`signLanguageDisplayMode`). For each sign URL, optional **MP4 + WebM** fallbacks use native `<source>` selection (`signLanguageMediaSources`, or `data-sign-language-src-webm` / `data-sign-language-src-en-webm`, …).
 
 Overlay a sign language interpreter video synchronized with the main video:
 
@@ -547,6 +549,16 @@ const player = new Player('#video', {
     de: 'path/to/sign-language-de.mp4',
     es: 'path/to/sign-language-es.mp4'
   },
+  signLanguageMediaSourcesByLang: {
+    en: [
+      { src: 'path/to/sign-language-en.mp4', type: 'video/mp4' },
+      { src: 'path/to/sign-language-en.webm', type: 'video/webm' }
+    ],
+    de: [
+      { src: 'path/to/sign-language-de.mp4', type: 'video/mp4' },
+      { src: 'path/to/sign-language-de.webm', type: 'video/webm' }
+    ]
+  },
   signLanguageButton: true,
   signLanguagePosition: 'bottom-right'
 });
@@ -584,6 +596,10 @@ The sign language video includes a settings menu (⚙️ icon) with the followin
   - <kbd>Escape</kbd> - Exit drag/resize mode
 - Includes a settings menu for drag, resize, language switching, and close options
 - Automatically switches language when caption language changes (if matching sign language available)
+
+#### Main view mode
+
+When `signLanguageDisplayMode` is `main` (or the user picks main view in `both` mode), the sign file replaces the programme source in the main frame (like audio description swap). Use `noAspectRatio` when the sign recording has a different aspect ratio. Demo: `demo/single-player-video-sign-main.html`.
 
 ### Audio Description
 
@@ -1027,6 +1043,7 @@ Here's a video with all accessibility features enabled:
       src="main-video.mp4"
       data-audio-description-src="described-version.mp4"
       data-sign-language-src="sign-language-video.mp4"
+      data-sign-language-src-webm="sign-language-video.webm"
       data-sign-language-position="bottom-right"
       data-transcript="true"
       data-transcript-button="true"

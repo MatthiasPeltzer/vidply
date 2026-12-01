@@ -577,17 +577,22 @@ Users toggle AD via the AD button. Demo: [`demo/single-player-vtt-speech.html`](
 
 ### Sign Language
 
-Add sign language interpretation overlay:
+Sign language can appear as a **PiP overlay** (`signLanguageDisplayMode: 'pip'`), as a **main-view swap** (`'main'`), or both (`'both'`). Provide **MP4 + WebM** via `signLanguageMediaSources` (single track) or `signLanguageMediaSourcesByLang` (with `signLanguageSources`). HTML: `data-sign-language-src` + `data-sign-language-src-webm`, or per-locale `data-sign-language-src-en-webm`, etc.
 
 ```javascript
 const player = new Player('#my-video', {
   signLanguage: true,
   signLanguageSrc: 'sign-language.mp4',
+  signLanguageMediaSources: [
+    { src: 'sign-language.mp4', type: 'video/mp4' },
+    { src: 'sign-language.webm', type: 'video/webm' }
+  ],
+  signLanguageDisplayMode: 'pip', // or 'main' | 'both'
   signLanguagePosition: 'bottom-right'
 });
 ```
 
-Position options: `bottom-right`, `bottom-left`, `top-right`, `top-left`
+Position options (PiP): `bottom-right`, `bottom-left`, `top-right`, `top-left`. Demos: `demo/single-player-video.html` (PiP), `demo/single-player-video-sign-main.html` (main view).
 
 ### Interactive Transcripts
 

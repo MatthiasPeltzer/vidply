@@ -17,6 +17,8 @@ internationalized with support for 5 languages and complete WCAG 2.2 AA complian
 Try VidPly in action:
 
 - **[Main Demo](https://matthiaspeltzer.github.io/vidply/demo/demo.html)** - Full-featured video player showcase
+- **[Single Video (WWA)](https://matthiaspeltzer.github.io/vidply/demo/single-player-video.html)** - Captions, chapters, transcript, sign language PiP, audio description, floating player
+- **[Sign language main view](https://matthiaspeltzer.github.io/vidply/demo/single-player-video-sign-main.html)** - Sign video replaces the main frame (`signLanguageDisplayMode: "main"`)
 - **[Audio Playlist](https://matthiaspeltzer.github.io/vidply/demo/playlist-audio.html)** - Audio player with playlist
   support
 - **[Video Playlist](https://matthiaspeltzer.github.io/vidply/demo/playlist-video.html)** - Video playlist with
@@ -83,7 +85,7 @@ Test plan (English / German): [accessibility-user-testing.md](./accessibility-us
   single-select menus (speed/quality/captions) use `role="menuitemradio"` + `aria-checked`, and both mouse- and
   keyboard-driven play/pause, caption and volume changes are announced
 - **Interactive Transcripts** - Click-to-seek and auto-scroll with proper semantic HTML and a focus trap while open
-- **Sign Language Overlay** - Picture-in-picture with drag/resize, keyboard accessible
+- **Sign Language** - PiP overlay (drag/resize) or **main-view source swap**; optional MP4 + WebM variants per track or locale
 - **Audio Description** - Alternate audio track with visual content descriptions
 - **Caption Styling** - Fully customizable (font, size, color, opacity, edge style)
 - **High Contrast Mode** - Windows HCM support, color-independent design
@@ -471,7 +473,9 @@ const player = new Player('#video', {
 
   // Sign Language
   signLanguage: true,
-  signLanguageSrc: null, // URL to sign language video
+  signLanguageSrc: null, // Primary sign URL (download / canonical)
+  signLanguageMediaSources: undefined, // [{ src, type }, …] MP4 + WebM for one sign track
+  signLanguageMediaSourcesByLang: undefined, // { en: [{ src, type }, …], de: […] } with signLanguageSources
   signLanguagePosition: 'bottom-right', // 'bottom-right', 'bottom-left', 'top-right', 'top-left'
   signLanguageDisplayMode: 'both', // 'pip' (overlay) | 'main' (source swap) | 'both'
   signLanguageSources: undefined, // { en: '/sl/en.mp4', de: '/sl/de.mp4', ... }
