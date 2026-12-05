@@ -5,7 +5,17 @@
  * PowerShell Get-Content corrupts umlauts in locale chunks — always use this script.
  */
 
-import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'fs';
+import { execSync } from 'child_process';
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync
+} from 'fs';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 
@@ -34,6 +44,7 @@ const targetCss = join(
   'Public',
   'Css'
 );
+const mpcVidplyRoot = join(workspaceRoot, 'mpcore', 'packages', 'mpc-vidply');
 
 const SOURCEMAP_LINE = /^\s*\/\/# sourceMappingURL=.*\r?\n?/m;
 
@@ -74,7 +85,21 @@ function shipCss() {
   console.log('✓ Shipped vidply.css + vidply.min.css');
 }
 
+/** PlaylistInit.min.js imports the entry with a content hash (cache busting). */
+function rebuildMpcVidplyJs() {
+  if (!existsSync(join(mpcVidplyRoot, 'node_modules', 'esbuild'))) {
+    console.warn(
+      '⚠ mpc-vidply has no node_modules: run `npm ci && npm run build:js` there, ' +
+        'or PlaylistInit.min.js keeps importing the old player version.'
+    );
+    return;
+  }
+  execSync('npm run build:js', { cwd: mpcVidplyRoot, stdio: 'inherit' });
+  console.log('✓ Rebuilt mpc-vidply JS (versioned vidply import)');
+}
+
 console.log('📦 Shipping VidPly → mpc-vidply…\n');
 shipJs();
 shipCss();
+rebuildMpcVidplyJs();
 console.log('\n✅ Done.\n');
