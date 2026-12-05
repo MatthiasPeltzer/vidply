@@ -38,6 +38,8 @@ export class SignLanguageManager {
   player: Player;
   _mainViewMutedBefore: boolean;
   _mainViewUsingSourceSwap: boolean;
+  /** True while a main-view source swap is loading; further toggles are ignored. */
+  _mainViewSwapBusy = false;
   currentLanguage: string | null;
   customKeyHandler: ((e: KeyboardEvent) => void) | null;
   desiredPosition: string;
@@ -447,11 +449,115 @@ export class SignLanguageManager {
     this.player.state.muted = muted;
   }
 
+  _shouldStripPosterForMainViewSwap(
+    shouldKeepPoster: boolean,
+    wasPlaying: boolean,
+    currentTime: number
+  ): boolean {
+    return !shouldKeepPoster || wasPlaying || currentTime > 0;
+  }
+
+  _prepareMainViewPosterBeforeLoad(
+    el: HTMLVideoElement,
+    posterValue: string | null | undefined,
+    shouldStripPoster: boolean
+  ): void {
+    if (shouldStripPoster) {
+      // Poster as backdrop under the spinner while the emptied element loads;
+      // the native poster must go, or it would flash again after load().
+      this.player.showPosterOverlay?.();
+      el.removeAttribute('poster');
+      el.poster = '';
+    } else if (posterValue) {
+      el.poster = posterValue;
+    }
+  }
+
+  async _seekMainViewAfterSwap(currentTime: number): Promise<void> {
+    const el = this.player.element as HTMLVideoElement;
+    await new Promise<void>((resolve) => {
+      let timer: ReturnType<typeof setTimeout> | null = null;
+      const done = () => {
+        el.removeEventListener('seeked', done);
+        if (timer) clearTimeout(timer);
+        resolve();
+      };
+      el.addEventListener('seeked', done);
+      timer = setTimeout(done, 3000);
+      this.player.seek(currentTime);
+    });
+  }
+
+  async _restoreMainViewPlaybackAfterSwap(currentTime: number, wasPlaying: boolean): Promise<void> {
+    if (currentTime > 0) {
+      await this._seekMainViewAfterSwap(currentTime);
+    }
+    if (wasPlaying) {
+      try {
+        await this.player.play();
+      } catch (e) {
+        this.player.log?.('Sign language main view: play after source swap failed', e, 'warn');
+      }
+    } else {
+      this.player.pause();
+    }
+  }
+
+  async _runMainViewSourceSwap(options: {
+    currentTime: number;
+    wasPlaying: boolean;
+    shouldKeepPoster: boolean;
+    posterValue: string | null | undefined;
+    swap: () => Promise<void>;
+  }): Promise<void> {
+    const { currentTime, wasPlaying, shouldKeepPoster, posterValue, swap } = options;
+    const el = this.player.element as HTMLVideoElement;
+    const shouldStripPoster = this._shouldStripPosterForMainViewSwap(
+      shouldKeepPoster,
+      wasPlaying,
+      currentTime
+    );
+
+    const posterAttribute = el.getAttribute('poster') || posterValue;
+    this._prepareMainViewPosterBeforeLoad(el, posterValue, shouldStripPoster);
+    this.player.beginSourceSwapLoading?.();
+
+    try {
+      await swap();
+      this._applyMainViewMutedState(this._mainViewMutedBefore);
+      await this._restoreMainViewPlaybackAfterSwap(currentTime, wasPlaying);
+    } finally {
+      if (shouldStripPoster) {
+        this.player.hidePosterOverlay?.();
+        // Playback has started or seeked by now, so the native poster stays hidden
+        // until the next load / stop.
+        if (posterAttribute && !el.getAttribute('poster')) {
+          el.setAttribute('poster', posterAttribute);
+        }
+      }
+      this.player.endSourceSwapLoading?.();
+    }
+  }
+
+  async _runExclusiveMainViewSwap(task: () => Promise<void>): Promise<void> {
+    if (this._mainViewSwapBusy) return;
+    this._mainViewSwapBusy = true;
+    try {
+      await task();
+    } finally {
+      this._mainViewSwapBusy = false;
+    }
+  }
+
   /**
    * Enable sign language in main view: replace main video src with sign language URL (like audio description).
    * Same video element, different URL; no overlay.
    */
   async enableInMainView() {
+    return this._runExclusiveMainViewSwap(() => this._enableInMainView());
+  }
+
+  async _enableInMainView() {
     const hasMultipleSources = Object.keys(this.sources).length > 0;
     const hasSingleSource = Boolean(this.src);
     if (!hasMultipleSources && !hasSingleSource) return;
@@ -485,9 +591,6 @@ export class SignLanguageManager {
             : '';
     this._mainViewMutedBefore = this.player.state.muted;
 
-    if (posterValue && shouldKeepPoster && el.tagName === 'VIDEO') {
-      el.poster = posterValue;
-    }
     const activeLang = hasMultipleSources
       ? this.currentLanguage || this._determineInitialLanguage()
       : null;
@@ -530,23 +633,18 @@ export class SignLanguageManager {
     if (typeof this.player.invalidateTrackCache === 'function') {
       this.player.invalidateTrackCache();
     }
-    el.load();
 
-    await this._waitForMediaReadyMainView(currentTime > 0 || wasPlaying);
-    this._applyMainViewMutedState(this._mainViewMutedBefore);
-
-    if (currentTime > 0) {
-      this.player.seek(currentTime);
-      await new Promise((r) => setTimeout(r, 100));
-    }
-    if (wasPlaying) {
-      await this.player.play();
-    } else {
-      this.player.pause();
-      if (!shouldKeepPoster && this.player.hidePosterOverlay) {
-        this.player.hidePosterOverlay();
+    await this._runMainViewSourceSwap({
+      currentTime,
+      wasPlaying,
+      shouldKeepPoster,
+      posterValue: typeof posterValue === 'string' ? posterValue : null,
+      swap: async () => {
+        el.load();
+        await this._waitForMediaReadyMainView(currentTime > 0 || wasPlaying);
+        this._applyMainViewMutedState(this._mainViewMutedBefore);
       }
-    }
+    });
 
     this.inMainView = true;
     this.player.state.signLanguageInMainView = true;
@@ -560,6 +658,10 @@ export class SignLanguageManager {
    * Disable sign language in main view: restore main video src.
    */
   async disableInMainView() {
+    return this._runExclusiveMainViewSwap(() => this._disableInMainView());
+  }
+
+  async _disableInMainView() {
     if (!this.inMainView) return;
     if (!this.mainViewOriginalSrc && !this.mainViewOriginalSources) {
       this.inMainView = false;
@@ -574,6 +676,8 @@ export class SignLanguageManager {
     const el = this.player.element as HTMLVideoElement;
     const currentTime = this.player.state.currentTime;
     const wasPlaying = this.player.state.playing;
+    const posterValue = el.poster || el.getAttribute('poster') || this.player.options.poster;
+    const shouldKeepPoster = currentTime < 0.1 && !wasPlaying;
 
     if (
       this._mainViewUsingSourceSwap &&
@@ -600,21 +704,18 @@ export class SignLanguageManager {
     if (typeof this.player.invalidateTrackCache === 'function') {
       this.player.invalidateTrackCache();
     }
-    el.load();
 
-    await this._waitForMediaReadyMainView(currentTime > 0 || wasPlaying);
-    this._applyMainViewMutedState(this._mainViewMutedBefore);
-
-    if (currentTime > 0) {
-      this.player.seek(currentTime);
-    }
-    if (wasPlaying) {
-      try {
-        await this.player.play();
-      } catch (e) {
-        this.player.log?.('Sign language main view: play after restore failed', e, 'warn');
+    await this._runMainViewSourceSwap({
+      currentTime,
+      wasPlaying,
+      shouldKeepPoster,
+      posterValue: typeof posterValue === 'string' ? posterValue : null,
+      swap: async () => {
+        el.load();
+        await this._waitForMediaReadyMainView(currentTime > 0 || wasPlaying);
+        this._applyMainViewMutedState(this._mainViewMutedBefore);
       }
-    }
+    });
 
     this.mainViewOriginalSrc = null;
     this.mainViewOriginalSources = null;
@@ -689,6 +790,7 @@ export class SignLanguageManager {
    */
   switchLanguage(langCode: string) {
     if (!this.sources[langCode]) return;
+    if (this.inMainView && this._mainViewSwapBusy) return;
 
     this.currentLanguage = langCode;
 
@@ -710,34 +812,45 @@ export class SignLanguageManager {
     }
 
     if (this.inMainView && this.player.element && this.player.element.tagName === 'VIDEO') {
+      const el = this.player.element as HTMLVideoElement;
       const currentTime = this.player.state.currentTime;
       const wasPlaying = this.player.state.playing;
+      const posterValue = el.poster || el.getAttribute('poster') || this.player.options.poster;
+      const shouldKeepPoster = currentTime < 0.1 && !wasPlaying;
       const nextSources = this._playbackSourcesForLanguage(langCode, this.sources[langCode]);
+
       if (this._mainViewUsingSourceSwap) {
-        Array.from(this.player.element.querySelectorAll('source')).forEach((source) =>
-          source.remove()
-        );
-        const trackNode = this.player.element.querySelector('track');
+        Array.from(el.querySelectorAll('source')).forEach((source) => source.remove());
+        const trackNode = el.querySelector('track');
         const signSourceElements = this._createSourceElements(nextSources);
         signSourceElements.forEach((source) => {
           if (trackNode) {
-            this.player.element.insertBefore(source, trackNode);
+            el.insertBefore(source, trackNode);
           } else {
-            this.player.element.appendChild(source);
+            el.appendChild(source);
           }
         });
       } else {
-        this.player.element.src = this.sources[langCode];
+        el.src = this.sources[langCode];
       }
       this.player.currentSource = this.sources[langCode];
       if (typeof this.player.invalidateTrackCache === 'function') {
         this.player.invalidateTrackCache();
       }
-      this.player.element.load();
-      this._waitForMediaReadyMainView(true).then(() => {
-        if (currentTime > 0) this.player.seek(currentTime);
-        if (wasPlaying) this.player.play();
-      });
+
+      void this._runExclusiveMainViewSwap(() =>
+        this._runMainViewSourceSwap({
+          currentTime,
+          wasPlaying,
+          shouldKeepPoster,
+          posterValue: typeof posterValue === 'string' ? posterValue : null,
+          swap: async () => {
+            el.load();
+            await this._waitForMediaReadyMainView(true);
+            this._applyMainViewMutedState(this._mainViewMutedBefore);
+          }
+        })
+      );
     }
 
     this.player.emit('signlanguagelanguagechanged', langCode);

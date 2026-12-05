@@ -701,7 +701,7 @@
       "format": "esm"
     },
     "src/core/SignLanguageManager.ts": {
-      "bytes": 49824,
+      "bytes": 53636,
       "imports": [
         {
           "path": "src/utils/DOMUtils.ts",
@@ -1026,7 +1026,7 @@
       "format": "esm"
     },
     "src/core/Player.ts": {
-      "bytes": 146623,
+      "bytes": 148479,
       "imports": [
         {
           "path": "src/utils/EventEmitter.ts",
@@ -1309,7 +1309,7 @@
       "imports": [],
       "exports": [],
       "inputs": {},
-      "bytes": 1783408
+      "bytes": 1791944
     },
     "dist/legacy/vidply.min.js": {
       "imports": [],
@@ -1401,7 +1401,7 @@
           "bytesInOutput": 14238
         },
         "src/core/SignLanguageManager.ts": {
-          "bytesInOutput": 53640
+          "bytesInOutput": 57439
         },
         "src/core/FloatingPlayerManager.ts": {
           "bytesInOutput": 22243
@@ -1449,7 +1449,7 @@
           "bytesInOutput": 1034
         },
         "src/core/Player.ts": {
-          "bytesInOutput": 128735
+          "bytesInOutput": 130739
         },
         "src/controls/ControlBar.ts": {
           "bytesInOutput": 165060
@@ -1515,7 +1515,7 @@
           "bytesInOutput": 6518
         }
       },
-      "bytes": 1090764
+      "bytes": 1096567
     }
   }
 }

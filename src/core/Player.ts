@@ -344,6 +344,8 @@ export class Player extends EventEmitter<PlayerEventMap> {
   debugOverlay: DebugOverlay | null = null;
   /** Native `playing` listener — must be removed in destroy() */
   _bufferingHideOnMediaPlaying: (() => void) | null = null;
+  /** Nested sign-language / audio-description main-view source swaps */
+  _sourceSwapLoadingDepth = 0;
   /** AbortController, whose signal feeds every window/document listener and
    *  every user-influenced fetch the Player creates. `destroy()` calls
    *  `abort()` so a torn-down player can never leak listeners or pending
@@ -1769,7 +1771,11 @@ export class Player extends EventEmitter<PlayerEventMap> {
       if (isExternalControls()) {
         return;
       }
-      if (!this.state.hasStartedPlayback && !this.state.seeking) {
+      if (
+        !this.state.hasStartedPlayback &&
+        !this.state.seeking &&
+        this._sourceSwapLoadingDepth <= 0
+      ) {
         return;
       }
       this.container.classList.add(`${prefix}-buffering`);
@@ -1779,6 +1785,9 @@ export class Player extends EventEmitter<PlayerEventMap> {
     };
 
     const hideBuffering = () => {
+      if (this._sourceSwapLoadingDepth > 0) {
+        return;
+      }
       if (!this.container.classList.contains(`${prefix}-buffering`)) {
         return;
       }
@@ -1798,6 +1807,9 @@ export class Player extends EventEmitter<PlayerEventMap> {
 
     // Safety net: if timeupdate is ticking, media is clearly playing — clear any stale spinner.
     this.on('timeupdate', () => {
+      if (this._sourceSwapLoadingDepth > 0) {
+        return;
+      }
       if (this.container.classList.contains(`${prefix}-buffering`)) {
         hideBuffering();
       }
@@ -2177,6 +2189,54 @@ export class Player extends EventEmitter<PlayerEventMap> {
 
   hidePosterOverlay(): void {
     this.posterManager.hideOverlay();
+  }
+
+  /**
+   * Show the centered loading spinner while the main video source is swapped
+   * (sign language / audio description main view). Pair with {@link endSourceSwapLoading}.
+   */
+  beginSourceSwapLoading(): void {
+    if (this.shouldHideVidplyControls()) {
+      return;
+    }
+    this._sourceSwapLoadingDepth += 1;
+    if (this._sourceSwapLoadingDepth !== 1) {
+      return;
+    }
+
+    const prefix = this.options.classPrefix as string;
+    this.container?.classList.add(`${prefix}-buffering`);
+    const loading = this.loadingOverlayElement;
+    if (loading) {
+      loading.setAttribute('aria-busy', 'true');
+      const srAnnouncer = loading.querySelector(`.${prefix}-sr-only`);
+      if (srAnnouncer) {
+        srAnnouncer.textContent = i18n.t('player.buffering');
+      }
+    }
+    this.positionPlayOverlayOnMobile();
+  }
+
+  /** Clear spinner started by {@link beginSourceSwapLoading} (supports nesting). */
+  endSourceSwapLoading(): void {
+    if (this._sourceSwapLoadingDepth <= 0) {
+      return;
+    }
+    this._sourceSwapLoadingDepth -= 1;
+    if (this._sourceSwapLoadingDepth > 0) {
+      return;
+    }
+
+    const prefix = this.options.classPrefix as string;
+    this.container?.classList.remove(`${prefix}-buffering`);
+    const loading = this.loadingOverlayElement;
+    if (loading) {
+      loading.setAttribute('aria-busy', 'false');
+      const srAnnouncer = loading.querySelector(`.${prefix}-sr-only`);
+      if (srAnnouncer) {
+        srAnnouncer.textContent = '';
+      }
+    }
   }
 
   /** Strip playlist/idle poster art before YouTube/Vimeo/SoundCloud iframes load. */
@@ -2642,6 +2702,7 @@ export class Player extends EventEmitter<PlayerEventMap> {
       this.state.hasStartedPlayback = false;
     }
 
+    this._sourceSwapLoadingDepth = 0;
     const prefix = this.options.classPrefix as string;
     this.container?.classList.remove(`${prefix}-buffering`);
     if (this.loadingOverlayElement) {

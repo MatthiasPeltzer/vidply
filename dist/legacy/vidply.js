@@ -1,5 +1,5 @@
 /*!
- * VidPly v1.2.30 - Universal, Accessible Video Player
+ * VidPly v1.2.31 - Universal, Accessible Video Player
  * (c) 2026 Matthias Peltzer
  * Released under GPL-2.0-or-later License
  */
@@ -6377,6 +6377,8 @@
           __publicField(this, "player");
           __publicField(this, "_mainViewMutedBefore");
           __publicField(this, "_mainViewUsingSourceSwap");
+          /** True while a main-view source swap is loading; further toggles are ignored. */
+          __publicField(this, "_mainViewSwapBusy", false);
           __publicField(this, "currentLanguage");
           __publicField(this, "customKeyHandler");
           __publicField(this, "desiredPosition");
@@ -6705,11 +6707,91 @@
           }
           this.player.state.muted = muted;
         }
+        _shouldStripPosterForMainViewSwap(shouldKeepPoster, wasPlaying, currentTime) {
+          return !shouldKeepPoster || wasPlaying || currentTime > 0;
+        }
+        _prepareMainViewPosterBeforeLoad(el, posterValue, shouldStripPoster) {
+          var _a, _b;
+          if (shouldStripPoster) {
+            (_b = (_a = this.player).showPosterOverlay) == null ? void 0 : _b.call(_a);
+            el.removeAttribute("poster");
+            el.poster = "";
+          } else if (posterValue) {
+            el.poster = posterValue;
+          }
+        }
+        async _seekMainViewAfterSwap(currentTime) {
+          const el = this.player.element;
+          await new Promise((resolve) => {
+            let timer = null;
+            const done = () => {
+              el.removeEventListener("seeked", done);
+              if (timer) clearTimeout(timer);
+              resolve();
+            };
+            el.addEventListener("seeked", done);
+            timer = setTimeout(done, 3e3);
+            this.player.seek(currentTime);
+          });
+        }
+        async _restoreMainViewPlaybackAfterSwap(currentTime, wasPlaying) {
+          var _a, _b;
+          if (currentTime > 0) {
+            await this._seekMainViewAfterSwap(currentTime);
+          }
+          if (wasPlaying) {
+            try {
+              await this.player.play();
+            } catch (e) {
+              (_b = (_a = this.player).log) == null ? void 0 : _b.call(_a, "Sign language main view: play after source swap failed", e, "warn");
+            }
+          } else {
+            this.player.pause();
+          }
+        }
+        async _runMainViewSourceSwap(options) {
+          var _a, _b, _c, _d, _e, _f;
+          const { currentTime, wasPlaying, shouldKeepPoster, posterValue, swap } = options;
+          const el = this.player.element;
+          const shouldStripPoster = this._shouldStripPosterForMainViewSwap(
+            shouldKeepPoster,
+            wasPlaying,
+            currentTime
+          );
+          const posterAttribute = el.getAttribute("poster") || posterValue;
+          this._prepareMainViewPosterBeforeLoad(el, posterValue, shouldStripPoster);
+          (_b = (_a = this.player).beginSourceSwapLoading) == null ? void 0 : _b.call(_a);
+          try {
+            await swap();
+            this._applyMainViewMutedState(this._mainViewMutedBefore);
+            await this._restoreMainViewPlaybackAfterSwap(currentTime, wasPlaying);
+          } finally {
+            if (shouldStripPoster) {
+              (_d = (_c = this.player).hidePosterOverlay) == null ? void 0 : _d.call(_c);
+              if (posterAttribute && !el.getAttribute("poster")) {
+                el.setAttribute("poster", posterAttribute);
+              }
+            }
+            (_f = (_e = this.player).endSourceSwapLoading) == null ? void 0 : _f.call(_e);
+          }
+        }
+        async _runExclusiveMainViewSwap(task) {
+          if (this._mainViewSwapBusy) return;
+          this._mainViewSwapBusy = true;
+          try {
+            await task();
+          } finally {
+            this._mainViewSwapBusy = false;
+          }
+        }
         /**
          * Enable sign language in main view: replace main video src with sign language URL (like audio description).
          * Same video element, different URL; no overlay.
          */
         async enableInMainView() {
+          return this._runExclusiveMainViewSwap(() => this._enableInMainView());
+        }
+        async _enableInMainView() {
           var _a;
           const hasMultipleSources = Object.keys(this.sources).length > 0;
           const hasSingleSource = Boolean(this.src);
@@ -6733,9 +6815,6 @@
           const firstSource = sourceElements[0];
           this.mainViewOriginalSrc = el.currentSrc && el.currentSrc.length > 0 ? el.currentSrc : el.src && el.src.length > 0 ? el.src : firstSource && firstSource.getAttribute("src") ? firstSource.getAttribute("src") : "";
           this._mainViewMutedBefore = this.player.state.muted;
-          if (posterValue && shouldKeepPoster && el.tagName === "VIDEO") {
-            el.poster = posterValue;
-          }
           const activeLang = hasMultipleSources ? this.currentLanguage || this._determineInitialLanguage() : null;
           const mediaSources = this._resolveSignPlaybackSources(
             hasMultipleSources,
@@ -6774,21 +6853,17 @@
           if (typeof this.player.invalidateTrackCache === "function") {
             this.player.invalidateTrackCache();
           }
-          el.load();
-          await this._waitForMediaReadyMainView(currentTime > 0 || wasPlaying);
-          this._applyMainViewMutedState(this._mainViewMutedBefore);
-          if (currentTime > 0) {
-            this.player.seek(currentTime);
-            await new Promise((r) => setTimeout(r, 100));
-          }
-          if (wasPlaying) {
-            await this.player.play();
-          } else {
-            this.player.pause();
-            if (!shouldKeepPoster && this.player.hidePosterOverlay) {
-              this.player.hidePosterOverlay();
+          await this._runMainViewSourceSwap({
+            currentTime,
+            wasPlaying,
+            shouldKeepPoster,
+            posterValue: typeof posterValue === "string" ? posterValue : null,
+            swap: async () => {
+              el.load();
+              await this._waitForMediaReadyMainView(currentTime > 0 || wasPlaying);
+              this._applyMainViewMutedState(this._mainViewMutedBefore);
             }
-          }
+          });
           this.inMainView = true;
           this.player.state.signLanguageInMainView = true;
           if (this.player.videoWrapper) {
@@ -6800,7 +6875,10 @@
          * Disable sign language in main view: restore main video src.
          */
         async disableInMainView() {
-          var _a, _b, _c;
+          return this._runExclusiveMainViewSwap(() => this._disableInMainView());
+        }
+        async _disableInMainView() {
+          var _a;
           if (!this.inMainView) return;
           if (!this.mainViewOriginalSrc && !this.mainViewOriginalSources) {
             this.inMainView = false;
@@ -6814,6 +6892,8 @@
           const el = this.player.element;
           const currentTime = this.player.state.currentTime;
           const wasPlaying = this.player.state.playing;
+          const posterValue = el.poster || el.getAttribute("poster") || this.player.options.poster;
+          const shouldKeepPoster = currentTime < 0.1 && !wasPlaying;
           if (this._mainViewUsingSourceSwap && this.mainViewOriginalSources && this.mainViewOriginalSources.length > 0) {
             Array.from(el.querySelectorAll("source")).forEach(
               (source) => source.remove()
@@ -6835,19 +6915,17 @@
           if (typeof this.player.invalidateTrackCache === "function") {
             this.player.invalidateTrackCache();
           }
-          el.load();
-          await this._waitForMediaReadyMainView(currentTime > 0 || wasPlaying);
-          this._applyMainViewMutedState(this._mainViewMutedBefore);
-          if (currentTime > 0) {
-            this.player.seek(currentTime);
-          }
-          if (wasPlaying) {
-            try {
-              await this.player.play();
-            } catch (e) {
-              (_c = (_b = this.player).log) == null ? void 0 : _c.call(_b, "Sign language main view: play after restore failed", e, "warn");
+          await this._runMainViewSourceSwap({
+            currentTime,
+            wasPlaying,
+            shouldKeepPoster,
+            posterValue: typeof posterValue === "string" ? posterValue : null,
+            swap: async () => {
+              el.load();
+              await this._waitForMediaReadyMainView(currentTime > 0 || wasPlaying);
+              this._applyMainViewMutedState(this._mainViewMutedBefore);
             }
-          }
+          });
           this.mainViewOriginalSrc = null;
           this.mainViewOriginalSources = null;
           this.inMainView = false;
@@ -6918,6 +6996,7 @@
          */
         switchLanguage(langCode) {
           if (!this.sources[langCode]) return;
+          if (this.inMainView && this._mainViewSwapBusy) return;
           this.currentLanguage = langCode;
           if (this.video) {
             const currentTime = this.video.currentTime;
@@ -6934,34 +7013,43 @@
             }
           }
           if (this.inMainView && this.player.element && this.player.element.tagName === "VIDEO") {
+            const el = this.player.element;
             const currentTime = this.player.state.currentTime;
             const wasPlaying = this.player.state.playing;
+            const posterValue = el.poster || el.getAttribute("poster") || this.player.options.poster;
+            const shouldKeepPoster = currentTime < 0.1 && !wasPlaying;
             const nextSources = this._playbackSourcesForLanguage(langCode, this.sources[langCode]);
             if (this._mainViewUsingSourceSwap) {
-              Array.from(this.player.element.querySelectorAll("source")).forEach(
-                (source) => source.remove()
-              );
-              const trackNode = this.player.element.querySelector("track");
+              Array.from(el.querySelectorAll("source")).forEach((source) => source.remove());
+              const trackNode = el.querySelector("track");
               const signSourceElements = this._createSourceElements(nextSources);
               signSourceElements.forEach((source) => {
                 if (trackNode) {
-                  this.player.element.insertBefore(source, trackNode);
+                  el.insertBefore(source, trackNode);
                 } else {
-                  this.player.element.appendChild(source);
+                  el.appendChild(source);
                 }
               });
             } else {
-              this.player.element.src = this.sources[langCode];
+              el.src = this.sources[langCode];
             }
             this.player.currentSource = this.sources[langCode];
             if (typeof this.player.invalidateTrackCache === "function") {
               this.player.invalidateTrackCache();
             }
-            this.player.element.load();
-            this._waitForMediaReadyMainView(true).then(() => {
-              if (currentTime > 0) this.player.seek(currentTime);
-              if (wasPlaying) this.player.play();
-            });
+            void this._runExclusiveMainViewSwap(
+              () => this._runMainViewSourceSwap({
+                currentTime,
+                wasPlaying,
+                shouldKeepPoster,
+                posterValue: typeof posterValue === "string" ? posterValue : null,
+                swap: async () => {
+                  el.load();
+                  await this._waitForMediaReadyMainView(true);
+                  this._applyMainViewMutedState(this._mainViewMutedBefore);
+                }
+              })
+            );
           }
           this.player.emit("signlanguagelanguagechanged", langCode);
         }
@@ -21517,6 +21605,8 @@
       __publicField(this, "debugOverlay", null);
       /** Native `playing` listener — must be removed in destroy() */
       __publicField(this, "_bufferingHideOnMediaPlaying", null);
+      /** Nested sign-language / audio-description main-view source swaps */
+      __publicField(this, "_sourceSwapLoadingDepth", 0);
       /** AbortController, whose signal feeds every window/document listener and
        *  every user-influenced fetch the Player creates. `destroy()` calls
        *  `abort()` so a torn-down player can never leak listeners or pending
@@ -22659,7 +22749,7 @@
         if (isExternalControls()) {
           return;
         }
-        if (!this.state.hasStartedPlayback && !this.state.seeking) {
+        if (!this.state.hasStartedPlayback && !this.state.seeking && this._sourceSwapLoadingDepth <= 0) {
           return;
         }
         this.container.classList.add(`${prefix}-buffering`);
@@ -22668,6 +22758,9 @@
         this.positionPlayOverlayOnMobile();
       };
       const hideBuffering = () => {
+        if (this._sourceSwapLoadingDepth > 0) {
+          return;
+        }
         if (!this.container.classList.contains(`${prefix}-buffering`)) {
           return;
         }
@@ -22682,6 +22775,9 @@
       this._bufferingHideOnMediaPlaying = hideBuffering;
       this.element.addEventListener("playing", this._bufferingHideOnMediaPlaying);
       this.on("timeupdate", () => {
+        if (this._sourceSwapLoadingDepth > 0) {
+          return;
+        }
         if (this.container.classList.contains(`${prefix}-buffering`)) {
           hideBuffering();
         }
@@ -22986,6 +23082,52 @@
     }
     hidePosterOverlay() {
       this.posterManager.hideOverlay();
+    }
+    /**
+     * Show the centered loading spinner while the main video source is swapped
+     * (sign language / audio description main view). Pair with {@link endSourceSwapLoading}.
+     */
+    beginSourceSwapLoading() {
+      var _a;
+      if (this.shouldHideVidplyControls()) {
+        return;
+      }
+      this._sourceSwapLoadingDepth += 1;
+      if (this._sourceSwapLoadingDepth !== 1) {
+        return;
+      }
+      const prefix = this.options.classPrefix;
+      (_a = this.container) == null ? void 0 : _a.classList.add(`${prefix}-buffering`);
+      const loading = this.loadingOverlayElement;
+      if (loading) {
+        loading.setAttribute("aria-busy", "true");
+        const srAnnouncer = loading.querySelector(`.${prefix}-sr-only`);
+        if (srAnnouncer) {
+          srAnnouncer.textContent = i18n.t("player.buffering");
+        }
+      }
+      this.positionPlayOverlayOnMobile();
+    }
+    /** Clear spinner started by {@link beginSourceSwapLoading} (supports nesting). */
+    endSourceSwapLoading() {
+      var _a;
+      if (this._sourceSwapLoadingDepth <= 0) {
+        return;
+      }
+      this._sourceSwapLoadingDepth -= 1;
+      if (this._sourceSwapLoadingDepth > 0) {
+        return;
+      }
+      const prefix = this.options.classPrefix;
+      (_a = this.container) == null ? void 0 : _a.classList.remove(`${prefix}-buffering`);
+      const loading = this.loadingOverlayElement;
+      if (loading) {
+        loading.setAttribute("aria-busy", "false");
+        const srAnnouncer = loading.querySelector(`.${prefix}-sr-only`);
+        if (srAnnouncer) {
+          srAnnouncer.textContent = "";
+        }
+      }
     }
     /** Strip playlist/idle poster art before YouTube/Vimeo/SoundCloud iframes load. */
     clearVideoPosterForExternalEmbed() {
@@ -23318,6 +23460,7 @@
       if (pauseElement) {
         this.state.hasStartedPlayback = false;
       }
+      this._sourceSwapLoadingDepth = 0;
       const prefix = this.options.classPrefix;
       (_a = this.container) == null ? void 0 : _a.classList.remove(`${prefix}-buffering`);
       if (this.loadingOverlayElement) {

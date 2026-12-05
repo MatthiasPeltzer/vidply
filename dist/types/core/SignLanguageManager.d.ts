@@ -28,6 +28,8 @@ export declare class SignLanguageManager {
     player: Player;
     _mainViewMutedBefore: boolean;
     _mainViewUsingSourceSwap: boolean;
+    /** True while a main-view source swap is loading; further toggles are ignored. */
+    _mainViewSwapBusy: boolean;
     currentLanguage: string | null;
     customKeyHandler: ((e: KeyboardEvent) => void) | null;
     desiredPosition: string;
@@ -104,15 +106,29 @@ export declare class SignLanguageManager {
      * (volume UI reads state; direct `el.muted` writes desync and silence the sign track).
      */
     _applyMainViewMutedState(muted: boolean): void;
+    _shouldStripPosterForMainViewSwap(shouldKeepPoster: boolean, wasPlaying: boolean, currentTime: number): boolean;
+    _prepareMainViewPosterBeforeLoad(el: HTMLVideoElement, posterValue: string | null | undefined, shouldStripPoster: boolean): void;
+    _seekMainViewAfterSwap(currentTime: number): Promise<void>;
+    _restoreMainViewPlaybackAfterSwap(currentTime: number, wasPlaying: boolean): Promise<void>;
+    _runMainViewSourceSwap(options: {
+        currentTime: number;
+        wasPlaying: boolean;
+        shouldKeepPoster: boolean;
+        posterValue: string | null | undefined;
+        swap: () => Promise<void>;
+    }): Promise<void>;
+    _runExclusiveMainViewSwap(task: () => Promise<void>): Promise<void>;
     /**
      * Enable sign language in main view: replace main video src with sign language URL (like audio description).
      * Same video element, different URL; no overlay.
      */
     enableInMainView(): Promise<void>;
+    _enableInMainView(): Promise<void>;
     /**
      * Disable sign language in main view: restore main video src.
      */
     disableInMainView(): Promise<void>;
+    _disableInMainView(): Promise<void>;
     /**
      * Wait for media ready (like AudioDescriptionManager).
      */

@@ -539,6 +539,175 @@ describe('SignLanguageManager', () => {
       expect(mockPlayer.state.muted).toBe(false);
       expect(mockPlayer.element.muted).toBe(false);
     });
+
+    it('shows source-swap loading and hides poster when enabling main view during playback', async () => {
+      mockPlayer.options.signLanguageMediaSources = [{ src: '/sign/video.mp4', type: 'video/mp4' }];
+      const mainSrc = 'https://example.com/main.mp4';
+      const source = document.createElement('source');
+      source.setAttribute('src', mainSrc);
+      source.setAttribute('type', 'video/mp4');
+      mockPlayer.element.appendChild(source);
+      Object.defineProperty(mockPlayer.element, 'currentSrc', {
+        get: () => mainSrc,
+        configurable: true
+      });
+      mockPlayer.state = {
+        currentTime: 12.5,
+        playing: true,
+        muted: false,
+        hasStartedPlayback: true
+      };
+      mockPlayer.renderer = { setMuted: vi.fn() };
+      mockPlayer.seek = vi.fn(() => mockPlayer.element.dispatchEvent(new Event('seeked')));
+      mockPlayer.play = vi.fn().mockResolvedValue();
+      mockPlayer.pause = vi.fn();
+      mockPlayer.invalidateTrackCache = vi.fn();
+      mockPlayer.showPosterOverlay = vi.fn();
+      mockPlayer.hidePosterOverlay = vi.fn();
+      mockPlayer.beginSourceSwapLoading = vi.fn();
+      mockPlayer.endSourceSwapLoading = vi.fn();
+      mockPlayer.setManagedTimeout = vi.fn();
+      vi.spyOn(manager, '_waitForMediaReadyMainView').mockResolvedValue();
+
+      await manager.enableInMainView();
+
+      expect(mockPlayer.beginSourceSwapLoading).toHaveBeenCalled();
+      expect(mockPlayer.endSourceSwapLoading).toHaveBeenCalled();
+      expect(mockPlayer.hidePosterOverlay).toHaveBeenCalled();
+    });
+
+    it('keeps the poster overlay under the spinner until playback resumes, then restores the poster attribute', async () => {
+      mockPlayer.options.signLanguageMediaSources = [{ src: '/sign/video.mp4', type: 'video/mp4' }];
+      const source = document.createElement('source');
+      source.setAttribute('src', 'https://example.com/main.mp4');
+      mockPlayer.element.appendChild(source);
+      mockPlayer.element.setAttribute('poster', '/poster.jpg');
+      mockPlayer.state = {
+        currentTime: 12.5,
+        playing: true,
+        muted: false,
+        hasStartedPlayback: true
+      };
+      const calls = [];
+      mockPlayer.renderer = { setMuted: vi.fn() };
+      mockPlayer.seek = vi.fn(() => {
+        calls.push('seek');
+        mockPlayer.element.dispatchEvent(new Event('seeked'));
+      });
+      mockPlayer.play = vi.fn(() => {
+        calls.push('play');
+        return Promise.resolve();
+      });
+      mockPlayer.pause = vi.fn();
+      mockPlayer.invalidateTrackCache = vi.fn();
+      mockPlayer.showPosterOverlay = vi.fn(() => {
+        calls.push(`show:${mockPlayer.element.getAttribute('poster')}`);
+      });
+      mockPlayer.hidePosterOverlay = vi.fn(() => calls.push('hide'));
+      mockPlayer.beginSourceSwapLoading = vi.fn(() => calls.push('spinner-on'));
+      mockPlayer.endSourceSwapLoading = vi.fn(() => calls.push('spinner-off'));
+      vi.spyOn(manager, '_waitForMediaReadyMainView').mockResolvedValue();
+
+      await manager.enableInMainView();
+
+      expect(calls).toEqual([
+        'show:/poster.jpg',
+        'spinner-on',
+        'seek',
+        'play',
+        'hide',
+        'spinner-off'
+      ]);
+      expect(mockPlayer.seek).toHaveBeenCalledWith(12.5);
+      expect(mockPlayer.element.getAttribute('poster')).toBe('/poster.jpg');
+    });
+
+    it('ignores a second toggle while the source swap is still loading', async () => {
+      mockPlayer.options.signLanguageMediaSources = [{ src: '/sign/video.mp4', type: 'video/mp4' }];
+      const source = document.createElement('source');
+      source.setAttribute('src', 'https://example.com/main.mp4');
+      mockPlayer.element.appendChild(source);
+      mockPlayer.videoWrapper = document.createElement('div');
+      mockPlayer.renderer = { setMuted: vi.fn() };
+      mockPlayer.play = vi.fn().mockResolvedValue();
+      mockPlayer.pause = vi.fn();
+      mockPlayer.invalidateTrackCache = vi.fn();
+      let finishLoading;
+      vi.spyOn(manager, '_waitForMediaReadyMainView').mockImplementation(
+        () =>
+          new Promise((resolve) => {
+            finishLoading = resolve;
+          })
+      );
+
+      const first = manager.enableInMainView();
+      manager.toggleInMainView();
+      await manager.enableInMainView();
+      finishLoading();
+      await first;
+
+      expect(manager.inMainView).toBe(true);
+      expect(manager.mainViewOriginalSources.map((s) => s.getAttribute('src'))).toEqual([
+        'https://example.com/main.mp4'
+      ]);
+      expect(manager._mainViewSwapBusy).toBe(false);
+    });
+
+    it('shows source-swap loading at idle start when enabling main view', async () => {
+      mockPlayer.options.signLanguageMediaSources = [{ src: '/sign/video.mp4', type: 'video/mp4' }];
+      const mainSrc = 'https://example.com/main.mp4';
+      const source = document.createElement('source');
+      source.setAttribute('src', mainSrc);
+      mockPlayer.element.setAttribute('poster', '/poster.jpg');
+      mockPlayer.element.appendChild(source);
+      Object.defineProperty(mockPlayer.element, 'currentSrc', {
+        get: () => mainSrc,
+        configurable: true
+      });
+      mockPlayer.renderer = { setMuted: vi.fn() };
+      mockPlayer.play = vi.fn().mockResolvedValue();
+      mockPlayer.pause = vi.fn();
+      mockPlayer.invalidateTrackCache = vi.fn();
+      mockPlayer.beginSourceSwapLoading = vi.fn();
+      mockPlayer.endSourceSwapLoading = vi.fn();
+      vi.spyOn(manager, '_waitForMediaReadyMainView').mockResolvedValue();
+
+      await manager.enableInMainView();
+
+      expect(mockPlayer.beginSourceSwapLoading).toHaveBeenCalled();
+      expect(mockPlayer.endSourceSwapLoading).toHaveBeenCalled();
+    });
+
+    it('shows source-swap loading when disabling main view while playing', async () => {
+      const mainSrc = 'https://example.com/main.mp4';
+      manager.inMainView = true;
+      manager.mainViewOriginalSrc = mainSrc;
+      manager._mainViewUsingSourceSwap = false;
+      mockPlayer.element.src = '/sign/video.mp4';
+      mockPlayer.state = {
+        currentTime: 8,
+        playing: true,
+        muted: false,
+        hasStartedPlayback: true
+      };
+      mockPlayer.videoWrapper = document.createElement('div');
+      mockPlayer.renderer = { setMuted: vi.fn() };
+      mockPlayer.seek = vi.fn(() => mockPlayer.element.dispatchEvent(new Event('seeked')));
+      mockPlayer.play = vi.fn().mockResolvedValue();
+      mockPlayer.pause = vi.fn();
+      mockPlayer.invalidateTrackCache = vi.fn();
+      mockPlayer.hidePosterOverlay = vi.fn();
+      mockPlayer.beginSourceSwapLoading = vi.fn();
+      mockPlayer.endSourceSwapLoading = vi.fn();
+      mockPlayer.setManagedTimeout = vi.fn();
+      vi.spyOn(manager, '_waitForMediaReadyMainView').mockResolvedValue();
+
+      await manager.disableInMainView();
+
+      expect(mockPlayer.beginSourceSwapLoading).toHaveBeenCalled();
+      expect(mockPlayer.endSourceSwapLoading).toHaveBeenCalled();
+      expect(mockPlayer.hidePosterOverlay).toHaveBeenCalled();
+    });
   });
 
   describe('toggleInMainView', () => {

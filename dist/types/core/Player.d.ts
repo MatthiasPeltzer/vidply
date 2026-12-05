@@ -189,6 +189,8 @@ export declare class Player extends EventEmitter<PlayerEventMap> {
     debugOverlay: DebugOverlay | null;
     /** Native `playing` listener — must be removed in destroy() */
     _bufferingHideOnMediaPlaying: (() => void) | null;
+    /** Nested sign-language / audio-description main-view source swaps */
+    _sourceSwapLoadingDepth: number;
     /** AbortController, whose signal feeds every window/document listener and
      *  every user-influenced fetch the Player creates. `destroy()` calls
      *  `abort()` so a torn-down player can never leak listeners or pending
@@ -397,6 +399,13 @@ export declare class Player extends EventEmitter<PlayerEventMap> {
     autoGeneratePoster(): Promise<void>;
     showPosterOverlay(): void;
     hidePosterOverlay(): void;
+    /**
+     * Show the centered loading spinner while the main video source is swapped
+     * (sign language / audio description main view). Pair with {@link endSourceSwapLoading}.
+     */
+    beginSourceSwapLoading(): void;
+    /** Clear spinner started by {@link beginSourceSwapLoading} (supports nesting). */
+    endSourceSwapLoading(): void;
     /** Strip playlist/idle poster art before YouTube/Vimeo/SoundCloud iframes load. */
     clearVideoPosterForExternalEmbed(): void;
     /** Native embed frame ratio (e.g. Vimeo `getVideoWidth` / `getVideoHeight`). */
