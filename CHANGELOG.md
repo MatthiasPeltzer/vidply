@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.32] - 2026-12-06
+
+### Fixed
+
+- Sign language **main view**: switching on and off mid-playback shows the poster with the
+  centered buffering spinner while the new source loads (no black frame, no audio behind a
+  poster), resumes after the seek has landed, and restores the native poster afterwards.
+- Sign language **main view**: clicks on the toggle or language switches while a source swap
+  is still loading are ignored, so the original video sources can no longer be lost.
+
+### Changed
+
+- `npm run ship:mpc-vidply` also rebuilds mpc-vidply's own scripts, so `PlaylistInit.min.js`
+  imports the shipped player with its new content hash.
+
 ## [1.2.31] - 2026-12-01
 
 - Build prerelease: `1.2.30` is the first public release with sign language main-view support, MP4 + WebM variants, and per-track downloads in playlists.
@@ -1154,6 +1169,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial release of the vidply accessible media player.
 
+[1.2.32]: https://github.com/MatthiasPeltzer/vidply/compare/v1.2.31...v1.2.32
 [1.2.31]: https://github.com/MatthiasPeltzer/vidply/compare/v1.2.30...v1.2.31
 [1.2.30]: https://github.com/MatthiasPeltzer/vidply/compare/v1.2.29...v1.2.30
 [1.2.29]: https://github.com/MatthiasPeltzer/vidply/compare/v1.2.28...v1.2.29
