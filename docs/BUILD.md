@@ -4,7 +4,7 @@ This document explains how to build VidPly from source.
 
 ## Prerequisites
 
-- Node.js 24+ (for build tools; see `package.json#engines`)
+- Node.js 26+ (for build tools; see `package.json#engines`)
 - npm or yarn
 
 ## Installation
@@ -290,7 +290,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v3
         with:
-          node-version: '24'
+          node-version: '26'
 
       - name: Install dependencies
         run: npm ci
@@ -319,7 +319,7 @@ rm -rf node_modules package-lock.json
 npm install
 npm run build
 
-# 2. Check Node.js version (requires 24+)
+# 2. Check Node.js version (requires 26+)
 node --version
 
 # 3. Try using npx directly
@@ -427,7 +427,7 @@ Built files include license banner automatically.
 
 For build issues, check:
 
-1. Node.js version (24+)
+1. Node.js version (26+)
 2. npm install completed successfully
 3. No syntax errors in source files
 4. Build scripts have execute permission

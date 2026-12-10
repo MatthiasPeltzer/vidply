@@ -1,7 +1,7 @@
-# Mirrors .github/workflows/ci.yml — Node 24 per package.json engines and .nvmrc.
+# Mirrors .github/workflows/ci.yml — Node 26 per package.json engines and .nvmrc.
 # Jobs: lint → build (test) → e2e (Playwright).
 
-image: node:24-bookworm
+image: node:26-bookworm
 
 stages:
   - lint

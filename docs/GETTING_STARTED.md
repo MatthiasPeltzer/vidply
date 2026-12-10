@@ -4,7 +4,7 @@ Welcome! This guide will help you get VidPly up and running in 5 minutes.
 
 ## Prerequisites
 
-- Node.js 24+ installed (see `package.json#engines` and `.nvmrc`)
+- Node.js 26+ installed (see `package.json#engines` and `.nvmrc`)
 - A text editor
 - A modern web browser
 
