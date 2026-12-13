@@ -866,7 +866,7 @@
       "format": "esm"
     },
     "src/utils/ScriptLoader.ts": {
-      "bytes": 6206,
+      "bytes": 6158,
       "imports": [],
       "format": "esm"
     },
@@ -1393,7 +1393,7 @@
       "imports": [],
       "exports": [],
       "inputs": {},
-      "bytes": 1799493
+      "bytes": 1799444
     },
     "dist/legacy/vidply.min.js": {
       "imports": [],
