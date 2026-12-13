@@ -5,7 +5,7 @@
  */
 import {
   TimeUtils
-} from "./vidply.chunk-WSFVHVQE.js";
+} from "./vidply.chunk-KTNAHQ24.js";
 import {
   createIconElement,
   createPlayOverlay
@@ -24,18 +24,18 @@ import {
 } from "./vidply.chunk-IU66TSE5.js";
 import {
   HTML5Renderer
-} from "./vidply.chunk-TQOK7DAT.js";
+} from "./vidply.chunk-XMCSGIKP.js";
 import {
   CaptionManager
-} from "./vidply.chunk-W6AFV2B7.js";
+} from "./vidply.chunk-OABP65SD.js";
 import {
   StorageManager
-} from "./vidply.chunk-IHXKCSO4.js";
+} from "./vidply.chunk-HB2ZLFUA.js";
 import {
   DOMUtils,
   i18n,
   isForbiddenKey
-} from "./vidply.chunk-RB4NWD7P.js";
+} from "./vidply.chunk-6QX3CH3Y.js";
 import {
   canPlayNativeHls,
   debounce,
@@ -654,6 +654,30 @@ var ControlBar = class {
     } else {
       button.insertAdjacentElement("afterend", menu);
     }
+  }
+  closeMenuIfOpen(menuClass, button) {
+    const existingMenu = this.player.container.querySelector(
+      `.${this.player.options.classPrefix}-${menuClass}`
+    );
+    if (!existingMenu) {
+      return false;
+    }
+    existingMenu.remove();
+    button.setAttribute("aria-expanded", "false");
+    if (this.openMenu === existingMenu) {
+      this.openMenu = null;
+      this.openMenuButton = null;
+    }
+    return true;
+  }
+  revealMenu(menu, button) {
+    menu.style.visibility = "hidden";
+    menu.style.display = "block";
+    this.insertMenuIntoDOM(menu, button);
+    this.positionMenu(menu, button, true);
+    requestAnimationFrame(() => {
+      menu.style.visibility = "visible";
+    });
   }
   // Helper method to attach close-on-outside-click behavior to menus
   attachMenuCloseHandler(menu, button, preventCloseOnInteraction = false) {
@@ -2004,13 +2028,7 @@ var ControlBar = class {
     volumeMenu.addEventListener("touchend", (e) => {
       e.stopPropagation();
     });
-    volumeMenu.style.visibility = "hidden";
-    volumeMenu.style.display = "block";
-    this.insertMenuIntoDOM(volumeMenu, button);
-    this.positionMenu(volumeMenu, button, true);
-    requestAnimationFrame(() => {
-      volumeMenu.style.visibility = "visible";
-    });
+    this.revealMenu(volumeMenu, button);
     this.controls.volumeSlider = volumeSlider;
     this.controls.volumeFill = volumeFill;
     focusElement(volumeSlider, { delay: 50 });
@@ -2179,16 +2197,7 @@ var ControlBar = class {
     return button;
   }
   showChaptersMenu(button) {
-    const existingMenu = this.player.container.querySelector(
-      `.${this.player.options.classPrefix}-chapters-menu`
-    );
-    if (existingMenu) {
-      existingMenu.remove();
-      button.setAttribute("aria-expanded", "false");
-      if (this.openMenu === existingMenu) {
-        this.openMenu = null;
-        this.openMenuButton = null;
-      }
+    if (this.closeMenuIfOpen("chapters-menu", button)) {
       return;
     }
     const menu = DOMUtils.createElement("div", {
@@ -2282,13 +2291,7 @@ var ControlBar = class {
         }, 0);
       }
     }
-    menu.style.visibility = "hidden";
-    menu.style.display = "block";
-    this.insertMenuIntoDOM(menu, button);
-    this.positionMenu(menu, button, true);
-    requestAnimationFrame(() => {
-      menu.style.visibility = "visible";
-    });
+    this.revealMenu(menu, button);
     this.attachMenuCloseHandler(menu, button);
   }
   createQualityButton() {
@@ -2317,16 +2320,7 @@ var ControlBar = class {
     return button;
   }
   showQualityMenu(button) {
-    const existingMenu = this.player.container.querySelector(
-      `.${this.player.options.classPrefix}-quality-menu`
-    );
-    if (existingMenu) {
-      existingMenu.remove();
-      button.setAttribute("aria-expanded", "false");
-      if (this.openMenu === existingMenu) {
-        this.openMenu = null;
-        this.openMenuButton = null;
-      }
+    if (this.closeMenuIfOpen("quality-menu", button)) {
       return;
     }
     const menu = DOMUtils.createElement("div", {
@@ -2415,13 +2409,7 @@ var ControlBar = class {
       });
       menu.appendChild(noSupportItem);
     }
-    menu.style.visibility = "hidden";
-    menu.style.display = "block";
-    this.insertMenuIntoDOM(menu, button);
-    this.positionMenu(menu, button, true);
-    requestAnimationFrame(() => {
-      menu.style.visibility = "visible";
-    });
+    this.revealMenu(menu, button);
     this.attachMenuCloseHandler(menu, button);
   }
   createCaptionStyleButton() {
@@ -2450,7 +2438,7 @@ var ControlBar = class {
     return button;
   }
   showCaptionStyleMenu(button) {
-    import("./vidply.CaptionStyleMenu-HMARVBAB.js").then(({ showCaptionStyleMenu }) => showCaptionStyleMenu(this, button)).catch(
+    import("./vidply.CaptionStyleMenu-PXDBSM5B.js").then(({ showCaptionStyleMenu }) => showCaptionStyleMenu(this, button)).catch(
       (error) => this.player.log("Failed to load caption style menu:", error, "error")
     );
   }
@@ -2487,16 +2475,7 @@ var ControlBar = class {
     return `${speedStr}×`;
   }
   showSpeedMenu(button) {
-    const existingMenu = this.player.container.querySelector(
-      `.${this.player.options.classPrefix}-speed-menu`
-    );
-    if (existingMenu) {
-      existingMenu.remove();
-      button.setAttribute("aria-expanded", "false");
-      if (this.openMenu === existingMenu) {
-        this.openMenu = null;
-        this.openMenuButton = null;
-      }
+    if (this.closeMenuIfOpen("speed-menu", button)) {
       return;
     }
     const menu = DOMUtils.createElement("div", {
@@ -2528,13 +2507,7 @@ var ControlBar = class {
       });
       menu.appendChild(item);
     });
-    menu.style.visibility = "hidden";
-    menu.style.display = "block";
-    this.insertMenuIntoDOM(menu, button);
-    this.positionMenu(menu, button, true);
-    requestAnimationFrame(() => {
-      menu.style.visibility = "visible";
-    });
+    this.revealMenu(menu, button);
     this.attachMenuKeyboardNavigation(menu, button);
     this.attachMenuCloseHandler(menu, button);
     setTimeout(() => {
@@ -2567,16 +2540,7 @@ var ControlBar = class {
       });
       return;
     }
-    const existingMenu = this.player.container.querySelector(
-      `.${this.player.options.classPrefix}-captions-menu`
-    );
-    if (existingMenu) {
-      existingMenu.remove();
-      button.setAttribute("aria-expanded", "false");
-      if (this.openMenu === existingMenu) {
-        this.openMenu = null;
-        this.openMenuButton = null;
-      }
+    if (this.closeMenuIfOpen("captions-menu", button)) {
       return;
     }
     const menu = DOMUtils.createElement("div", {
@@ -3791,16 +3755,7 @@ var ControlBar = class {
     return button;
   }
   showOverflowMenu(button) {
-    const existingMenu = this.player.container.querySelector(
-      `.${this.player.options.classPrefix}-overflow-menu-list`
-    );
-    if (existingMenu) {
-      existingMenu.remove();
-      button.setAttribute("aria-expanded", "false");
-      if (this.openMenu === existingMenu) {
-        this.openMenu = null;
-        this.openMenuButton = null;
-      }
+    if (this.closeMenuIfOpen("overflow-menu-list", button)) {
       return;
     }
     const menu = DOMUtils.createElement("div", {
@@ -3882,13 +3837,7 @@ var ControlBar = class {
         }
       }, 0);
     }
-    menu.style.visibility = "hidden";
-    menu.style.display = "block";
-    this.insertMenuIntoDOM(menu, button);
-    this.positionMenu(menu, button, true);
-    requestAnimationFrame(() => {
-      menu.style.visibility = "visible";
-    });
+    this.revealMenu(menu, button);
     this.attachMenuCloseHandler(menu, button);
   }
   /**
@@ -5547,7 +5496,10 @@ var ResponsiveManager = class {
         this.ownsNativeFullscreen = false;
         player.restoreFocusAfterFullscreen();
       }
-      if (player.state.fullscreen === isFullscreen) return;
+      const stateChanged = player.state.fullscreen !== isFullscreen;
+      if (!stateChanged && isFullscreen && document.body.classList.contains("vidply-fullscreen-active")) {
+        return;
+      }
       player.state.fullscreen = isFullscreen;
       if (!player.pseudoFullscreen) {
         player.pseudoFullscreen = new PseudoFullscreenController(player);
@@ -5562,24 +5514,10 @@ var ResponsiveManager = class {
         player.pseudoFullscreen.restoreBackgroundInteractivity();
         player._disablePseudoFullscreen();
       }
+      if (!stateChanged) return;
       player.emit("fullscreenchange", isFullscreen);
       if (player.controlBar) {
         player.controlBar.updateFullscreenButton();
-      }
-      if (player.signLanguageWrapper && player.signLanguageWrapper.style.display !== "none") {
-        const isMobileDevice = window.innerWidth < 768;
-        if (isMobileDevice) {
-          player.setupSignLanguageInteraction();
-        }
-        player.setManagedTimeout(() => {
-          requestAnimationFrame(() => {
-            player.storage.saveSignLanguagePreferences({ size: null });
-            if (player.signLanguageWrapper) {
-              player.signLanguageWrapper.style.width = isFullscreen ? "400px" : "280px";
-            }
-            player.constrainSignLanguagePosition();
-          });
-        }, 500);
       }
     };
     const opts = { signal: player.lifecycleSignal };
@@ -7201,21 +7139,21 @@ var SignLanguageManagerModule = null;
 var FloatingPlayerManagerModule = null;
 async function loadAudioDescriptionManager() {
   if (!AudioDescriptionManagerModule) {
-    const module = await import("./vidply.AudioDescriptionManager-CDT53FAK.js");
+    const module = await import("./vidply.AudioDescriptionManager-OT6WKNUK.js");
     AudioDescriptionManagerModule = module.AudioDescriptionManager;
   }
   return AudioDescriptionManagerModule;
 }
 async function loadSignLanguageManager() {
   if (!SignLanguageManagerModule) {
-    const module = await import("./vidply.SignLanguageManager-LIGJFHQD.js");
+    const module = await import("./vidply.SignLanguageManager-HL7UKNYZ.js");
     SignLanguageManagerModule = module.SignLanguageManager;
   }
   return SignLanguageManagerModule;
 }
 async function loadFloatingPlayerManager() {
   if (!FloatingPlayerManagerModule) {
-    const module = await import("./vidply.FloatingPlayerManager-RZL6EENQ.js");
+    const module = await import("./vidply.FloatingPlayerManager-WQUZUCRA.js");
     FloatingPlayerManagerModule = module.FloatingPlayerManager;
   }
   return FloatingPlayerManagerModule;
@@ -7925,7 +7863,7 @@ var Player = class _Player extends EventEmitter {
     if (!this.options.transcript && !this.options.transcriptButton) {
       return null;
     }
-    const module = await import("./vidply.TranscriptManager-R2HI6SJ5.js");
+    const module = await import("./vidply.TranscriptManager-GGBDDB4V.js");
     const fallbackDefault = module.default;
     const Manager = module.TranscriptManager || fallbackDefault;
     if (!Manager) {
@@ -8657,23 +8595,23 @@ var Player = class _Player extends EventEmitter {
   async _detectRendererClass(src) {
     switch (classifyRendererType(src)) {
       case "youtube": {
-        const module = await import("./vidply.YouTubeRenderer-IJRKBWSY.js");
+        const module = await import("./vidply.YouTubeRenderer-MGEJEYKU.js");
         return module.YouTubeRenderer ?? module.default;
       }
       case "vimeo": {
-        const module = await import("./vidply.VimeoRenderer-ORKQ7PKO.js");
+        const module = await import("./vidply.VimeoRenderer-37IICQZT.js");
         return module.VimeoRenderer ?? module.default;
       }
       case "hls": {
-        const module = await import("./vidply.HLSRenderer-7Z6EDXHP.js");
+        const module = await import("./vidply.HLSRenderer-BPQIGPW5.js");
         return module.HLSRenderer ?? module.default;
       }
       case "dash": {
-        const module = await import("./vidply.DASHRenderer-WOXPIN7R.js");
+        const module = await import("./vidply.DASHRenderer-FZ32HEWF.js");
         return module.DASHRenderer ?? module.default;
       }
       case "soundcloud": {
-        const module = await import("./vidply.SoundCloudRenderer-U7UAP32Q.js");
+        const module = await import("./vidply.SoundCloudRenderer-NP37PSUB.js");
         return module.SoundCloudRenderer ?? module.default;
       }
       default:
@@ -8888,7 +8826,7 @@ var Player = class _Player extends EventEmitter {
    */
   isExternalRendererUrl(src) {
     if (!src) return false;
-    return src.includes("youtube.com") || src.includes("youtu.be") || src.includes("vimeo.com") || src.includes("soundcloud.com") || src.includes("api.soundcloud.com") || src.includes(".m3u8") || src.includes(".mpd");
+    return classifyRendererType(src) !== "html5";
   }
   async load(config) {
     const retainMediaPlayback = Boolean(config.retainMediaPlayback);
@@ -10470,24 +10408,13 @@ var PlaylistManager = class _PlaylistManager {
    */
   getTrackMediaType(track) {
     const src = track.src || "";
-    if (src.includes("youtube.com") || src.includes("youtu.be")) {
-      return "youtube";
-    }
-    if (src.includes("vimeo.com")) {
-      return "vimeo";
-    }
-    if (src.includes("soundcloud.com") || src.includes("api.soundcloud.com")) {
-      return "soundcloud";
+    const detectedType = classifyRendererType(src);
+    if (detectedType !== "html5") {
+      return detectedType;
     }
     const normalizedType = (track.type || "").toLowerCase();
     if (normalizedType === "youtube" || normalizedType === "vimeo" || normalizedType === "soundcloud") {
       return normalizedType;
-    }
-    if (src.includes(".m3u8")) {
-      return "hls";
-    }
-    if (src.includes(".mpd")) {
-      return "dash";
     }
     if (track.type && track.type.startsWith("audio/")) {
       return "audio";
@@ -11336,7 +11263,7 @@ var PlaylistManager = class _PlaylistManager {
     }
     this.player.controlBar?.updateTrackNavigation();
     if (isIOS() && tracks.some((t) => t.src?.includes(".m3u8"))) {
-      void import("./vidply.HLSRenderer-7Z6EDXHP.js");
+      void import("./vidply.HLSRenderer-BPQIGPW5.js");
     }
     if (tracks.length > 0) {
       if (this.options.autoPlayFirst) {
@@ -11668,7 +11595,7 @@ var PlaylistManager = class _PlaylistManager {
    */
   isExternalRendererUrl(src) {
     if (!src) return false;
-    return src.includes("youtube.com") || src.includes("youtu.be") || src.includes("vimeo.com") || src.includes("soundcloud.com") || src.includes("api.soundcloud.com") || src.includes(".m3u8") || src.includes(".mpd");
+    return classifyRendererType(src) !== "html5";
   }
   /**
    * Handle track error

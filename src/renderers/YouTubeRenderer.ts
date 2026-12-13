@@ -19,6 +19,7 @@ import {
   isLikelyUnsupportedYoutubeEmbedHost,
   shouldUseYoutubeIosLanFallback
 } from '../utils/PerformanceUtils.js';
+import { notifyVolumeChange, pauseOtherPlayers } from '../utils/PlaybackCoordination.js';
 
 export class YouTubeRenderer implements Renderer {
   /** Privacy-enhanced embed host (no cookies until the visitor starts playback). */
@@ -606,6 +607,9 @@ export class YouTubeRenderer implements Renderer {
         if (this.player.options.onPlay) {
           this.player.options.onPlay.call(this.player);
         }
+        if (this.player.options.pauseOthersOnPlay) {
+          pauseOtherPlayers(this.player);
+        }
         break;
 
       case states.PAUSED:
@@ -729,6 +733,7 @@ export class YouTubeRenderer implements Renderer {
     if (this.isReady && this.youtube) {
       this.youtube.setVolume(volume * 100);
       this.player.state.volume = volume;
+      notifyVolumeChange(this.player, volume);
     }
   }
 
@@ -740,6 +745,7 @@ export class YouTubeRenderer implements Renderer {
         this.youtube.unMute();
       }
       this.player.state.muted = muted;
+      notifyVolumeChange(this.player, this.player.state.volume);
     }
   }
 

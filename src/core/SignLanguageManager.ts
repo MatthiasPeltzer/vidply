@@ -21,6 +21,7 @@ interface SignLanguageHandlers {
   pause: () => void;
   timeupdate: () => void;
   ratechange: () => void;
+  fullscreenchange: (isFullscreen: boolean) => void;
   captionChange?: () => void;
 }
 
@@ -1171,11 +1172,11 @@ export class SignLanguageManager {
     const saved = this.player.storage.getSignLanguagePreferences() as {
       size?: { width?: string };
     } | null;
-    if (saved?.size?.width) {
-      wrapper.style.width = saved.size.width;
-    } else {
-      wrapper.style.width = '280px';
-    }
+    const savedWidth = saved?.size?.width?.match(/^(\d+(?:\.\d+)?)px$/);
+    const availableWidth =
+      this.player.videoWrapper?.getBoundingClientRect().width || window.innerWidth || 280;
+    const width = savedWidth ? Number(savedWidth[1]) : 280;
+    wrapper.style.width = `${Math.min(Math.max(width, 150), Math.max(availableWidth, 150))}px`;
     wrapper.style.height = 'auto';
   }
 
@@ -1219,6 +1220,7 @@ export class SignLanguageManager {
       keyboardStep: 10,
       keyboardStepLarge: 50,
       pointerResizeIndicatorText: i18n.t('player.signLanguageResizeActive'),
+      onResizeEnd: () => this.savePreferences(),
       onPointerResizeToggle: (enabled) => {
         this.resizeHandles.forEach((handle) => {
           handle.style.display = enabled ? 'block' : 'none';
@@ -1232,6 +1234,7 @@ export class SignLanguageManager {
         } else {
           this._hideModeBadge();
           this.player.keyboardManager?.announce(i18n.t('player.signResizeModeDisabled'));
+          this.savePreferences();
         }
       },
       onDragStart: (e) => {
@@ -1339,6 +1342,27 @@ export class SignLanguageManager {
       },
       ratechange: () => {
         if (this.video) this.video.playbackRate = this.player.state.playbackSpeed;
+      },
+      fullscreenchange: (isFullscreen) => {
+        if (!this.wrapper || this.wrapper.style.display === 'none') {
+          return;
+        }
+
+        if (window.innerWidth < 768) {
+          this._setupInteraction();
+        }
+
+        this.player.setManagedTimeout(() => {
+          requestAnimationFrame(() => {
+            if (isFullscreen !== this.player.state.fullscreen) {
+              return;
+            }
+            if (!isFullscreen) {
+              this._applyInitialSize();
+            }
+            this.constrainPosition();
+          });
+        }, 500);
       }
     };
 
@@ -1346,6 +1370,7 @@ export class SignLanguageManager {
     this.player.on('pause', this.handlers.pause);
     this.player.on('timeupdate', this.handlers.timeupdate);
     this.player.on('ratechange', this.handlers.ratechange);
+    this.player.on('fullscreenchange', this.handlers.fullscreenchange);
 
     if (hasMultipleSources) {
       this.handlers.captionChange = () => {
@@ -1524,7 +1549,7 @@ export class SignLanguageManager {
    * Save preferences
    */
   savePreferences() {
-    if (!this.wrapper) return;
+    if (!this.wrapper || this.player.state.fullscreen) return;
 
     this.player.storage.saveSignLanguagePreferences({
       size: { width: this.wrapper.style.width }
@@ -1611,6 +1636,7 @@ export class SignLanguageManager {
       this.player.off('pause', this.handlers.pause);
       this.player.off('timeupdate', this.handlers.timeupdate);
       this.player.off('ratechange', this.handlers.ratechange);
+      this.player.off('fullscreenchange', this.handlers.fullscreenchange);
       if (this.handlers.captionChange) {
         this.player.off('captionsenabled', this.handlers.captionChange);
       }

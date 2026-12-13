@@ -868,6 +868,9 @@
           signLanguageVideo: "Video en Lengua de Señas",
           closeSignLanguage: "Cerrar video en lengua de señas",
           signLanguageSettings: "Configuración de lengua de señas",
+          startPlaybackFirst: "Inicie primero la reproducción.",
+          startPlaybackForAudioDescription: "Inicie primero la reproducción para usar la audiodescripción.",
+          startPlaybackForSignLanguage: "Inicie primero la reproducción para usar el video en lengua de señas.",
           noChapters: "No hay capítulos disponibles",
           noCaptions: "No hay subtítulos disponibles",
           auto: "Automático",
@@ -1142,6 +1145,9 @@
           signLanguageVideo: "Vidéo en Langue des Signes",
           closeSignLanguage: "Fermer la vidéo en langue des signes",
           signLanguageSettings: "Paramètres de la langue des signes",
+          startPlaybackFirst: "Veuillez d'abord lancer la lecture.",
+          startPlaybackForAudioDescription: "Veuillez d'abord lancer la lecture pour utiliser l'audiodescription.",
+          startPlaybackForSignLanguage: "Veuillez d'abord lancer la lecture pour utiliser la vidéo en langue des signes.",
           noChapters: "Aucun chapitre disponible",
           noCaptions: "Aucun sous-titre disponible",
           auto: "Automatique",
@@ -1416,6 +1422,9 @@
           signLanguageVideo: "手話動画",
           closeSignLanguage: "手話動画を閉じる",
           signLanguageSettings: "手話設定",
+          startPlaybackFirst: "まず再生を開始してください。",
+          startPlaybackForAudioDescription: "音声解説を使用するには、まず再生を開始してください。",
+          startPlaybackForSignLanguage: "手話動画を使用するには、まず再生を開始してください。",
           noChapters: "チャプターがありません",
           noCaptions: "字幕がありません",
           auto: "自動",
@@ -3732,13 +3741,22 @@
           );
         }
         pauseOtherPlayers() {
-          const allPlayers = document.querySelectorAll(".vidply-player");
-          allPlayers.forEach((playerEl) => {
-            if (playerEl !== this.player.container) {
-              const video = playerEl.querySelector("video, audio");
-              if (video && !video.paused) {
-                video.pause();
-              }
+          const pausedContainers = /* @__PURE__ */ new Set();
+          const PlayerConstructor = this.player.constructor;
+          for (const other of PlayerConstructor.instances ?? []) {
+            if (other === this.player || !other.state.playing) {
+              continue;
+            }
+            pausedContainers.add(other.container);
+            other.pause();
+          }
+          document.querySelectorAll(".vidply-player").forEach((playerElement) => {
+            if (playerElement === this.player.container || pausedContainers.has(playerElement)) {
+              return;
+            }
+            const media = playerElement.querySelector("video, audio");
+            if (media && !media.paused) {
+              media.pause();
             }
           });
         }
@@ -7318,15 +7336,14 @@
          * Apply initial size
          */
         _applyInitialSize() {
-          var _a;
+          var _a, _b, _c;
           const wrapper = this.wrapper;
           if (!wrapper) return;
           const saved = this.player.storage.getSignLanguagePreferences();
-          if ((_a = saved == null ? void 0 : saved.size) == null ? void 0 : _a.width) {
-            wrapper.style.width = saved.size.width;
-          } else {
-            wrapper.style.width = "280px";
-          }
+          const savedWidth = (_b = (_a = saved == null ? void 0 : saved.size) == null ? void 0 : _a.width) == null ? void 0 : _b.match(/^(\d+(?:\.\d+)?)px$/);
+          const availableWidth = ((_c = this.player.videoWrapper) == null ? void 0 : _c.getBoundingClientRect().width) || window.innerWidth || 280;
+          const width = savedWidth ? Number(savedWidth[1]) : 280;
+          wrapper.style.width = `${Math.min(Math.max(width, 150), Math.max(availableWidth, 150))}px`;
           wrapper.style.height = "auto";
         }
         /**
@@ -7362,6 +7379,7 @@
             keyboardStep: 10,
             keyboardStepLarge: 50,
             pointerResizeIndicatorText: i18n.t("player.signLanguageResizeActive"),
+            onResizeEnd: () => this.savePreferences(),
             onPointerResizeToggle: (enabled) => {
               var _a2, _b2;
               this.resizeHandles.forEach((handle) => {
@@ -7373,6 +7391,7 @@
               } else {
                 this._hideModeBadge();
                 (_b2 = this.player.keyboardManager) == null ? void 0 : _b2.announce(i18n.t("player.signResizeModeDisabled"));
+                this.savePreferences();
               }
             },
             onDragStart: (e) => {
@@ -7461,12 +7480,32 @@
             },
             ratechange: () => {
               if (this.video) this.video.playbackRate = this.player.state.playbackSpeed;
+            },
+            fullscreenchange: (isFullscreen) => {
+              if (!this.wrapper || this.wrapper.style.display === "none") {
+                return;
+              }
+              if (window.innerWidth < 768) {
+                this._setupInteraction();
+              }
+              this.player.setManagedTimeout(() => {
+                requestAnimationFrame(() => {
+                  if (isFullscreen !== this.player.state.fullscreen) {
+                    return;
+                  }
+                  if (!isFullscreen) {
+                    this._applyInitialSize();
+                  }
+                  this.constrainPosition();
+                });
+              }, 500);
             }
           };
           this.player.on("play", this.handlers.play);
           this.player.on("pause", this.handlers.pause);
           this.player.on("timeupdate", this.handlers.timeupdate);
           this.player.on("ratechange", this.handlers.ratechange);
+          this.player.on("fullscreenchange", this.handlers.fullscreenchange);
           if (hasMultipleSources) {
             this.handlers.captionChange = () => {
               var _a, _b;
@@ -7627,7 +7666,7 @@
          * Save preferences
          */
         savePreferences() {
-          if (!this.wrapper) return;
+          if (!this.wrapper || this.player.state.fullscreen) return;
           this.player.storage.saveSignLanguagePreferences({
             size: { width: this.wrapper.style.width }
           });
@@ -7694,6 +7733,7 @@
             this.player.off("pause", this.handlers.pause);
             this.player.off("timeupdate", this.handlers.timeupdate);
             this.player.off("ratechange", this.handlers.ratechange);
+            this.player.off("fullscreenchange", this.handlers.fullscreenchange);
             if (this.handlers.captionChange) {
               this.player.off("captionsenabled", this.handlers.captionChange);
             }
@@ -10772,6 +10812,41 @@
     }
   });
 
+  // src/utils/PlaybackCoordination.ts
+  function pauseOtherPlayers(player) {
+    const pausedContainers = /* @__PURE__ */ new Set();
+    const PlayerConstructor = player.constructor;
+    for (const other of PlayerConstructor.instances ?? []) {
+      if (other === player || !other.state.playing) {
+        continue;
+      }
+      pausedContainers.add(other.container);
+      other.pause();
+    }
+    document.querySelectorAll(".vidply-player").forEach((playerElement) => {
+      if (playerElement === player.container || pausedContainers.has(playerElement)) {
+        return;
+      }
+      const media = playerElement.querySelector("video, audio");
+      if (media && !media.paused) {
+        media.pause();
+      }
+    });
+  }
+  function notifyVolumeChange(player, volume) {
+    var _a, _b;
+    if (((_a = player.shouldSyncVolumeFromMedia) == null ? void 0 : _a.call(player)) === false) {
+      return;
+    }
+    player.emit("volumechange", volume);
+    (_b = player.options.onVolumeChange) == null ? void 0 : _b.call(player, volume);
+  }
+  var init_PlaybackCoordination = __esm({
+    "src/utils/PlaybackCoordination.ts"() {
+      "use strict";
+    }
+  });
+
   // src/renderers/YouTubeRenderer.ts
   var YouTubeRenderer_exports = {};
   __export(YouTubeRenderer_exports, {
@@ -10787,6 +10862,7 @@
       init_YoutubeEmbedAspectRatio();
       init_YoutubeThumbnailPoster();
       init_PerformanceUtils();
+      init_PlaybackCoordination();
       _YouTubeRenderer = class _YouTubeRenderer {
         constructor(player) {
           __publicField(this, "rendererType", "youtube");
@@ -11281,6 +11357,9 @@
               if (this.player.options.onPlay) {
                 this.player.options.onPlay.call(this.player);
               }
+              if (this.player.options.pauseOthersOnPlay) {
+                pauseOtherPlayers(this.player);
+              }
               break;
             case states.PAUSED:
               this.player.state.playing = false;
@@ -11385,6 +11464,7 @@
           if (this.isReady && this.youtube) {
             this.youtube.setVolume(volume * 100);
             this.player.state.volume = volume;
+            notifyVolumeChange(this.player, volume);
           }
         }
         setMuted(muted) {
@@ -11395,6 +11475,7 @@
               this.youtube.unMute();
             }
             this.player.state.muted = muted;
+            notifyVolumeChange(this.player, this.player.state.volume);
           }
         }
         setPlaybackSpeed(speed) {
@@ -11516,6 +11597,7 @@
       init_PerformanceUtils();
       init_VimeoEmbedAspectRatio();
       init_VimeoThumbnailPoster();
+      init_PlaybackCoordination();
       VimeoRenderer = class {
         constructor(player) {
           __publicField(this, "rendererType", "vimeo");
@@ -11525,12 +11607,14 @@
           __publicField(this, "videoId");
           __publicField(this, "isReady");
           __publicField(this, "iframe");
+          __publicField(this, "volumeBeforeMute");
           this.player = player;
           this.media = player.element;
           this.vimeo = null;
           this.videoId = null;
           this.isReady = false;
           this.iframe = null;
+          this.volumeBeforeMute = null;
         }
         async init() {
           const src = this.player.currentSource || this.player.element.src;
@@ -11682,6 +11766,9 @@
             if (this.player.options.onPlay) {
               this.player.options.onPlay.call(this.player);
             }
+            if (this.player.options.pauseOthersOnPlay) {
+              pauseOtherPlayers(this.player);
+            }
           });
           vimeo.on("pause", () => {
             this.player.state.playing = false;
@@ -11715,7 +11802,10 @@
           vimeo.on("volumechange", (...args) => {
             const data = args[0];
             this.player.state.volume = data.volume;
-            this.player.emit("volumechange", data.volume);
+            if (!this.player.state.muted || data.volume > 0) {
+              this.volumeBeforeMute = data.volume;
+            }
+            notifyVolumeChange(this.player, data.volume);
           });
           vimeo.on("bufferstart", () => {
             this.player.state.buffering = true;
@@ -11796,14 +11886,18 @@
               this.player.log("Volume error:", error, "warn");
             });
             this.player.state.volume = volume;
+            this.volumeBeforeMute = volume;
           }
         }
         setMuted(muted) {
           if (this.isReady && this.vimeo) {
             if (muted) {
+              if (this.player.state.volume > 0) {
+                this.volumeBeforeMute = this.player.state.volume;
+              }
               this.vimeo.setVolume(0);
             } else {
-              this.vimeo.setVolume(this.player.state.volume);
+              this.vimeo.setVolume(this.volumeBeforeMute ?? this.player.state.volume);
             }
             this.player.state.muted = muted;
           }
@@ -11868,6 +11962,213 @@
     }
   });
 
+  // src/renderers/StreamingShared.ts
+  function attachStreamingMediaEvents(player, media, signal, hooks = {}) {
+    media.addEventListener(
+      "loadedmetadata",
+      () => {
+        player.state.duration = media.duration;
+        player.emit("loadedmetadata");
+      },
+      { signal }
+    );
+    media.addEventListener(
+      "durationchange",
+      () => {
+        const duration = media.duration;
+        if (duration && Number.isFinite(duration) && duration > 0) {
+          player.state.duration = duration;
+          player.emit("durationchange", duration);
+        }
+      },
+      { signal }
+    );
+    media.addEventListener(
+      "play",
+      () => {
+        var _a;
+        player.state.playing = true;
+        player.state.paused = false;
+        player.state.ended = false;
+        player.emit("play");
+        (_a = player.options.onPlay) == null ? void 0 : _a.call(player);
+        if (player.options.pauseOthersOnPlay) {
+          pauseOtherPlayers(player);
+        }
+      },
+      { signal }
+    );
+    media.addEventListener(
+      "pause",
+      () => {
+        var _a;
+        player.state.playing = false;
+        player.state.paused = true;
+        player.emit("pause");
+        (_a = player.options.onPause) == null ? void 0 : _a.call(player);
+      },
+      { signal }
+    );
+    media.addEventListener(
+      "ended",
+      () => {
+        var _a;
+        player.state.playing = false;
+        player.state.paused = true;
+        player.state.ended = true;
+        player.emit("ended");
+        (_a = player.options.onEnded) == null ? void 0 : _a.call(player);
+        if (player.options.loop) {
+          player.seek(0);
+          void player.play();
+        }
+      },
+      { signal }
+    );
+    media.addEventListener(
+      "timeupdate",
+      () => {
+        var _a;
+        player.state.currentTime = media.currentTime;
+        player.emit("timeupdate", media.currentTime);
+        (_a = player.options.onTimeUpdate) == null ? void 0 : _a.call(player, media.currentTime);
+      },
+      { signal }
+    );
+    media.addEventListener(
+      "volumechange",
+      () => {
+        var _a;
+        if (!player.shouldSyncVolumeFromMedia()) {
+          return;
+        }
+        player.state.volume = media.volume;
+        player.state.muted = media.muted;
+        player.emit("volumechange", media.volume);
+        (_a = player.options.onVolumeChange) == null ? void 0 : _a.call(player, media.volume);
+      },
+      { signal }
+    );
+    media.addEventListener(
+      "waiting",
+      () => {
+        player.state.buffering = true;
+        player.emit("waiting");
+      },
+      { signal }
+    );
+    media.addEventListener(
+      "seeking",
+      () => {
+        player.state.seeking = true;
+        player.emit("seeking");
+        if (!isTimeBuffered(media, media.currentTime)) {
+          player.state.buffering = true;
+          player.emit("waiting");
+        }
+      },
+      { signal }
+    );
+    media.addEventListener(
+      "seeked",
+      () => {
+        var _a;
+        player.state.seeking = false;
+        player.emit("seeked");
+        (_a = hooks.onSeeked) == null ? void 0 : _a.call(hooks);
+      },
+      { signal }
+    );
+    media.addEventListener(
+      "canplay",
+      () => {
+        player.state.buffering = false;
+        player.emit("canplay");
+      },
+      { signal }
+    );
+    media.addEventListener(
+      "progress",
+      () => {
+        if (media.buffered.length > 0) {
+          player.emit("progress", media.buffered.end(media.buffered.length - 1));
+        }
+      },
+      { signal }
+    );
+    media.addEventListener(
+      "ratechange",
+      () => {
+        player.state.playbackSpeed = media.playbackRate;
+        player.emit("ratechange", media.playbackRate);
+      },
+      { signal }
+    );
+    media.addEventListener(
+      "error",
+      () => {
+        player.handleError(media.error);
+      },
+      { signal }
+    );
+  }
+  function isTimeBuffered(media, time) {
+    const buffered = media.buffered;
+    if (!buffered || buffered.length === 0) {
+      return false;
+    }
+    const tolerance = 0.25;
+    for (let index = 0; index < buffered.length; index++) {
+      if (time >= buffered.start(index) - tolerance && time <= buffered.end(index) + tolerance) {
+        return true;
+      }
+    }
+    return false;
+  }
+  function isCaptionTrack(track) {
+    return Boolean(track && (track.kind === "subtitles" || track.kind === "captions") && track.cues);
+  }
+  function countCaptionCues(media, skip = () => false) {
+    let total = 0;
+    const tracks = media.textTracks;
+    if (!tracks) {
+      return total;
+    }
+    for (let index = 0; index < tracks.length; index++) {
+      const track = tracks[index];
+      if (isCaptionTrack(track) && !skip(track)) {
+        total += track.cues.length;
+      }
+    }
+    return total;
+  }
+  function maxCaptionCueStart(media, skip = () => false) {
+    let max = -1;
+    const tracks = media.textTracks;
+    if (!tracks) {
+      return max;
+    }
+    for (let index = 0; index < tracks.length; index++) {
+      const track = tracks[index];
+      if (!isCaptionTrack(track) || skip(track)) {
+        continue;
+      }
+      for (let cueIndex = 0; cueIndex < track.cues.length; cueIndex++) {
+        const cue = track.cues[cueIndex];
+        if (cue && cue.startTime > max) {
+          max = cue.startTime;
+        }
+      }
+    }
+    return max;
+  }
+  var init_StreamingShared = __esm({
+    "src/renderers/StreamingShared.ts"() {
+      "use strict";
+      init_PlaybackCoordination();
+    }
+  });
+
   // src/renderers/HLSRenderer.ts
   var HLSRenderer_exports = {};
   __export(HLSRenderer_exports, {
@@ -11879,6 +12180,7 @@
       "use strict";
       init_ScriptLoader();
       init_PerformanceUtils();
+      init_StreamingShared();
       HLSRenderer = class {
         constructor(player) {
           __publicField(this, "rendererType", "hls");
@@ -12246,36 +12548,10 @@
           });
         }
         _getTotalCueCount() {
-          const textTracks = this.media.textTracks;
-          let total = 0;
-          if (!textTracks) return total;
-          for (let i = 0; i < textTracks.length; i++) {
-            const track = textTracks[i];
-            if (track && (track.kind === "subtitles" || track.kind === "captions") && track.cues) {
-              total += track.cues.length;
-            }
-          }
-          return total;
+          return countCaptionCues(this.media);
         }
         _getMaxCueStartTime() {
-          const textTracks = this.media.textTracks;
-          if (!textTracks) {
-            return -1;
-          }
-          let max = -1;
-          for (let i = 0; i < textTracks.length; i++) {
-            const track = textTracks[i];
-            if (!track || track.kind !== "subtitles" && track.kind !== "captions" || !track.cues) {
-              continue;
-            }
-            for (let j = 0; j < track.cues.length; j++) {
-              const cue = track.cues[j];
-              if (cue && cue.startTime > max) {
-                max = cue.startTime;
-              }
-            }
-          }
-          return max;
+          return maxCaptionCueStart(this.media);
         }
         _isLivePlayback() {
           return typeof this.player.isLiveStream === "function" && this.player.isLiveStream();
@@ -12303,15 +12579,7 @@
          * spinner UI.
          */
         _isTimeBuffered(time) {
-          const buffered = this.media.buffered;
-          if (!buffered || buffered.length === 0) return false;
-          const tolerance = 0.25;
-          for (let i = 0; i < buffered.length; i++) {
-            if (time >= buffered.start(i) - tolerance && time <= buffered.end(i) + tolerance) {
-              return true;
-            }
-          }
-          return false;
+          return isTimeBuffered(this.media, time);
         }
         _startCueUpdatePolling() {
           this._stopCueUpdatePolling();
@@ -12448,139 +12716,16 @@
         }
         attachMediaEvents() {
           const { signal } = this._listenerController;
-          this.media.addEventListener(
-            "loadedmetadata",
-            () => {
-              this.player.state.duration = this.media.duration;
-              this.player.emit("loadedmetadata");
-            },
-            { signal }
-          );
-          this.media.addEventListener(
-            "durationchange",
-            () => {
-              const duration = this.media.duration;
-              if (duration && isFinite(duration) && duration > 0) {
-                this.player.state.duration = duration;
-                this.player.emit("durationchange", duration);
-              }
-            },
-            { signal }
-          );
-          this.media.addEventListener(
-            "play",
-            () => {
-              this.player.state.playing = true;
-              this.player.state.paused = false;
-              this.player.state.ended = false;
-              this.player.emit("play");
-              if (this.player.options.onPlay) {
-                this.player.options.onPlay.call(this.player);
-              }
-            },
-            { signal }
-          );
-          this.media.addEventListener(
-            "pause",
-            () => {
-              this.player.state.playing = false;
-              this.player.state.paused = true;
-              this.player.emit("pause");
-              if (this.player.options.onPause) {
-                this.player.options.onPause.call(this.player);
-              }
-            },
-            { signal }
-          );
-          this.media.addEventListener(
-            "ended",
-            () => {
-              this.player.state.playing = false;
-              this.player.state.paused = true;
-              this.player.state.ended = true;
-              this.player.emit("ended");
-              if (this.player.options.onEnded) {
-                this.player.options.onEnded.call(this.player);
-              }
-              if (this.player.options.loop) {
-                this.player.seek(0);
-                this.player.play();
-              }
-            },
-            { signal }
-          );
-          this.media.addEventListener(
-            "timeupdate",
-            () => {
-              this.player.state.currentTime = this.media.currentTime;
-              this.player.emit("timeupdate", this.media.currentTime);
-              if (this.player.options.onTimeUpdate) {
-                this.player.options.onTimeUpdate.call(this.player, this.media.currentTime);
-              }
-            },
-            { signal }
-          );
-          this.media.addEventListener(
-            "volumechange",
-            () => {
-              if (!this.player.shouldSyncVolumeFromMedia()) {
-                return;
-              }
-              this.player.state.volume = this.media.volume;
-              this.player.state.muted = this.media.muted;
-              this.player.emit("volumechange", this.media.volume);
-            },
-            { signal }
-          );
-          this.media.addEventListener(
-            "waiting",
-            () => {
-              this.player.state.buffering = true;
-              this.player.emit("waiting");
-            },
-            { signal }
-          );
-          this.media.addEventListener(
-            "seeking",
-            () => {
-              this.player.state.seeking = true;
-              this.player.emit("seeking");
-              if (!this._isTimeBuffered(this.media.currentTime)) {
-                this.player.state.buffering = true;
-                this.player.emit("waiting");
-              }
-            },
-            { signal }
-          );
-          this.media.addEventListener(
-            "seeked",
-            () => {
-              this.player.state.seeking = false;
-              this.player.emit("seeked");
+          attachStreamingMediaEvents(this.player, this.media, signal, {
+            onSeeked: () => {
               if (this.media.paused && this.hls) {
                 try {
                   this.hls.stopLoad();
                 } catch {
                 }
               }
-            },
-            { signal }
-          );
-          this.media.addEventListener(
-            "canplay",
-            () => {
-              this.player.state.buffering = false;
-              this.player.emit("canplay");
-            },
-            { signal }
-          );
-          this.media.addEventListener(
-            "error",
-            () => {
-              this.player.handleError(this.media.error);
-            },
-            { signal }
-          );
+            }
+          });
         }
         handleHlsError(data) {
           var _a, _b, _c;
@@ -12818,6 +12963,7 @@
     "src/renderers/DASHRenderer.ts"() {
       "use strict";
       init_ScriptLoader();
+      init_StreamingShared();
       DASHRenderer = class {
         constructor(player) {
           __publicField(this, "rendererType", "dash");
@@ -13115,36 +13261,10 @@
          * Count total cues across all subtitle/caption tracks (for WebVTT DASH).
          */
         _getTotalCueCount() {
-          const textTracks = this.media.textTracks;
-          let total = 0;
-          if (!textTracks) return total;
-          for (let i = 0; i < textTracks.length; i++) {
-            const track = textTracks[i];
-            if (track && (track.kind === "subtitles" || track.kind === "captions") && !track._vidplyStale && track.cues) {
-              total += track.cues.length;
-            }
-          }
-          return total;
+          return countCaptionCues(this.media, (track) => Boolean(track._vidplyStale));
         }
         _getMaxCueStartTime() {
-          const textTracks = this.media.textTracks;
-          if (!textTracks) {
-            return -1;
-          }
-          let max = -1;
-          for (let i = 0; i < textTracks.length; i++) {
-            const track = textTracks[i];
-            if (!track || track.kind !== "subtitles" && track.kind !== "captions" || track._vidplyStale || !track.cues) {
-              continue;
-            }
-            for (let j = 0; j < track.cues.length; j++) {
-              const cue = track.cues[j];
-              if (cue && cue.startTime > max) {
-                max = cue.startTime;
-              }
-            }
-          }
-          return max;
+          return maxCaptionCueStart(this.media, (track) => Boolean(track._vidplyStale));
         }
         _isLivePlayback() {
           return typeof this.player.isLiveStream === "function" && this.player.isLiveStream();
@@ -13168,15 +13288,7 @@
          * spinner UI when the user scrubs while paused.
          */
         _isTimeBuffered(time) {
-          const buffered = this.media.buffered;
-          if (!buffered || buffered.length === 0) return false;
-          const tolerance = 0.25;
-          for (let i = 0; i < buffered.length; i++) {
-            if (time >= buffered.start(i) - tolerance && time <= buffered.end(i) + tolerance) {
-              return true;
-            }
-          }
-          return false;
+          return isTimeBuffered(this.media, time);
         }
         /**
          * Sync VidPly caption track switches with dash.js so it loads
@@ -13353,133 +13465,7 @@
         }
         attachMediaEvents() {
           const { signal } = this._listenerController;
-          this.media.addEventListener(
-            "loadedmetadata",
-            () => {
-              this.player.state.duration = this.media.duration;
-              this.player.emit("loadedmetadata");
-            },
-            { signal }
-          );
-          this.media.addEventListener(
-            "durationchange",
-            () => {
-              const duration = this.media.duration;
-              if (duration && isFinite(duration) && duration > 0) {
-                this.player.state.duration = duration;
-                this.player.emit("durationchange", duration);
-              }
-            },
-            { signal }
-          );
-          this.media.addEventListener(
-            "play",
-            () => {
-              this.player.state.playing = true;
-              this.player.state.paused = false;
-              this.player.state.ended = false;
-              this.player.emit("play");
-              if (this.player.options.onPlay) {
-                this.player.options.onPlay.call(this.player);
-              }
-            },
-            { signal }
-          );
-          this.media.addEventListener(
-            "pause",
-            () => {
-              this.player.state.playing = false;
-              this.player.state.paused = true;
-              this.player.emit("pause");
-              if (this.player.options.onPause) {
-                this.player.options.onPause.call(this.player);
-              }
-            },
-            { signal }
-          );
-          this.media.addEventListener(
-            "ended",
-            () => {
-              this.player.state.playing = false;
-              this.player.state.paused = true;
-              this.player.state.ended = true;
-              this.player.emit("ended");
-              if (this.player.options.onEnded) {
-                this.player.options.onEnded.call(this.player);
-              }
-              if (this.player.options.loop) {
-                this.player.seek(0);
-                this.player.play();
-              }
-            },
-            { signal }
-          );
-          this.media.addEventListener(
-            "timeupdate",
-            () => {
-              this.player.state.currentTime = this.media.currentTime;
-              this.player.emit("timeupdate", this.media.currentTime);
-              if (this.player.options.onTimeUpdate) {
-                this.player.options.onTimeUpdate.call(this.player, this.media.currentTime);
-              }
-            },
-            { signal }
-          );
-          this.media.addEventListener(
-            "volumechange",
-            () => {
-              if (!this.player.shouldSyncVolumeFromMedia()) {
-                return;
-              }
-              this.player.state.volume = this.media.volume;
-              this.player.state.muted = this.media.muted;
-              this.player.emit("volumechange", this.media.volume);
-            },
-            { signal }
-          );
-          this.media.addEventListener(
-            "seeking",
-            () => {
-              this.player.state.seeking = true;
-              this.player.emit("seeking");
-              if (!this._isTimeBuffered(this.media.currentTime)) {
-                this.player.state.buffering = true;
-                this.player.emit("waiting");
-              }
-            },
-            { signal }
-          );
-          this.media.addEventListener(
-            "seeked",
-            () => {
-              this.player.state.seeking = false;
-              this.player.emit("seeked");
-            },
-            { signal }
-          );
-          this.media.addEventListener(
-            "waiting",
-            () => {
-              this.player.state.buffering = true;
-              this.player.emit("waiting");
-            },
-            { signal }
-          );
-          this.media.addEventListener(
-            "canplay",
-            () => {
-              this.player.state.buffering = false;
-              this.player.emit("canplay");
-            },
-            { signal }
-          );
-          this.media.addEventListener(
-            "error",
-            () => {
-              this.player.handleError(this.media.error);
-            },
-            { signal }
-          );
+          attachStreamingMediaEvents(this.player, this.media, signal);
         }
         handleDashError(e) {
           const wrapped = e;
@@ -13838,6 +13824,7 @@
       "use strict";
       init_ScriptLoader();
       init_PerformanceUtils();
+      init_PlaybackCoordination();
       SoundCloudRenderer = class {
         constructor(player) {
           __publicField(this, "rendererType", "soundcloud");
@@ -14046,6 +14033,9 @@
             if (this.player.options.onPlay) {
               this.player.options.onPlay.call(this.player);
             }
+            if (this.player.options.pauseOthersOnPlay) {
+              pauseOtherPlayers(this.player);
+            }
           });
           widget.bind(Events.PAUSE, () => {
             this.player.state.playing = false;
@@ -14139,6 +14129,7 @@
           if (this.isReady && this.widget) {
             this.widget.setVolume(volume * 100);
             this.player.state.volume = volume;
+            notifyVolumeChange(this.player, volume);
           }
         }
         setMuted(muted) {
@@ -14147,10 +14138,15 @@
             if (muted) {
               widget.getVolume((vol) => {
                 this._previousVolume = vol;
+                this.player.state.volume = vol / 100;
                 widget.setVolume(0);
+                notifyVolumeChange(this.player, this.player.state.volume);
               });
             } else {
+              const restoredVolume = (this._previousVolume || 100) / 100;
               widget.setVolume(this._previousVolume || 100);
+              this.player.state.volume = restoredVolume;
+              notifyVolumeChange(this.player, restoredVolume);
             }
             this.player.state.muted = muted;
           }
@@ -14833,6 +14829,30 @@
       } else {
         button.insertAdjacentElement("afterend", menu);
       }
+    }
+    closeMenuIfOpen(menuClass, button) {
+      const existingMenu = this.player.container.querySelector(
+        `.${this.player.options.classPrefix}-${menuClass}`
+      );
+      if (!existingMenu) {
+        return false;
+      }
+      existingMenu.remove();
+      button.setAttribute("aria-expanded", "false");
+      if (this.openMenu === existingMenu) {
+        this.openMenu = null;
+        this.openMenuButton = null;
+      }
+      return true;
+    }
+    revealMenu(menu, button) {
+      menu.style.visibility = "hidden";
+      menu.style.display = "block";
+      this.insertMenuIntoDOM(menu, button);
+      this.positionMenu(menu, button, true);
+      requestAnimationFrame(() => {
+        menu.style.visibility = "visible";
+      });
     }
     // Helper method to attach close-on-outside-click behavior to menus
     attachMenuCloseHandler(menu, button, preventCloseOnInteraction = false) {
@@ -16192,13 +16212,7 @@
       volumeMenu.addEventListener("touchend", (e) => {
         e.stopPropagation();
       });
-      volumeMenu.style.visibility = "hidden";
-      volumeMenu.style.display = "block";
-      this.insertMenuIntoDOM(volumeMenu, button);
-      this.positionMenu(volumeMenu, button, true);
-      requestAnimationFrame(() => {
-        volumeMenu.style.visibility = "visible";
-      });
+      this.revealMenu(volumeMenu, button);
       this.controls.volumeSlider = volumeSlider;
       this.controls.volumeFill = volumeFill;
       focusElement(volumeSlider, { delay: 50 });
@@ -16369,16 +16383,7 @@
       return button;
     }
     showChaptersMenu(button) {
-      const existingMenu = this.player.container.querySelector(
-        `.${this.player.options.classPrefix}-chapters-menu`
-      );
-      if (existingMenu) {
-        existingMenu.remove();
-        button.setAttribute("aria-expanded", "false");
-        if (this.openMenu === existingMenu) {
-          this.openMenu = null;
-          this.openMenuButton = null;
-        }
+      if (this.closeMenuIfOpen("chapters-menu", button)) {
         return;
       }
       const menu = DOMUtils.createElement("div", {
@@ -16472,13 +16477,7 @@
           }, 0);
         }
       }
-      menu.style.visibility = "hidden";
-      menu.style.display = "block";
-      this.insertMenuIntoDOM(menu, button);
-      this.positionMenu(menu, button, true);
-      requestAnimationFrame(() => {
-        menu.style.visibility = "visible";
-      });
+      this.revealMenu(menu, button);
       this.attachMenuCloseHandler(menu, button);
     }
     createQualityButton() {
@@ -16507,16 +16506,7 @@
       return button;
     }
     showQualityMenu(button) {
-      const existingMenu = this.player.container.querySelector(
-        `.${this.player.options.classPrefix}-quality-menu`
-      );
-      if (existingMenu) {
-        existingMenu.remove();
-        button.setAttribute("aria-expanded", "false");
-        if (this.openMenu === existingMenu) {
-          this.openMenu = null;
-          this.openMenuButton = null;
-        }
+      if (this.closeMenuIfOpen("quality-menu", button)) {
         return;
       }
       const menu = DOMUtils.createElement("div", {
@@ -16607,13 +16597,7 @@
         });
         menu.appendChild(noSupportItem);
       }
-      menu.style.visibility = "hidden";
-      menu.style.display = "block";
-      this.insertMenuIntoDOM(menu, button);
-      this.positionMenu(menu, button, true);
-      requestAnimationFrame(() => {
-        menu.style.visibility = "visible";
-      });
+      this.revealMenu(menu, button);
       this.attachMenuCloseHandler(menu, button);
     }
     createCaptionStyleButton() {
@@ -16679,16 +16663,7 @@
       return `${speedStr}×`;
     }
     showSpeedMenu(button) {
-      const existingMenu = this.player.container.querySelector(
-        `.${this.player.options.classPrefix}-speed-menu`
-      );
-      if (existingMenu) {
-        existingMenu.remove();
-        button.setAttribute("aria-expanded", "false");
-        if (this.openMenu === existingMenu) {
-          this.openMenu = null;
-          this.openMenuButton = null;
-        }
+      if (this.closeMenuIfOpen("speed-menu", button)) {
         return;
       }
       const menu = DOMUtils.createElement("div", {
@@ -16720,13 +16695,7 @@
         });
         menu.appendChild(item);
       });
-      menu.style.visibility = "hidden";
-      menu.style.display = "block";
-      this.insertMenuIntoDOM(menu, button);
-      this.positionMenu(menu, button, true);
-      requestAnimationFrame(() => {
-        menu.style.visibility = "visible";
-      });
+      this.revealMenu(menu, button);
       this.attachMenuKeyboardNavigation(menu, button);
       this.attachMenuCloseHandler(menu, button);
       setTimeout(() => {
@@ -16759,16 +16728,7 @@
         });
         return;
       }
-      const existingMenu = this.player.container.querySelector(
-        `.${this.player.options.classPrefix}-captions-menu`
-      );
-      if (existingMenu) {
-        existingMenu.remove();
-        button.setAttribute("aria-expanded", "false");
-        if (this.openMenu === existingMenu) {
-          this.openMenu = null;
-          this.openMenuButton = null;
-        }
+      if (this.closeMenuIfOpen("captions-menu", button)) {
         return;
       }
       const menu = DOMUtils.createElement("div", {
@@ -17995,16 +17955,7 @@
     }
     showOverflowMenu(button) {
       var _a;
-      const existingMenu = this.player.container.querySelector(
-        `.${this.player.options.classPrefix}-overflow-menu-list`
-      );
-      if (existingMenu) {
-        existingMenu.remove();
-        button.setAttribute("aria-expanded", "false");
-        if (this.openMenu === existingMenu) {
-          this.openMenu = null;
-          this.openMenuButton = null;
-        }
+      if (this.closeMenuIfOpen("overflow-menu-list", button)) {
         return;
       }
       const menu = DOMUtils.createElement("div", {
@@ -18086,13 +18037,7 @@
           }
         }, 0);
       }
-      menu.style.visibility = "hidden";
-      menu.style.display = "block";
-      this.insertMenuIntoDOM(menu, button);
-      this.positionMenu(menu, button, true);
-      requestAnimationFrame(() => {
-        menu.style.visibility = "visible";
-      });
+      this.revealMenu(menu, button);
       this.attachMenuCloseHandler(menu, button);
     }
     /**
@@ -19783,7 +19728,10 @@
           this.ownsNativeFullscreen = false;
           player.restoreFocusAfterFullscreen();
         }
-        if (player.state.fullscreen === isFullscreen) return;
+        const stateChanged = player.state.fullscreen !== isFullscreen;
+        if (!stateChanged && isFullscreen && document.body.classList.contains("vidply-fullscreen-active")) {
+          return;
+        }
         player.state.fullscreen = isFullscreen;
         if (!player.pseudoFullscreen) {
           player.pseudoFullscreen = new PseudoFullscreenController(player);
@@ -19798,24 +19746,10 @@
           player.pseudoFullscreen.restoreBackgroundInteractivity();
           player._disablePseudoFullscreen();
         }
+        if (!stateChanged) return;
         player.emit("fullscreenchange", isFullscreen);
         if (player.controlBar) {
           player.controlBar.updateFullscreenButton();
-        }
-        if (player.signLanguageWrapper && player.signLanguageWrapper.style.display !== "none") {
-          const isMobileDevice = window.innerWidth < 768;
-          if (isMobileDevice) {
-            player.setupSignLanguageInteraction();
-          }
-          player.setManagedTimeout(() => {
-            requestAnimationFrame(() => {
-              player.storage.saveSignLanguagePreferences({ size: null });
-              if (player.signLanguageWrapper) {
-                player.signLanguageWrapper.style.width = isFullscreen ? "400px" : "280px";
-              }
-              player.constrainSignLanguagePosition();
-            });
-          }, 500);
         }
       };
       const opts = { signal: player.lifecycleSignal };
@@ -23195,7 +23129,7 @@
      */
     isExternalRendererUrl(src) {
       if (!src) return false;
-      return src.includes("youtube.com") || src.includes("youtu.be") || src.includes("vimeo.com") || src.includes("soundcloud.com") || src.includes("api.soundcloud.com") || src.includes(".m3u8") || src.includes(".mpd");
+      return classifyRendererType(src) !== "html5";
     }
     async load(config) {
       var _a, _b, _c, _d, _e;
@@ -24827,24 +24761,13 @@
      */
     getTrackMediaType(track) {
       const src = track.src || "";
-      if (src.includes("youtube.com") || src.includes("youtu.be")) {
-        return "youtube";
-      }
-      if (src.includes("vimeo.com")) {
-        return "vimeo";
-      }
-      if (src.includes("soundcloud.com") || src.includes("api.soundcloud.com")) {
-        return "soundcloud";
+      const detectedType = classifyRendererType(src);
+      if (detectedType !== "html5") {
+        return detectedType;
       }
       const normalizedType = (track.type || "").toLowerCase();
       if (normalizedType === "youtube" || normalizedType === "vimeo" || normalizedType === "soundcloud") {
         return normalizedType;
-      }
-      if (src.includes(".m3u8")) {
-        return "hls";
-      }
-      if (src.includes(".mpd")) {
-        return "dash";
       }
       if (track.type && track.type.startsWith("audio/")) {
         return "audio";
@@ -26044,7 +25967,7 @@
      */
     isExternalRendererUrl(src) {
       if (!src) return false;
-      return src.includes("youtube.com") || src.includes("youtu.be") || src.includes("vimeo.com") || src.includes("soundcloud.com") || src.includes("api.soundcloud.com") || src.includes(".m3u8") || src.includes(".mpd");
+      return classifyRendererType(src) !== "html5";
     }
     /**
      * Handle track error

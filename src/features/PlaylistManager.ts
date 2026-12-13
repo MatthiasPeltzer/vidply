@@ -19,6 +19,7 @@ import { candidatesFromTrack, negotiateMediaSources } from '../utils/MediaSource
 import { TrackInfoView } from '../core/TrackInfoView.js';
 import type { TrackInfoData } from '../core/TrackInfoView.js';
 import type { Player } from '../core/Player.js';
+import { classifyRendererType } from '../utils/RendererType.js';
 
 type PlaylistTextTrack = {
   src?: string;
@@ -193,15 +194,10 @@ export class PlaylistManager {
    */
   getTrackMediaType(track: PlaylistTrack) {
     const src = track.src || '';
+    const detectedType = classifyRendererType(src);
 
-    if (src.includes('youtube.com') || src.includes('youtu.be')) {
-      return 'youtube';
-    }
-    if (src.includes('vimeo.com')) {
-      return 'vimeo';
-    }
-    if (src.includes('soundcloud.com') || src.includes('api.soundcloud.com')) {
-      return 'soundcloud';
+    if (detectedType !== 'html5') {
+      return detectedType;
     }
     const normalizedType = (track.type || '').toLowerCase();
     if (
@@ -210,12 +206,6 @@ export class PlaylistManager {
       normalizedType === 'soundcloud'
     ) {
       return normalizedType;
-    }
-    if (src.includes('.m3u8')) {
-      return 'hls';
-    }
-    if (src.includes('.mpd')) {
-      return 'dash';
     }
     if (track.type && track.type.startsWith('audio/')) {
       return 'audio';
@@ -1804,15 +1794,7 @@ export class PlaylistManager {
    */
   isExternalRendererUrl(src: string | null | undefined) {
     if (!src) return false;
-    return (
-      src.includes('youtube.com') ||
-      src.includes('youtu.be') ||
-      src.includes('vimeo.com') ||
-      src.includes('soundcloud.com') ||
-      src.includes('api.soundcloud.com') ||
-      src.includes('.m3u8') ||
-      src.includes('.mpd')
-    );
+    return classifyRendererType(src) !== 'html5';
   }
 
   /**

@@ -35,7 +35,8 @@ vi.mock('../../src/i18n/i18n.js', () => ({
 
 vi.mock('../../src/utils/DraggableResizable.js', () => ({
   DraggableResizable: class MockDraggableResizable {
-    constructor() {
+    constructor(_element, options = {}) {
+      this.options = options;
       this.destroy = vi.fn();
       this.enableKeyboardDragMode = vi.fn();
       this.disableKeyboardDragMode = vi.fn();
@@ -80,7 +81,8 @@ describe('SignLanguageManager', () => {
       container: document.createElement('div'),
       state: {
         currentTime: 0,
-        paused: true
+        paused: true,
+        fullscreen: false
       },
       storage: {
         getSignLanguagePreferences: vi.fn().mockReturnValue(null),
@@ -255,6 +257,59 @@ describe('SignLanguageManager', () => {
       expect(manager.settingsHandlers).toBe(null);
       expect(manager.interactionHandlers).toBe(null);
       expect(manager.draggable).toBe(null);
+    });
+  });
+
+  describe('size persistence', () => {
+    beforeEach(() => {
+      mockPlayer.options.signLanguageSrc = '/sign/video.mp4';
+      manager = new SignLanguageManager(mockPlayer);
+      manager.enable();
+    });
+
+    it('saves the width when pointer resize ends', () => {
+      manager.wrapper.style.width = '360px';
+
+      manager.draggable.options.onResizeEnd();
+
+      expect(mockPlayer.storage.saveSignLanguagePreferences).toHaveBeenCalledWith({
+        size: { width: '360px' }
+      });
+    });
+
+    it('does not store a fullscreen width as the windowed preference', () => {
+      mockPlayer.state.fullscreen = true;
+      manager.wrapper.style.width = '640px';
+
+      manager.savePreferences();
+
+      expect(mockPlayer.storage.saveSignLanguagePreferences).not.toHaveBeenCalled();
+    });
+
+    it('restores and clamps a saved pixel width', () => {
+      const originalInnerWidth = window.innerWidth;
+      mockPlayer.storage.getSignLanguagePreferences.mockReturnValue({
+        size: { width: '1200px' }
+      });
+      Object.defineProperty(window, 'innerWidth', { value: 500, configurable: true });
+
+      manager._applyInitialSize();
+
+      expect(manager.wrapper.style.width).toBe('500px');
+      Object.defineProperty(window, 'innerWidth', {
+        value: originalInnerWidth,
+        configurable: true
+      });
+    });
+
+    it('falls back for an invalid saved width', () => {
+      mockPlayer.storage.getSignLanguagePreferences.mockReturnValue({
+        size: { width: 'calc(100% - 20px)' }
+      });
+
+      manager._applyInitialSize();
+
+      expect(manager.wrapper.style.width).toBe('280px');
     });
   });
 

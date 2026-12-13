@@ -766,12 +766,17 @@ player.captionManager.setCaptionStyle('opacity', 0.9);
 ```javascript
 // All will auto-initialize
 // By default, playing one will pause the others
+// This also applies across HTML5, HLS, DASH, YouTube, Vimeo, and SoundCloud players.
 
 // To allow multiple simultaneous playback:
 const player1 = new Player('#player1', {
   pauseOthersOnPlay: false
 });
 ```
+
+`onVolumeChange` is reported for native media and provider SDK actions initiated through VidPly.
+YouTube and SoundCloud do not expose a volume event for changes made inside their own controls, so
+those provider-control-only changes cannot be reported.
 
 ### Responsive Player
 

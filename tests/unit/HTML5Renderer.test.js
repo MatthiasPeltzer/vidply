@@ -72,6 +72,32 @@ describe('HTML5Renderer', () => {
     });
   });
 
+  describe('pauseOtherPlayers', () => {
+    it('pauses registered embed players as well as native media', () => {
+      const embed = {
+        container: document.createElement('div'),
+        state: { playing: true },
+        pause: vi.fn()
+      };
+      const nativeContainer = document.createElement('div');
+      nativeContainer.className = 'vidply-player';
+      const native = document.createElement('video');
+      native.pause = vi.fn();
+      Object.defineProperty(native, 'paused', { value: false, configurable: true });
+      nativeContainer.appendChild(native);
+      document.body.append(nativeContainer);
+
+      class TestPlayer {}
+      TestPlayer.instances = [mockPlayer, embed];
+      Object.setPrototypeOf(mockPlayer, TestPlayer.prototype);
+
+      renderer.pauseOtherPlayers();
+
+      expect(embed.pause).toHaveBeenCalledOnce();
+      expect(native.pause).toHaveBeenCalledOnce();
+    });
+  });
+
   describe('init', () => {
     it('should hide native controls', async () => {
       await renderer.init();

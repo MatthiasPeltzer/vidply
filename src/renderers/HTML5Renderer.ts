@@ -243,14 +243,26 @@ export class HTML5Renderer implements Renderer {
   }
 
   pauseOtherPlayers() {
-    // Pause other VidPly instances
-    const allPlayers = document.querySelectorAll('.vidply-player');
-    allPlayers.forEach((playerEl) => {
-      if (playerEl !== this.player.container) {
-        const video = playerEl.querySelector('video, audio') as HTMLMediaElement | null;
-        if (video && !video.paused) {
-          video.pause();
-        }
+    const pausedContainers = new Set<Element>();
+    const PlayerConstructor = this.player.constructor as typeof Player;
+
+    for (const other of PlayerConstructor.instances ?? []) {
+      if (other === this.player || !other.state.playing) {
+        continue;
+      }
+
+      pausedContainers.add(other.container);
+      other.pause();
+    }
+
+    document.querySelectorAll('.vidply-player').forEach((playerElement) => {
+      if (playerElement === this.player.container || pausedContainers.has(playerElement)) {
+        return;
+      }
+
+      const media = playerElement.querySelector('video, audio') as HTMLMediaElement | null;
+      if (media && !media.paused) {
+        media.pause();
       }
     });
   }

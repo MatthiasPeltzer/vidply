@@ -62,6 +62,11 @@ export const es = {
     signLanguageVideo: 'Video en Lengua de Señas',
     closeSignLanguage: 'Cerrar video en lengua de señas',
     signLanguageSettings: 'Configuración de lengua de señas',
+    startPlaybackFirst: 'Inicie primero la reproducción.',
+    startPlaybackForAudioDescription:
+      'Inicie primero la reproducción para usar la audiodescripción.',
+    startPlaybackForSignLanguage:
+      'Inicie primero la reproducción para usar el video en lengua de señas.',
     noChapters: 'No hay capítulos disponibles',
     noCaptions: 'No hay subtítulos disponibles',
     auto: 'Automático',

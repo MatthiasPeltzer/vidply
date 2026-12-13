@@ -179,6 +179,31 @@ describe('Player', () => {
     });
   });
 
+  describe('default options', () => {
+    it('does not share nested defaults between player instances', () => {
+      const secondContainer = document.createElement('div');
+      const secondVideo = document.createElement('video');
+      secondContainer.appendChild(secondVideo);
+      document.body.appendChild(secondContainer);
+      const first = new Player(videoElement);
+      const second = new Player(secondVideo);
+
+      first.options.themeVariables.primary = '#fff';
+      first.options.keyboardShortcuts.mute?.push('x');
+
+      expect(second.options.themeVariables.primary).toBeUndefined();
+      expect(second.options.keyboardShortcuts.mute).not.toContain('x');
+    });
+  });
+
+  describe('external renderer detection', () => {
+    it('recognizes privacy-enhanced YouTube URLs', () => {
+      player = new Player(videoElement);
+
+      expect(player.isExternalRendererUrl('https://www.youtube-nocookie.com/embed/123')).toBe(true);
+    });
+  });
+
   describe('pause', () => {
     it('should have pause method', () => {
       player = new Player(videoElement);
@@ -979,6 +1004,23 @@ describe('Player', () => {
       player.fullscreenChangeHandler();
       expect(restore).toHaveBeenCalledTimes(1);
       delete document.exitFullscreen;
+    });
+
+    it('makes background content inert when optimistic fullscreen state is already set', () => {
+      const background = document.createElement('button');
+      player.container.parentElement.appendChild(background);
+      fullscreenElement = player.container;
+      player.state.fullscreen = true;
+
+      player.fullscreenChangeHandler();
+
+      expect(background.hasAttribute('inert')).toBe(true);
+      player.fullscreenChangeHandler();
+
+      fullscreenElement = null;
+      player.state.fullscreen = false;
+      player.fullscreenChangeHandler();
+      expect(background.hasAttribute('inert')).toBe(false);
     });
 
     it('ignores fullscreen exits of other elements', () => {

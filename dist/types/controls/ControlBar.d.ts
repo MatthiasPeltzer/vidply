@@ -85,6 +85,8 @@ export declare class ControlBar {
     isTouchDevice(): boolean;
     positionMenu(menu: HTMLElement, button: HTMLElement, immediate?: boolean): void;
     insertMenuIntoDOM(menu: HTMLElement, button: HTMLElement): void;
+    private closeMenuIfOpen;
+    private revealMenu;
     attachMenuCloseHandler(menu: HTMLElement, button: HTMLElement, preventCloseOnInteraction?: boolean): void;
     closeMenuAndReturnFocus(menu: HTMLElement | null, button: HTMLElement | null, returnFocus?: boolean): void;
     closeOpenMenu(): void;

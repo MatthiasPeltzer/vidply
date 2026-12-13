@@ -8,6 +8,7 @@ export declare class VimeoRenderer implements Renderer {
     videoId: string | null;
     isReady: boolean;
     iframe: HTMLDivElement | null;
+    private volumeBeforeMute;
     constructor(player: Player);
     init(): Promise<void>;
     private clearEmbedChromeClassesOnInitFailure;

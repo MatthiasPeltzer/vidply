@@ -4,6 +4,20 @@
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { i18n } from '../../src/i18n/i18n.js';
+import { en } from '../../src/i18n/languages/en.js';
+import { de } from '../../src/i18n/languages/de.js';
+import { es } from '../../src/i18n/languages/es.js';
+import { fr } from '../../src/i18n/languages/fr.js';
+import { ja } from '../../src/i18n/languages/ja.js';
+
+const flattenTranslationKeys = (value, prefix = '') =>
+  Object.entries(value).flatMap(([key, child]) => {
+    const path = prefix ? `${prefix}.${key}` : key;
+    return child && typeof child === 'object' && !Array.isArray(child)
+      ? flattenTranslationKeys(child, path)
+      : [path];
+  });
+const builtInEnglishKeys = flattenTranslationKeys(en).sort();
 
 describe('i18n', () => {
   beforeEach(() => {
@@ -122,6 +136,12 @@ describe('i18n', () => {
   });
 
   describe('translation coverage', () => {
+    it('keeps every built-in language aligned with English keys', () => {
+      for (const translation of [de, es, fr, ja]) {
+        expect(flattenTranslationKeys(translation).sort()).toEqual(builtInEnglishKeys);
+      }
+    });
+
     it('should have all player controls translated', () => {
       const playerKeys = [
         'player.play',

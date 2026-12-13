@@ -431,6 +431,9 @@ describe('PlaylistManager', () => {
     it('should detect YouTube URLs', () => {
       expect(manager.getTrackMediaType({ src: 'https://youtube.com/watch?v=123' })).toBe('youtube');
       expect(manager.getTrackMediaType({ src: 'https://youtu.be/123' })).toBe('youtube');
+      expect(manager.getTrackMediaType({ src: 'https://www.youtube-nocookie.com/embed/123' })).toBe(
+        'youtube'
+      );
     });
 
     it('should detect Vimeo URLs', () => {
@@ -994,6 +997,9 @@ describe('PlaylistManager', () => {
     it('should detect YouTube URLs', () => {
       expect(manager.isExternalRendererUrl('https://youtube.com/watch?v=123')).toBe(true);
       expect(manager.isExternalRendererUrl('https://youtu.be/123')).toBe(true);
+      expect(manager.isExternalRendererUrl('https://www.youtube-nocookie.com/embed/123')).toBe(
+        true
+      );
     });
 
     it('should detect Vimeo URLs', () => {

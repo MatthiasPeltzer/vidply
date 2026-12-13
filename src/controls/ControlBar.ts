@@ -516,6 +516,33 @@ export class ControlBar {
     }
   }
 
+  private closeMenuIfOpen(menuClass: string, button: HTMLElement): boolean {
+    const existingMenu = this.player.container.querySelector(
+      `.${this.player.options.classPrefix}-${menuClass}`
+    );
+    if (!existingMenu) {
+      return false;
+    }
+
+    existingMenu.remove();
+    button.setAttribute('aria-expanded', 'false');
+    if (this.openMenu === existingMenu) {
+      this.openMenu = null;
+      this.openMenuButton = null;
+    }
+    return true;
+  }
+
+  private revealMenu(menu: HTMLElement, button: HTMLElement): void {
+    menu.style.visibility = 'hidden';
+    menu.style.display = 'block';
+    this.insertMenuIntoDOM(menu, button);
+    this.positionMenu(menu, button, true);
+    requestAnimationFrame(() => {
+      menu.style.visibility = 'visible';
+    });
+  }
+
   // Helper method to attach close-on-outside-click behavior to menus
   attachMenuCloseHandler(
     menu: HTMLElement,
@@ -2386,20 +2413,7 @@ export class ControlBar {
       e.stopPropagation();
     });
 
-    // Position menu first (before it's visible) to prevent jumping
-    volumeMenu.style.visibility = 'hidden';
-    volumeMenu.style.display = 'block';
-
-    // Insert menu into DOM (handles fullscreen positioning)
-    this.insertMenuIntoDOM(volumeMenu, button);
-
-    // Position immediately (synchronously) while hidden
-    this.positionMenu(volumeMenu, button, true);
-
-    // Make menu visible after positioning
-    requestAnimationFrame(() => {
-      volumeMenu.style.visibility = 'visible';
-    });
+    this.revealMenu(volumeMenu, button);
 
     this.controls.volumeSlider = volumeSlider;
     this.controls.volumeFill = volumeFill;
@@ -2611,18 +2625,7 @@ export class ControlBar {
   }
 
   showChaptersMenu(button: HTMLElement) {
-    // Remove existing menu if any (toggle behavior)
-    const existingMenu = this.player.container.querySelector(
-      `.${this.player.options.classPrefix}-chapters-menu`
-    );
-    if (existingMenu) {
-      existingMenu.remove();
-      button.setAttribute('aria-expanded', 'false');
-      // Clear tracking if this was the open menu
-      if (this.openMenu === existingMenu) {
-        this.openMenu = null;
-        this.openMenuButton = null;
-      }
+    if (this.closeMenuIfOpen('chapters-menu', button)) {
       return;
     }
 
@@ -2746,21 +2749,7 @@ export class ControlBar {
       }
     }
 
-    // Position menu first (before it's visible) to prevent jumping
-    // Set menu to invisible temporarily
-    menu.style.visibility = 'hidden';
-    menu.style.display = 'block';
-
-    // Insert menu into DOM (handles fullscreen positioning)
-    this.insertMenuIntoDOM(menu, button);
-
-    // Position immediately (synchronously) while hidden
-    this.positionMenu(menu, button, true);
-
-    // Make menu visible after positioning
-    requestAnimationFrame(() => {
-      menu.style.visibility = 'visible';
-    });
+    this.revealMenu(menu, button);
 
     // Close menu on outside click
     this.attachMenuCloseHandler(menu, button);
@@ -2801,18 +2790,7 @@ export class ControlBar {
   }
 
   showQualityMenu(button: HTMLElement) {
-    // Remove existing menu if any (toggle behavior)
-    const existingMenu = this.player.container.querySelector(
-      `.${this.player.options.classPrefix}-quality-menu`
-    );
-    if (existingMenu) {
-      existingMenu.remove();
-      button.setAttribute('aria-expanded', 'false');
-      // Clear tracking if this was the open menu
-      if (this.openMenu === existingMenu) {
-        this.openMenu = null;
-        this.openMenuButton = null;
-      }
+    if (this.closeMenuIfOpen('quality-menu', button)) {
       return;
     }
 
@@ -2931,21 +2909,7 @@ export class ControlBar {
       menu.appendChild(noSupportItem);
     }
 
-    // Position menu first (before it's visible) to prevent jumping
-    // Set menu to invisible temporarily
-    menu.style.visibility = 'hidden';
-    menu.style.display = 'block';
-
-    // Insert menu into DOM (handles fullscreen positioning)
-    this.insertMenuIntoDOM(menu, button);
-
-    // Position immediately (synchronously) while hidden
-    this.positionMenu(menu, button, true);
-
-    // Make menu visible after positioning
-    requestAnimationFrame(() => {
-      menu.style.visibility = 'visible';
-    });
+    this.revealMenu(menu, button);
 
     // Close menu on outside click
     this.attachMenuCloseHandler(menu, button);
@@ -3035,18 +2999,7 @@ export class ControlBar {
   }
 
   showSpeedMenu(button: HTMLElement) {
-    // Remove existing menu if any (toggle behavior)
-    const existingMenu = this.player.container.querySelector(
-      `.${this.player.options.classPrefix}-speed-menu`
-    );
-    if (existingMenu) {
-      existingMenu.remove();
-      button.setAttribute('aria-expanded', 'false');
-      // Clear tracking if this was the open menu
-      if (this.openMenu === existingMenu) {
-        this.openMenu = null;
-        this.openMenuButton = null;
-      }
+    if (this.closeMenuIfOpen('speed-menu', button)) {
       return;
     }
 
@@ -3085,21 +3038,7 @@ export class ControlBar {
       menu.appendChild(item);
     });
 
-    // Position menu first (before it's visible) to prevent jumping
-    // Set menu to invisible temporarily
-    menu.style.visibility = 'hidden';
-    menu.style.display = 'block';
-
-    // Insert menu into DOM (handles fullscreen positioning)
-    this.insertMenuIntoDOM(menu, button);
-
-    // Position immediately (synchronously) while hidden
-    this.positionMenu(menu, button, true);
-
-    // Make menu visible after positioning
-    requestAnimationFrame(() => {
-      menu.style.visibility = 'visible';
-    });
+    this.revealMenu(menu, button);
 
     // Add keyboard navigation
     this.attachMenuKeyboardNavigation(menu, button);
@@ -3150,18 +3089,7 @@ export class ControlBar {
       return;
     }
 
-    // Remove existing menu if any (toggle behavior)
-    const existingMenu = this.player.container.querySelector(
-      `.${this.player.options.classPrefix}-captions-menu`
-    );
-    if (existingMenu) {
-      existingMenu.remove();
-      button.setAttribute('aria-expanded', 'false');
-      // Clear tracking if this was the open menu
-      if (this.openMenu === existingMenu) {
-        this.openMenu = null;
-        this.openMenuButton = null;
-      }
+    if (this.closeMenuIfOpen('captions-menu', button)) {
       return;
     }
 
@@ -4774,17 +4702,7 @@ export class ControlBar {
   }
 
   showOverflowMenu(button: HTMLElement) {
-    // Remove existing menu if any (toggle behavior)
-    const existingMenu = this.player.container.querySelector(
-      `.${this.player.options.classPrefix}-overflow-menu-list`
-    );
-    if (existingMenu) {
-      existingMenu.remove();
-      button.setAttribute('aria-expanded', 'false');
-      if (this.openMenu === existingMenu) {
-        this.openMenu = null;
-        this.openMenuButton = null;
-      }
+    if (this.closeMenuIfOpen('overflow-menu-list', button)) {
       return;
     }
 
@@ -4897,20 +4815,7 @@ export class ControlBar {
       }, 0);
     }
 
-    // Position menu first (before it's visible) to prevent jumping
-    menu.style.visibility = 'hidden';
-    menu.style.display = 'block';
-
-    // Insert menu into DOM (handles fullscreen positioning)
-    this.insertMenuIntoDOM(menu, button);
-
-    // Position immediately (synchronously) while hidden
-    this.positionMenu(menu, button, true);
-
-    // Make menu visible after positioning
-    requestAnimationFrame(() => {
-      menu.style.visibility = 'visible';
-    });
+    this.revealMenu(menu, button);
 
     // Close menu on outside click
     this.attachMenuCloseHandler(menu, button);

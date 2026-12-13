@@ -14,6 +14,7 @@ interface SignLanguageHandlers {
     pause: () => void;
     timeupdate: () => void;
     ratechange: () => void;
+    fullscreenchange: (isFullscreen: boolean) => void;
     captionChange?: () => void;
 }
 interface SignLanguageSettingsHandlers {

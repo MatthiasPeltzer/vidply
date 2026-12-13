@@ -2,6 +2,7 @@ import type { Renderer } from '../types/renderer.js';
 import type { Player } from '../core/Player.js';
 import { loadScriptOnce } from '../utils/ScriptLoader.js';
 import { isIOS } from '../utils/PerformanceUtils.js';
+import { notifyVolumeChange, pauseOtherPlayers } from '../utils/PlaybackCoordination.js';
 
 /**
  * Subset of the SoundCloud Widget event payloads we actually consume.
@@ -284,6 +285,9 @@ export class SoundCloudRenderer implements Renderer {
       if (this.player.options.onPlay) {
         this.player.options.onPlay.call(this.player);
       }
+      if (this.player.options.pauseOthersOnPlay) {
+        pauseOtherPlayers(this.player);
+      }
     });
 
     widget.bind(Events.PAUSE, () => {
@@ -401,6 +405,7 @@ export class SoundCloudRenderer implements Renderer {
       // SoundCloud setVolume expects 0-100
       this.widget.setVolume(volume * 100);
       this.player.state.volume = volume;
+      notifyVolumeChange(this.player, volume);
     }
   }
 
@@ -412,10 +417,15 @@ export class SoundCloudRenderer implements Renderer {
         // Store current volume before muting
         widget.getVolume((vol: number) => {
           this._previousVolume = vol;
+          this.player.state.volume = vol / 100;
           widget.setVolume(0);
+          notifyVolumeChange(this.player, this.player.state.volume);
         });
       } else {
+        const restoredVolume = (this._previousVolume || 100) / 100;
         widget.setVolume(this._previousVolume || 100);
+        this.player.state.volume = restoredVolume;
+        notifyVolumeChange(this.player, restoredVolume);
       }
       this.player.state.muted = muted;
     }

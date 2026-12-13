@@ -678,12 +678,34 @@ describe('DASHRenderer', () => {
     });
 
     it('should handle volumechange event', () => {
+      mockPlayer.options.onVolumeChange = vi.fn();
       Object.defineProperty(mockMedia, 'volume', { value: 0.7, configurable: true });
       Object.defineProperty(mockMedia, 'muted', { value: false, configurable: true });
       mockMedia.dispatchEvent(new Event('volumechange'));
 
       expect(mockPlayer.state.volume).toBe(0.7);
       expect(mockPlayer.emit).toHaveBeenCalledWith('volumechange', 0.7);
+      expect(mockPlayer.options.onVolumeChange).toHaveBeenCalledWith(0.7);
+    });
+
+    it('should handle ratechange event', () => {
+      Object.defineProperty(mockMedia, 'playbackRate', { value: 1.5, configurable: true });
+
+      mockMedia.dispatchEvent(new Event('ratechange'));
+
+      expect(mockPlayer.state.playbackSpeed).toBe(1.5);
+      expect(mockPlayer.emit).toHaveBeenCalledWith('ratechange', 1.5);
+    });
+
+    it('should emit progress as the latest buffered end', () => {
+      Object.defineProperty(mockMedia, 'buffered', {
+        value: { length: 1, end: vi.fn(() => 18) },
+        configurable: true
+      });
+
+      mockMedia.dispatchEvent(new Event('progress'));
+
+      expect(mockPlayer.emit).toHaveBeenCalledWith('progress', 18);
     });
 
     it('should handle waiting event', () => {

@@ -162,8 +162,14 @@ export class ResponsiveManager {
         player.restoreFocusAfterFullscreen();
       }
 
-      if (player.state.fullscreen === isFullscreen) return;
-
+      const stateChanged = player.state.fullscreen !== isFullscreen;
+      if (
+        !stateChanged &&
+        isFullscreen &&
+        document.body.classList.contains('vidply-fullscreen-active')
+      ) {
+        return;
+      }
       player.state.fullscreen = isFullscreen;
 
       if (!player.pseudoFullscreen) {
@@ -184,31 +190,15 @@ export class ResponsiveManager {
         player._disablePseudoFullscreen();
       }
 
+      if (!stateChanged) return;
+
       player.emit('fullscreenchange', isFullscreen);
 
       if (player.controlBar) {
         player.controlBar.updateFullscreenButton();
       }
 
-      // Reposition the sign-language overlay after the transition
-      // completes; drag/resize affordances differ between windowed
-      // and fullscreen on mobile so we re-install them.
-      if (player.signLanguageWrapper && player.signLanguageWrapper.style.display !== 'none') {
-        const isMobileDevice = window.innerWidth < 768;
-        if (isMobileDevice) {
-          player.setupSignLanguageInteraction();
-        }
-
-        player.setManagedTimeout(() => {
-          requestAnimationFrame(() => {
-            player.storage.saveSignLanguagePreferences({ size: null });
-            if (player.signLanguageWrapper) {
-              player.signLanguageWrapper.style.width = isFullscreen ? '400px' : '280px';
-            }
-            player.constrainSignLanguagePosition();
-          });
-        }, 500);
-      }
+      // SignLanguageManager owns overlay sizing and receives this event too.
     };
 
     const opts = { signal: player.lifecycleSignal };

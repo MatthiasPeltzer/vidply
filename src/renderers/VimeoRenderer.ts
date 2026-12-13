@@ -10,6 +10,7 @@ import { loadScriptOnce } from '../utils/ScriptLoader.js';
 import { isIOS } from '../utils/PerformanceUtils.js';
 import { syncVimeoEmbedAspectRatio } from '../utils/VimeoEmbedAspectRatio.js';
 import { resolveVimeoThumbnailPosterUrl } from '../utils/VimeoThumbnailPoster.js';
+import { notifyVolumeChange, pauseOtherPlayers } from '../utils/PlaybackCoordination.js';
 
 export class VimeoRenderer implements Renderer {
   readonly rendererType = 'vimeo' as const;
@@ -19,6 +20,7 @@ export class VimeoRenderer implements Renderer {
   videoId: string | null;
   isReady: boolean;
   iframe: HTMLDivElement | null;
+  private volumeBeforeMute: number | null;
 
   constructor(player: Player) {
     this.player = player;
@@ -27,6 +29,7 @@ export class VimeoRenderer implements Renderer {
     this.videoId = null;
     this.isReady = false;
     this.iframe = null;
+    this.volumeBeforeMute = null;
   }
 
   async init() {
@@ -226,6 +229,9 @@ export class VimeoRenderer implements Renderer {
       if (this.player.options.onPlay) {
         this.player.options.onPlay.call(this.player);
       }
+      if (this.player.options.pauseOthersOnPlay) {
+        pauseOtherPlayers(this.player);
+      }
     });
 
     vimeo.on('pause', () => {
@@ -266,7 +272,10 @@ export class VimeoRenderer implements Renderer {
     vimeo.on('volumechange', (...args: unknown[]) => {
       const data = args[0] as { volume: number };
       this.player.state.volume = data.volume;
-      this.player.emit('volumechange', data.volume);
+      if (!this.player.state.muted || data.volume > 0) {
+        this.volumeBeforeMute = data.volume;
+      }
+      notifyVolumeChange(this.player, data.volume);
     });
 
     vimeo.on('bufferstart', () => {
@@ -361,15 +370,19 @@ export class VimeoRenderer implements Renderer {
         this.player.log('Volume error:', error, 'warn');
       });
       this.player.state.volume = volume;
+      this.volumeBeforeMute = volume;
     }
   }
 
   setMuted(muted: boolean) {
     if (this.isReady && this.vimeo) {
       if (muted) {
+        if (this.player.state.volume > 0) {
+          this.volumeBeforeMute = this.player.state.volume;
+        }
         this.vimeo.setVolume(0);
       } else {
-        this.vimeo.setVolume(this.player.state.volume);
+        this.vimeo.setVolume(this.volumeBeforeMute ?? this.player.state.volume);
       }
       this.player.state.muted = muted;
     }

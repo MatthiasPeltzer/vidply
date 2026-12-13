@@ -60,6 +60,9 @@ export declare const fr: {
         signLanguageVideo: string;
         closeSignLanguage: string;
         signLanguageSettings: string;
+        startPlaybackFirst: string;
+        startPlaybackForAudioDescription: string;
+        startPlaybackForSignLanguage: string;
         noChapters: string;
         noCaptions: string;
         auto: string;

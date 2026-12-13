@@ -2314,15 +2314,7 @@ export class Player extends EventEmitter<PlayerEventMap> {
    */
   isExternalRendererUrl(src: string | null | undefined) {
     if (!src) return false;
-    return (
-      src.includes('youtube.com') ||
-      src.includes('youtu.be') ||
-      src.includes('vimeo.com') ||
-      src.includes('soundcloud.com') ||
-      src.includes('api.soundcloud.com') ||
-      src.includes('.m3u8') ||
-      src.includes('.mpd')
-    );
+    return classifyRendererType(src) !== 'html5';
   }
 
   async load(config: PlayerLoadConfig) {

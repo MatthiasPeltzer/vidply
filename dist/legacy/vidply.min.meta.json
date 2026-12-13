@@ -27,17 +27,17 @@
       "format": "esm"
     },
     "src/i18n/languages/es.ts": {
-      "bytes": 12301,
+      "bytes": 12587,
       "imports": [],
       "format": "esm"
     },
     "src/i18n/languages/fr.ts": {
-      "bytes": 12568,
+      "bytes": 12871,
       "imports": [],
       "format": "esm"
     },
     "src/i18n/languages/ja.ts": {
-      "bytes": 13161,
+      "bytes": 13467,
       "imports": [],
       "format": "esm"
     },
@@ -172,7 +172,7 @@
       "format": "esm"
     },
     "src/controls/ControlBar.ts": {
-      "bytes": 190329,
+      "bytes": 186841,
       "imports": [
         {
           "path": "src/utils/DOMUtils.ts",
@@ -333,7 +333,7 @@
       "format": "esm"
     },
     "src/renderers/HTML5Renderer.ts": {
-      "bytes": 13993,
+      "bytes": 14327,
       "imports": [
         {
           "path": "src/utils/PerformanceUtils.ts",
@@ -449,7 +449,7 @@
       "format": "esm"
     },
     "src/core/ResponsiveManager.ts": {
-      "bytes": 9510,
+      "bytes": 8967,
       "imports": [
         {
           "path": "src/core/PseudoFullscreen.ts",
@@ -701,7 +701,7 @@
       "format": "esm"
     },
     "src/core/SignLanguageManager.ts": {
-      "bytes": 53636,
+      "bytes": 54747,
       "imports": [
         {
           "path": "src/utils/DOMUtils.ts",
@@ -875,8 +875,13 @@
       ],
       "format": "esm"
     },
+    "src/utils/PlaybackCoordination.ts": {
+      "bytes": 1225,
+      "imports": [],
+      "format": "esm"
+    },
     "src/renderers/YouTubeRenderer.ts": {
-      "bytes": 25788,
+      "bytes": 26095,
       "imports": [
         {
           "path": "src/utils/YoutubeEmbedCaptions.ts",
@@ -909,6 +914,11 @@
           "original": "../utils/PerformanceUtils.js"
         },
         {
+          "path": "src/utils/PlaybackCoordination.ts",
+          "kind": "import-statement",
+          "original": "../utils/PlaybackCoordination.js"
+        },
+        {
           "path": "<runtime>",
           "kind": "import-statement",
           "external": true
@@ -927,7 +937,7 @@
       "format": "esm"
     },
     "src/renderers/VimeoRenderer.ts": {
-      "bytes": 12639,
+      "bytes": 13191,
       "imports": [
         {
           "path": "src/utils/EmbedIdleCover.ts",
@@ -955,6 +965,11 @@
           "original": "../utils/VimeoThumbnailPoster.js"
         },
         {
+          "path": "src/utils/PlaybackCoordination.ts",
+          "kind": "import-statement",
+          "original": "../utils/PlaybackCoordination.js"
+        },
+        {
           "path": "<runtime>",
           "kind": "import-statement",
           "external": true
@@ -962,8 +977,19 @@
       ],
       "format": "esm"
     },
+    "src/renderers/StreamingShared.ts": {
+      "bytes": 5235,
+      "imports": [
+        {
+          "path": "src/utils/PlaybackCoordination.ts",
+          "kind": "import-statement",
+          "original": "../utils/PlaybackCoordination.js"
+        }
+      ],
+      "format": "esm"
+    },
     "src/renderers/HLSRenderer.ts": {
-      "bytes": 39444,
+      "bytes": 34586,
       "imports": [
         {
           "path": "src/utils/ScriptLoader.ts",
@@ -974,6 +1000,11 @@
           "path": "src/utils/PerformanceUtils.ts",
           "kind": "import-statement",
           "original": "../utils/PerformanceUtils.js"
+        },
+        {
+          "path": "src/renderers/StreamingShared.ts",
+          "kind": "import-statement",
+          "original": "./StreamingShared.js"
         },
         {
           "path": "src/renderers/HTML5Renderer.ts",
@@ -989,12 +1020,17 @@
       "format": "esm"
     },
     "src/renderers/DASHRenderer.ts": {
-      "bytes": 41365,
+      "bytes": 36441,
       "imports": [
         {
           "path": "src/utils/ScriptLoader.ts",
           "kind": "import-statement",
           "original": "../utils/ScriptLoader.js"
+        },
+        {
+          "path": "src/renderers/StreamingShared.ts",
+          "kind": "import-statement",
+          "original": "./StreamingShared.js"
         },
         {
           "path": "<runtime>",
@@ -1005,7 +1041,7 @@
       "format": "esm"
     },
     "src/renderers/SoundCloudRenderer.ts": {
-      "bytes": 14820,
+      "bytes": 15349,
       "imports": [
         {
           "path": "src/utils/ScriptLoader.ts",
@@ -1018,6 +1054,11 @@
           "original": "../utils/PerformanceUtils.js"
         },
         {
+          "path": "src/utils/PlaybackCoordination.ts",
+          "kind": "import-statement",
+          "original": "../utils/PlaybackCoordination.js"
+        },
+        {
           "path": "<runtime>",
           "kind": "import-statement",
           "external": true
@@ -1026,7 +1067,7 @@
       "format": "esm"
     },
     "src/core/Player.ts": {
-      "bytes": 148479,
+      "bytes": 148261,
       "imports": [
         {
           "path": "src/utils/EventEmitter.ts",
@@ -1217,7 +1258,7 @@
       "format": "esm"
     },
     "src/features/PlaylistManager.ts": {
-      "bytes": 98304,
+      "bytes": 97879,
       "imports": [
         {
           "path": "src/utils/DOMUtils.ts",
@@ -1265,6 +1306,11 @@
           "original": "../core/TrackInfoView.js"
         },
         {
+          "path": "src/utils/RendererType.ts",
+          "kind": "import-statement",
+          "original": "../utils/RendererType.js"
+        },
+        {
           "path": "src/renderers/HLSRenderer.ts",
           "kind": "dynamic-import",
           "original": "../renderers/HLSRenderer.js"
@@ -1309,7 +1355,7 @@
       "imports": [],
       "exports": [],
       "inputs": {},
-      "bytes": 1791944
+      "bytes": 1785470
     },
     "dist/legacy/vidply.min.js": {
       "imports": [],
@@ -1326,13 +1372,13 @@
           "bytesInOutput": 13921
         },
         "src/i18n/languages/es.ts": {
-          "bytesInOutput": 13840
+          "bytesInOutput": 14132
         },
         "src/i18n/languages/fr.ts": {
-          "bytesInOutput": 14096
+          "bytesInOutput": 14405
         },
         "src/i18n/languages/ja.ts": {
-          "bytesInOutput": 14761
+          "bytesInOutput": 15085
         },
         "src/i18n/translations.ts": {
           "bytesInOutput": 894
@@ -1371,7 +1417,7 @@
           "bytesInOutput": 26547
         },
         "src/renderers/HTML5Renderer.ts": {
-          "bytesInOutput": 13633
+          "bytesInOutput": 14043
         },
         "src/utils/UrlSafe.ts": {
           "bytesInOutput": 1161
@@ -1401,7 +1447,7 @@
           "bytesInOutput": 14238
         },
         "src/core/SignLanguageManager.ts": {
-          "bytesInOutput": 57439
+          "bytesInOutput": 58687
         },
         "src/core/FloatingPlayerManager.ts": {
           "bytesInOutput": 22243
@@ -1424,8 +1470,11 @@
         "src/utils/YoutubeEmbedAspectRatio.ts": {
           "bytesInOutput": 454
         },
+        "src/utils/PlaybackCoordination.ts": {
+          "bytesInOutput": 1120
+        },
         "src/renderers/YouTubeRenderer.ts": {
-          "bytesInOutput": 28468
+          "bytesInOutput": 28750
         },
         "src/utils/VimeoEmbedAspectRatio.ts": {
           "bytesInOutput": 480
@@ -1434,25 +1483,28 @@
           "bytesInOutput": 728
         },
         "src/renderers/VimeoRenderer.ts": {
-          "bytesInOutput": 13676
+          "bytesInOutput": 14247
+        },
+        "src/renderers/StreamingShared.ts": {
+          "bytesInOutput": 5485
         },
         "src/renderers/HLSRenderer.ts": {
-          "bytesInOutput": 37466
+          "bytesInOutput": 32180
         },
         "src/renderers/DASHRenderer.ts": {
-          "bytesInOutput": 40880
+          "bytesInOutput": 35570
         },
         "src/renderers/SoundCloudRenderer.ts": {
-          "bytesInOutput": 14735
+          "bytesInOutput": 15263
         },
         "src/utils/EventEmitter.ts": {
           "bytesInOutput": 1034
         },
         "src/core/Player.ts": {
-          "bytesInOutput": 130739
+          "bytesInOutput": 130571
         },
         "src/controls/ControlBar.ts": {
-          "bytesInOutput": 165060
+          "bytesInOutput": 163137
         },
         "src/utils/DownloadInfo.ts": {
           "bytesInOutput": 3863
@@ -1488,7 +1540,7 @@
           "bytesInOutput": 8530
         },
         "src/core/ResponsiveManager.ts": {
-          "bytesInOutput": 6638
+          "bytesInOutput": 6156
         },
         "src/core/LiveStreamManager.ts": {
           "bytesInOutput": 11964
@@ -1509,13 +1561,13 @@
           "bytesInOutput": 11608
         },
         "src/features/PlaylistManager.ts": {
-          "bytesInOutput": 82317
+          "bytesInOutput": 81855
         },
         "src/index.ts": {
           "bytesInOutput": 6518
         }
       },
-      "bytes": 1096567
+      "bytes": 1093584
     }
   }
 }

@@ -2,6 +2,12 @@ import type { Renderer, QualityLevel } from '../types/renderer.js';
 import type { Player } from '../core/Player.js';
 import { loadPinnedScript } from '../utils/ScriptLoader.js';
 import { canPlayNativeHls } from '../utils/PerformanceUtils.js';
+import {
+  attachStreamingMediaEvents,
+  countCaptionCues,
+  isTimeBuffered,
+  maxCaptionCueStart
+} from './StreamingShared.js';
 
 /** Subset of payloads emitted by hls.js events that we actually consume. */
 interface HlsManifestParsedData {
@@ -482,38 +488,11 @@ export class HLSRenderer implements Renderer {
   }
 
   _getTotalCueCount() {
-    const textTracks = this.media.textTracks;
-    let total = 0;
-    if (!textTracks) return total;
-    for (let i = 0; i < textTracks.length; i++) {
-      const track = textTracks[i];
-      if (track && (track.kind === 'subtitles' || track.kind === 'captions') && track.cues) {
-        total += track.cues.length;
-      }
-    }
-    return total;
+    return countCaptionCues(this.media);
   }
 
   _getMaxCueStartTime(): number {
-    const textTracks = this.media.textTracks;
-    if (!textTracks) {
-      return -1;
-    }
-
-    let max = -1;
-    for (let i = 0; i < textTracks.length; i++) {
-      const track = textTracks[i];
-      if (!track || (track.kind !== 'subtitles' && track.kind !== 'captions') || !track.cues) {
-        continue;
-      }
-      for (let j = 0; j < track.cues.length; j++) {
-        const cue = track.cues[j];
-        if (cue && cue.startTime > max) {
-          max = cue.startTime;
-        }
-      }
-    }
-    return max;
+    return maxCaptionCueStart(this.media);
   }
 
   _isLivePlayback(): boolean {
@@ -546,15 +525,7 @@ export class HLSRenderer implements Renderer {
    * spinner UI.
    */
   _isTimeBuffered(time: number): boolean {
-    const buffered = this.media.buffered;
-    if (!buffered || buffered.length === 0) return false;
-    const tolerance = 0.25;
-    for (let i = 0; i < buffered.length; i++) {
-      if (time >= buffered.start(i) - tolerance && time <= buffered.end(i) + tolerance) {
-        return true;
-      }
-    }
-    return false;
+    return isTimeBuffered(this.media, time);
   }
 
   _startCueUpdatePolling() {
@@ -715,140 +686,8 @@ export class HLSRenderer implements Renderer {
 
   attachMediaEvents() {
     const { signal } = this._listenerController;
-
-    // Use same events as HTML5 renderer
-    this.media.addEventListener(
-      'loadedmetadata',
-      () => {
-        this.player.state.duration = this.media.duration;
-        this.player.emit('loadedmetadata');
-      },
-      { signal }
-    );
-
-    this.media.addEventListener(
-      'durationchange',
-      () => {
-        const duration = this.media.duration;
-        if (duration && isFinite(duration) && duration > 0) {
-          this.player.state.duration = duration;
-          this.player.emit('durationchange', duration);
-        }
-      },
-      { signal }
-    );
-
-    this.media.addEventListener(
-      'play',
-      () => {
-        this.player.state.playing = true;
-        this.player.state.paused = false;
-        this.player.state.ended = false;
-        this.player.emit('play');
-
-        if (this.player.options.onPlay) {
-          this.player.options.onPlay.call(this.player);
-        }
-      },
-      { signal }
-    );
-
-    this.media.addEventListener(
-      'pause',
-      () => {
-        this.player.state.playing = false;
-        this.player.state.paused = true;
-        this.player.emit('pause');
-
-        if (this.player.options.onPause) {
-          this.player.options.onPause.call(this.player);
-        }
-      },
-      { signal }
-    );
-
-    this.media.addEventListener(
-      'ended',
-      () => {
-        this.player.state.playing = false;
-        this.player.state.paused = true;
-        this.player.state.ended = true;
-        this.player.emit('ended');
-
-        if (this.player.options.onEnded) {
-          this.player.options.onEnded.call(this.player);
-        }
-
-        if (this.player.options.loop) {
-          this.player.seek(0);
-          this.player.play();
-        }
-      },
-      { signal }
-    );
-
-    this.media.addEventListener(
-      'timeupdate',
-      () => {
-        this.player.state.currentTime = this.media.currentTime;
-        this.player.emit('timeupdate', this.media.currentTime);
-
-        if (this.player.options.onTimeUpdate) {
-          this.player.options.onTimeUpdate.call(this.player, this.media.currentTime);
-        }
-      },
-      { signal }
-    );
-
-    this.media.addEventListener(
-      'volumechange',
-      () => {
-        if (!this.player.shouldSyncVolumeFromMedia()) {
-          return;
-        }
-        this.player.state.volume = this.media.volume;
-        this.player.state.muted = this.media.muted;
-        this.player.emit('volumechange', this.media.volume);
-      },
-      { signal }
-    );
-
-    this.media.addEventListener(
-      'waiting',
-      () => {
-        this.player.state.buffering = true;
-        this.player.emit('waiting');
-      },
-      { signal }
-    );
-
-    this.media.addEventListener(
-      'seeking',
-      () => {
-        this.player.state.seeking = true;
-        this.player.emit('seeking');
-
-        // Browsers fire `waiting` when playback can't continue due to missing
-        // data, but they DO NOT fire it when seeking on a paused element. With
-        // hls.js + stopLoad-on-pause, scrubbing while paused triggers a real
-        // segment download, but the spinner stays hidden because no `waiting`
-        // event reaches the buffering UI. Detect a seek into an unbuffered
-        // range here and surface it as 'waiting' so the spinner appears. The
-        // spinner is cleared again by the existing `canplay` / `seeked` paths.
-        if (!this._isTimeBuffered(this.media.currentTime)) {
-          this.player.state.buffering = true;
-          this.player.emit('waiting');
-        }
-      },
-      { signal }
-    );
-
-    this.media.addEventListener(
-      'seeked',
-      () => {
-        this.player.state.seeking = false;
-        this.player.emit('seeked');
-
+    attachStreamingMediaEvents(this.player, this.media, signal, {
+      onSeeked: () => {
         // After a seek finishes while paused, hls.js otherwise keeps fetching
         // subsequent segments to fill maxBufferLength. The user explicitly chose
         // not to play, so calling stopLoad() halts the loader once the segment(s)
@@ -861,26 +700,8 @@ export class HLSRenderer implements Renderer {
             // ignore
           }
         }
-      },
-      { signal }
-    );
-
-    this.media.addEventListener(
-      'canplay',
-      () => {
-        this.player.state.buffering = false;
-        this.player.emit('canplay');
-      },
-      { signal }
-    );
-
-    this.media.addEventListener(
-      'error',
-      () => {
-        this.player.handleError(this.media.error);
-      },
-      { signal }
-    );
+      }
+    });
   }
 
   handleHlsError(data: HlsErrorData) {

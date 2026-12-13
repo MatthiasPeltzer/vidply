@@ -7,8 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- HLS, DASH, YouTube, Vimeo and SoundCloud now honor `pauseOthersOnPlay` and report supported
+  volume changes consistently with native media.
+- HLS and DASH now emit `progress` and `ratechange`, keeping captions, transcript, keyboard and
+  Media Session behavior in sync.
+- Sign-language overlay width survives resize and fullscreen transitions, and native fullscreen
+  keeps page background content inert.
+- Playlists recognize privacy-enhanced `youtube-nocookie.com` URLs.
+- Completed the Spanish, French and Japanese playback notices for accessibility toggles.
+
 ### Changed
 
+- Centralized HLS/DASH media event handling and cue inspection, and ControlBar menu reveal/toggle
+  behavior, without changing public APIs or markup.
 - Tooling now requires Node.js 26 (`package.json#engines`, `.nvmrc`, GitHub Actions and GitLab CI images, contributor docs).
 - GitHub Pages now deploys from a repository workflow (`.github/workflows/pages.yml`) using current Node 24-based Pages actions instead of the built-in branch deployment, which used the deprecated Node 20 `actions/upload-artifact@v4`.
 - Updated the lint, DOM-test and browser-test dependencies to ESLint 10.17, jsdom 31.3 and Playwright 1.66.
