@@ -224,7 +224,7 @@ export interface PlayerOptions {
   theme: 'dark' | 'light' | 'minimal' | 'high-contrast';
   themeVariables: Record<string, string>;
 
-  // Streaming script URLs (allow consumers to pin / self-host)
+  // Streaming script URLs (trusted JavaScript only; custom URLs require SRI)
   hlsScriptUrl?: string;
   hlsScriptIntegrity?: string;
   dashScriptUrl?: string;

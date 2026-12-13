@@ -49,8 +49,7 @@ export interface PinnedScriptConfig {
  * Load a version-pinned third-party script (hls.js / dash.js) with its built-in
  * Subresource Integrity hash. The security-relevant rule lives in one place:
  * the built-in `defaultIntegrity` is only applied when the effective URL is the
- * pinned default; a custom URL must bring its own `integrity` (we can't know its
- * hash) and otherwise loads without SRI.
+ * pinned default; custom HTTP(S) URLs must bring their own integrity hash.
  */
 export declare function loadPinnedScript(config: PinnedScriptConfig): Promise<void>;
 /** Test-only hook to reset the dedupe cache between cases. */

@@ -6,6 +6,8 @@
  * aria-label and tooltip.
  */
 
+import { isSafeDownloadUrl } from './UrlSafety.js';
+
 const MIME_TO_FORMAT: Record<string, string> = {
   'video/mp4': 'MP4',
   'video/webm': 'WebM',
@@ -102,7 +104,7 @@ export async function fetchContentLength(
   url: string,
   options: FetchContentLengthOptions = {}
 ): Promise<number | null> {
-  if (!url || typeof fetch !== 'function') return null;
+  if (!url || !isSafeDownloadUrl(url) || typeof fetch !== 'function') return null;
 
   // Compose abort signals: caller's lifecycle signal + a per-call timeout.
   const signals: AbortSignal[] = [];

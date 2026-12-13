@@ -3029,7 +3029,7 @@ export class Player extends EventEmitter<PlayerEventMap> {
     const controlBar = this.controlBar;
 
     // Clear existing controls content
-    controlBar.element.innerHTML = '';
+    controlBar.element.replaceChildren();
 
     // Recreate controls with updated feature detection
     controlBar.createControls();

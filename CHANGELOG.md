@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Blocked executable script overrides in `data-vidply-options`, required SRI for custom HLS/DASH
+  script URLs, hardened rich-text and download URL validation, and removed Trusted Types-incompatible
+  `innerHTML`/`DOMParser` usage.
 - HLS, DASH, YouTube, Vimeo and SoundCloud now honor `pauseOthersOnPlay` and report supported
   volume changes consistently with native media.
 - HLS and DASH now emit `progress` and `ratechange`, keeping captions, transcript, keyboard and

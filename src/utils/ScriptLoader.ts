@@ -32,11 +32,15 @@ export interface LoadScriptOptions {
 
 const inFlight = new Map<string, Promise<void>>();
 
-function findExistingScript(url: string): HTMLScriptElement | null {
+function findExistingScript(url: string, integrity?: string): HTMLScriptElement | null {
   const scripts = document.getElementsByTagName('script');
   for (let i = 0; i < scripts.length; i++) {
     const script = scripts[i];
-    if (script && script.src === url) {
+    if (
+      script &&
+      script.src === url &&
+      (!integrity || (script.integrity === integrity && script.crossOrigin === 'anonymous'))
+    ) {
       return script;
     }
   }
@@ -73,7 +77,8 @@ function waitForReady(
  * call can retry.
  */
 export function loadScriptOnce(url: string, options: LoadScriptOptions = {}): Promise<void> {
-  const cached = inFlight.get(url);
+  const cacheKey = `${url}\n${options.integrity ?? ''}`;
+  const cached = inFlight.get(cacheKey);
   if (cached) {
     return cached;
   }
@@ -89,7 +94,7 @@ export function loadScriptOnce(url: string, options: LoadScriptOptions = {}): Pr
       }
     };
 
-    const existing = findExistingScript(url);
+    const existing = findExistingScript(url, integrity);
     if (existing) {
       // A matching script is already in the document (host page or another
       // player). If the SDK global is already available, resolve immediately;
@@ -121,11 +126,11 @@ export function loadScriptOnce(url: string, options: LoadScriptOptions = {}): Pr
 
   // Evict failures so a subsequent attempt can re-inject the script.
   const tracked = promise.catch((err: unknown) => {
-    inFlight.delete(url);
+    inFlight.delete(cacheKey);
     throw err;
   });
 
-  inFlight.set(url, tracked);
+  inFlight.set(cacheKey, tracked);
   return tracked;
 }
 
@@ -144,13 +149,24 @@ export interface PinnedScriptConfig {
  * Load a version-pinned third-party script (hls.js / dash.js) with its built-in
  * Subresource Integrity hash. The security-relevant rule lives in one place:
  * the built-in `defaultIntegrity` is only applied when the effective URL is the
- * pinned default; a custom URL must bring its own `integrity` (we can't know its
- * hash) and otherwise loads without SRI.
+ * pinned default; custom HTTP(S) URLs must bring their own integrity hash.
  */
 export function loadPinnedScript(config: PinnedScriptConfig): Promise<void> {
   const url = config.url || config.defaultUrl;
   const integrity =
     config.integrity ?? (url === config.defaultUrl ? config.defaultIntegrity : undefined);
+  let parsedUrl: URL;
+  try {
+    parsedUrl = new URL(url, document.baseURI);
+  } catch {
+    return Promise.reject(new Error(`Invalid script URL: ${url}`));
+  }
+  if (parsedUrl.protocol !== 'https:' && parsedUrl.protocol !== 'http:') {
+    return Promise.reject(new Error(`Unsupported script URL protocol: ${parsedUrl.protocol}`));
+  }
+  if (url !== config.defaultUrl && !integrity?.trim()) {
+    return Promise.reject(new Error(`Custom script URL requires Subresource Integrity: ${url}`));
+  }
   return loadScriptOnce(url, { integrity });
 }
 

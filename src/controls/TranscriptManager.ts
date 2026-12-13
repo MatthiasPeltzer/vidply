@@ -1096,7 +1096,7 @@ export class TranscriptManager {
 
     this.availableTranscriptLanguages = this.getAvailableTranscriptLanguages();
 
-    languageSelector.innerHTML = '';
+    languageSelector.replaceChildren();
 
     if (this.availableTranscriptLanguages.length < 2) {
       if (this.languageSelectorWrapper) {
@@ -1304,7 +1304,7 @@ export class TranscriptManager {
     this.transcriptEntries = [];
     this.currentActiveEntry = null;
     if (this.transcriptContent) {
-      this.transcriptContent.innerHTML = '';
+      this.transcriptContent.replaceChildren();
     }
 
     // Get all text tracks
@@ -1445,7 +1445,7 @@ export class TranscriptManager {
     this.currentActiveEntry = null;
     const transcriptContent = this.transcriptContent;
     if (transcriptContent) {
-      transcriptContent.innerHTML = '';
+      transcriptContent.replaceChildren();
     }
 
     const allCues: TranscriptCueItem[] = [];

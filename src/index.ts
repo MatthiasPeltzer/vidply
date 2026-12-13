@@ -7,6 +7,7 @@ import { Player } from './core/Player.js';
 import { observeForLazyInit } from './core/LazyInit.js';
 import { PlaylistManager } from './features/PlaylistManager.js';
 import { isForbiddenKey } from './utils/Sanitize.js';
+import { sanitizeInlineOptions } from './utils/InlineOptions.js';
 import type { PlayerOptions, SignLanguageMediaSource } from './types/options.js';
 
 // Re-export so existing consumers of `import { LazyHandle } from 'vidply'`
@@ -19,7 +20,7 @@ export type { LazyHandle } from './core/LazyInit.js';
  * avoids prototype-pollution turning a malformed `data-vidply-options`
  * attribute into a global gadget.
  */
-function sanitizeOptionsObject(input: unknown): Partial<PlayerOptions> {
+function sanitizeOptionsObject(input: unknown): Record<string, unknown> {
   if (!input || typeof input !== 'object' || Array.isArray(input)) {
     return {};
   }
@@ -28,7 +29,7 @@ function sanitizeOptionsObject(input: unknown): Partial<PlayerOptions> {
     if (isForbiddenKey(key)) continue;
     out[key] = value;
   }
-  return out as Partial<PlayerOptions>;
+  return out;
 }
 
 /**
@@ -41,7 +42,7 @@ function parseInlineOptions(element: HTMLElement): Partial<PlayerOptions> {
   if (!raw) return {};
   try {
     const parsed: unknown = JSON.parse(raw);
-    return sanitizeOptionsObject(parsed);
+    return sanitizeInlineOptions(parsed);
   } catch (err) {
     console.warn('[VidPly] Ignored malformed data-vidply-options:', err);
     return {};

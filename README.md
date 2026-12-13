@@ -277,6 +277,10 @@ play overlay and keyboard shortcuts. To use only the provider's own player UI in
 ></video>
 ```
 
+Declarative `data-vidply-options` is intentionally limited to data-only player options.
+Configure executable streaming-script URLs and their required SRI hashes from trusted
+JavaScript instead.
+
 ```javascript
 const player = new Player('#my-video', { embedChrome: 'provider' });
 ```

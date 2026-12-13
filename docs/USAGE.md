@@ -985,6 +985,11 @@ const player = new Player('#video', {
 ></video>
 ```
 
+`data-vidply-options` accepts a data-only allowlist. Script-loader options such as
+`hlsScriptUrl`, `hlsScriptIntegrity`, `dashScriptUrl`, and `dashScriptIntegrity` are
+intentionally ignored in markup. Configure custom streaming scripts only from trusted
+JavaScript, and always supply the matching SRI hash.
+
 ### Create Player from JavaScript
 
 ```javascript

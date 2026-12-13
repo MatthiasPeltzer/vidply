@@ -110,7 +110,7 @@
       "format": "esm"
     },
     "src/icons/Icons.ts": {
-      "bytes": 15267,
+      "bytes": 15543,
       "imports": [],
       "format": "esm"
     },
@@ -129,9 +129,20 @@
       "imports": [],
       "format": "esm"
     },
-    "src/utils/DownloadInfo.ts": {
-      "bytes": 4854,
+    "src/utils/UrlSafety.ts": {
+      "bytes": 701,
       "imports": [],
+      "format": "esm"
+    },
+    "src/utils/DownloadInfo.ts": {
+      "bytes": 4934,
+      "imports": [
+        {
+          "path": "src/utils/UrlSafety.ts",
+          "kind": "import-statement",
+          "original": "./UrlSafety.js"
+        }
+      ],
       "format": "esm"
     },
     "src/utils/RendererType.ts": {
@@ -172,7 +183,7 @@
       "format": "esm"
     },
     "src/controls/ControlBar.ts": {
-      "bytes": 186841,
+      "bytes": 186780,
       "imports": [
         {
           "path": "src/utils/DOMUtils.ts",
@@ -223,6 +234,11 @@
           "path": "src/utils/EmbedProviderLinks.ts",
           "kind": "import-statement",
           "original": "../utils/EmbedProviderLinks.js"
+        },
+        {
+          "path": "src/utils/UrlSafety.ts",
+          "kind": "import-statement",
+          "original": "../utils/UrlSafety.js"
         },
         {
           "path": "src/controls/CaptionStyleMenu.ts",
@@ -503,8 +519,14 @@
       "format": "esm"
     },
     "src/utils/RichText.ts": {
-      "bytes": 2728,
-      "imports": [],
+      "bytes": 5400,
+      "imports": [
+        {
+          "path": "src/utils/UrlSafety.ts",
+          "kind": "import-statement",
+          "original": "./UrlSafety.js"
+        }
+      ],
       "format": "esm"
     },
     "src/core/TrackInfoView.ts": {
@@ -773,7 +795,7 @@
       "format": "esm"
     },
     "src/controls/TranscriptManager.ts": {
-      "bytes": 96912,
+      "bytes": 96921,
       "imports": [
         {
           "path": "src/utils/DOMUtils.ts",
@@ -844,7 +866,7 @@
       "format": "esm"
     },
     "src/utils/ScriptLoader.ts": {
-      "bytes": 5493,
+      "bytes": 6206,
       "imports": [],
       "format": "esm"
     },
@@ -1067,7 +1089,7 @@
       "format": "esm"
     },
     "src/core/Player.ts": {
-      "bytes": 148261,
+      "bytes": 148264,
       "imports": [
         {
           "path": "src/utils/EventEmitter.ts",
@@ -1258,7 +1280,7 @@
       "format": "esm"
     },
     "src/features/PlaylistManager.ts": {
-      "bytes": 97879,
+      "bytes": 97891,
       "imports": [
         {
           "path": "src/utils/DOMUtils.ts",
@@ -1323,8 +1345,19 @@
       ],
       "format": "esm"
     },
+    "src/utils/InlineOptions.ts": {
+      "bytes": 3691,
+      "imports": [
+        {
+          "path": "src/utils/Sanitize.ts",
+          "kind": "import-statement",
+          "original": "./Sanitize.js"
+        }
+      ],
+      "format": "esm"
+    },
     "src/index.ts": {
-      "bytes": 7969,
+      "bytes": 8010,
       "imports": [
         {
           "path": "src/core/Player.ts",
@@ -1345,6 +1378,11 @@
           "path": "src/utils/Sanitize.ts",
           "kind": "import-statement",
           "original": "./utils/Sanitize.js"
+        },
+        {
+          "path": "src/utils/InlineOptions.ts",
+          "kind": "import-statement",
+          "original": "./utils/InlineOptions.js"
         }
       ],
       "format": "esm"
@@ -1355,7 +1393,7 @@
       "imports": [],
       "exports": [],
       "inputs": {},
-      "bytes": 1785470
+      "bytes": 1799493
     },
     "dist/legacy/vidply.min.js": {
       "imports": [],
@@ -1393,7 +1431,7 @@
           "bytesInOutput": 2501
         },
         "src/icons/Icons.ts": {
-          "bytesInOutput": 14489
+          "bytesInOutput": 15714
         },
         "src/utils/FocusUtils.ts": {
           "bytesInOutput": 2539
@@ -1453,13 +1491,13 @@
           "bytesInOutput": 22243
         },
         "src/controls/TranscriptManager.ts": {
-          "bytesInOutput": 96239
+          "bytesInOutput": 96248
         },
         "src/utils/YoutubeEmbedCaptions.ts": {
           "bytesInOutput": 2676
         },
         "src/utils/ScriptLoader.ts": {
-          "bytesInOutput": 2690
+          "bytesInOutput": 3418
         },
         "src/utils/EmbedIdleCover.ts": {
           "bytesInOutput": 2073
@@ -1501,13 +1539,16 @@
           "bytesInOutput": 1034
         },
         "src/core/Player.ts": {
-          "bytesInOutput": 130571
+          "bytesInOutput": 130574
         },
         "src/controls/ControlBar.ts": {
-          "bytesInOutput": 163137
+          "bytesInOutput": 163095
+        },
+        "src/utils/UrlSafety.ts": {
+          "bytesInOutput": 682
         },
         "src/utils/DownloadInfo.ts": {
-          "bytesInOutput": 3863
+          "bytesInOutput": 3890
         },
         "src/utils/RendererType.ts": {
           "bytesInOutput": 432
@@ -1555,19 +1596,22 @@
           "bytesInOutput": 8539
         },
         "src/utils/RichText.ts": {
-          "bytesInOutput": 2410
+          "bytesInOutput": 5051
         },
         "src/controls/KeyboardHelp.ts": {
           "bytesInOutput": 11608
         },
         "src/features/PlaylistManager.ts": {
-          "bytesInOutput": 81855
+          "bytesInOutput": 81867
         },
         "src/index.ts": {
           "bytesInOutput": 6518
+        },
+        "src/utils/InlineOptions.ts": {
+          "bytesInOutput": 3443
         }
       },
-      "bytes": 1093584
+      "bytes": 1102393
     }
   }
 }

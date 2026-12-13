@@ -9,7 +9,7 @@ import {
 import {
   createIconElement,
   createPlayOverlay
-} from "./vidply.chunk-AC3WK5G3.js";
+} from "./vidply.chunk-ENRWVPML.js";
 import {
   PosterManager,
   captureVideoFrame,
@@ -86,6 +86,28 @@ var EventEmitter = class {
     return this;
   }
 };
+
+// src/utils/UrlSafety.ts
+var ASCII_CONTROL_PATTERN = /[\u0000-\u001f\u007f]/;
+var NAVIGATION_PROTOCOLS = /* @__PURE__ */ new Set(["http:", "https:", "mailto:", "tel:"]);
+function parseUrl(value) {
+  if (!value || ASCII_CONTROL_PATTERN.test(value)) {
+    return null;
+  }
+  try {
+    return new URL(value, document.baseURI);
+  } catch {
+    return null;
+  }
+}
+function isSafeNavigationUrl(value) {
+  const parsed = parseUrl(value);
+  return parsed !== null && NAVIGATION_PROTOCOLS.has(parsed.protocol);
+}
+function isSafeDownloadUrl(value) {
+  const parsed = parseUrl(value);
+  return parsed !== null && (parsed.protocol === "http:" || parsed.protocol === "https:");
+}
 
 // src/utils/DownloadInfo.ts
 var MIME_TO_FORMAT = {
@@ -166,7 +188,7 @@ function formatBytes(bytes, locale = "en") {
   return `${formatted} ${units[unitIndex]}`;
 }
 async function fetchContentLength(url, options = {}) {
-  if (!url || typeof fetch !== "function") return null;
+  if (!url || !isSafeDownloadUrl(url) || typeof fetch !== "function") return null;
   const signals = [];
   if (options.signal) signals.push(options.signal);
   if (typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function") {
@@ -2625,7 +2647,7 @@ var ControlBar = class {
     const icon = this.controls.captions.querySelector(".vidply-icon");
     if (!icon) return;
     const isEnabled = this.player.state.captionsEnabled;
-    icon.innerHTML = isEnabled ? createIconElement("captions").innerHTML : createIconElement("captionsOff").innerHTML;
+    icon.replaceWith(createIconElement(isEnabled ? "captions" : "captionsOff"));
   }
   createTranscriptButton() {
     const button = DOMUtils.createElement("button", {
@@ -2692,7 +2714,7 @@ var ControlBar = class {
     const icon = this.controls.audioDescription.querySelector(".vidply-icon");
     const isEnabled = this.player.state.audioDescriptionEnabled;
     if (icon) {
-      icon.innerHTML = isEnabled ? createIconElement("audioDescriptionOn").innerHTML : createIconElement("audioDescription").innerHTML;
+      icon.replaceWith(createIconElement(isEnabled ? "audioDescriptionOn" : "audioDescription"));
     }
     this.controls.audioDescription.setAttribute("aria-checked", isEnabled ? "true" : "false");
   }
@@ -2720,7 +2742,7 @@ var ControlBar = class {
     const icon = this.controls.signLanguage.querySelector(".vidply-icon");
     const isEnabled = this.player.state.signLanguageEnabled;
     if (icon) {
-      icon.innerHTML = isEnabled ? createIconElement("signLanguagePipOn").innerHTML : createIconElement("signLanguagePip").innerHTML;
+      icon.replaceWith(createIconElement(isEnabled ? "signLanguagePipOn" : "signLanguagePip"));
     }
     this.controls.signLanguage.setAttribute("aria-expanded", isEnabled ? "true" : "false");
     this.controls.signLanguage.setAttribute(
@@ -2761,7 +2783,7 @@ var ControlBar = class {
     const iconName = isEnabled ? "signLanguageOn" : "signLanguage";
     const icon = btn.querySelector(".vidply-icon");
     if (icon) {
-      icon.innerHTML = createIconElement(iconName).innerHTML;
+      icon.replaceWith(createIconElement(iconName));
     }
     btn.setAttribute("aria-pressed", String(isEnabled));
     btn.setAttribute("aria-label", newLabel);
@@ -3005,7 +3027,7 @@ var ControlBar = class {
     button.appendChild(createIconElement("download"));
     button.addEventListener("click", () => {
       const url = this.resolveDownloadTarget()?.url || downloadUrl;
-      if (!url) return;
+      if (!url || !isSafeDownloadUrl(url)) return;
       const a = document.createElement("a");
       a.href = url;
       a.download = url.split("/").pop()?.split("?")[0] || "download";
@@ -3103,7 +3125,7 @@ var ControlBar = class {
     const track = this.resolveDownloadTrack();
     if (track) {
       const url2 = typeof track.downloadUrl === "string" ? track.downloadUrl : "";
-      if (!url2) return null;
+      if (!url2 || !isSafeDownloadUrl(url2)) return null;
       const trackFormat = typeof track.downloadFormat === "string" ? track.downloadFormat : "";
       const mime = typeof track.type === "string" ? track.type : null;
       return {
@@ -3113,7 +3135,7 @@ var ControlBar = class {
       };
     }
     const signMainUrl = this.resolveSignLanguageMainViewDownloadUrl();
-    if (signMainUrl) {
+    if (signMainUrl && isSafeDownloadUrl(signMainUrl)) {
       return {
         url: signMainUrl,
         format: this.resolveDownloadFormat(signMainUrl),
@@ -3121,7 +3143,7 @@ var ControlBar = class {
       };
     }
     const url = this.player.options.downloadUrl || this.player.element?.dataset?.vidplyDownloadUrl || "";
-    if (!url) return null;
+    if (!url || !isSafeDownloadUrl(url)) return null;
     return {
       url,
       format: this.resolveDownloadFormat(url),
@@ -3149,6 +3171,7 @@ var ControlBar = class {
    * attributes host pages read, and the label built from format and size.
    */
   applyDownloadTarget(button, target) {
+    if (!isSafeDownloadUrl(target.url)) return;
     button.dataset.vidplyDownloadUrl = target.url;
     if (target.format) {
       button.dataset.vidplyDownloadFormat = target.format;
@@ -3309,7 +3332,7 @@ var ControlBar = class {
     const icon = this.controls.playPause.querySelector(".vidply-icon");
     const isPlaying = this.player.state.playing;
     if (icon) {
-      icon.innerHTML = isPlaying ? createIconElement("pause").innerHTML : createIconElement("play").innerHTML;
+      icon.replaceWith(createIconElement(isPlaying ? "pause" : "play"));
     }
     const newAriaLabel = isPlaying ? i18n.t("player.pause") : i18n.t("player.play");
     this.controls.playPause.setAttribute("aria-label", newAriaLabel);
@@ -3426,7 +3449,7 @@ var ControlBar = class {
         } else {
           iconName = "volumeHigh";
         }
-        icon.innerHTML = createIconElement(iconName).innerHTML;
+        icon.replaceWith(createIconElement(iconName));
         const volumePercent = this.player.state.muted ? 0 : Math.round(percent);
         const newMuteAriaLabel = this.isTouchDevice() ? this.player.state.muted ? i18n.t("player.unmute") : i18n.t("player.mute") : `${i18n.t("player.volume")} ${volumePercent}%`;
         this.controls.mute.setAttribute("aria-label", newMuteAriaLabel);
@@ -3457,7 +3480,7 @@ var ControlBar = class {
     const icon = this.controls.fullscreen.querySelector(".vidply-icon");
     const isFullscreen = this.player.state.fullscreen;
     if (icon) {
-      icon.innerHTML = isFullscreen ? createIconElement("fullscreenExit").innerHTML : createIconElement("fullscreen").innerHTML;
+      icon.replaceWith(createIconElement(isFullscreen ? "fullscreenExit" : "fullscreen"));
     }
     this.controls.fullscreen.setAttribute(
       "aria-label",
@@ -6487,41 +6510,113 @@ var ALLOWED_TAGS = /* @__PURE__ */ new Set([
 var ALLOWED_ATTRS = {
   a: /* @__PURE__ */ new Set(["href", "title", "target", "rel"])
 };
-var FORBIDDEN_URI_PATTERN = /^\s*(javascript|data|vbscript):/i;
-function sanitizeNode(root) {
-  const elements = root instanceof Element ? Array.from(root.children) : Array.from(root.childNodes).filter((node) => node instanceof Element);
-  for (const child of elements) {
-    const tag = child.tagName.toLowerCase();
-    if (!ALLOWED_TAGS.has(tag)) {
-      while (child.firstChild) {
-        child.parentNode?.insertBefore(child.firstChild, child);
+var VOID_TAGS = /* @__PURE__ */ new Set(["br"]);
+var DISCARD_CONTENT_TAGS = /* @__PURE__ */ new Set(["script", "style", "template", "iframe", "object", "embed"]);
+var ATTRIBUTE_PATTERN = /([^\s"'=<>`]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+var TOKEN_PATTERN = /<!--[\s\S]*?-->|<![^>]*>|<\/?([A-Za-z][\w:-]*)(?:\s[^<>]*?)?>/g;
+var NAMED_ENTITIES = {
+  amp: "&",
+  apos: "'",
+  gt: ">",
+  lt: "<",
+  nbsp: " ",
+  quot: '"'
+};
+function decodeEntities(value) {
+  return value.replace(
+    /&(#x[0-9a-f]+|#\d+|amp|apos|gt|lt|nbsp|quot);?/gi,
+    (entity, body) => {
+      if (body[0] !== "#") {
+        return NAMED_ENTITIES[body.toLowerCase()] ?? entity;
       }
-      child.remove();
-      continue;
+      const hexadecimal = body[1]?.toLowerCase() === "x";
+      const digits = body.slice(hexadecimal ? 2 : 1);
+      const codePoint = Number.parseInt(digits, hexadecimal ? 16 : 10);
+      if (!Number.isSafeInteger(codePoint) || codePoint <= 0 || codePoint > 1114111) {
+        return "�";
+      }
+      return String.fromCodePoint(codePoint);
     }
-    for (const attr of Array.from(child.attributes)) {
-      const name = attr.name.toLowerCase();
-      if (name.startsWith("on")) {
-        child.removeAttribute(attr.name);
-        continue;
-      }
-      const allowed = ALLOWED_ATTRS[tag];
-      if (!allowed?.has(name)) {
-        child.removeAttribute(attr.name);
+  );
+}
+function parseAttributes(source, tag) {
+  const attributes = /* @__PURE__ */ new Map();
+  const allowed = ALLOWED_ATTRS[tag];
+  if (!allowed) return attributes;
+  for (const match of source.matchAll(ATTRIBUTE_PATTERN)) {
+    const name = match[1]?.toLowerCase();
+    if (!name || !allowed.has(name)) continue;
+    attributes.set(name, decodeEntities(match[2] ?? match[3] ?? match[4] ?? ""));
+  }
+  return attributes;
+}
+function appendElement(parent, tag, token) {
+  const element = document.createElement(tag);
+  const attributes = parseAttributes(token.slice(token.indexOf(tag) + tag.length, -1), tag);
+  if (tag === "a") {
+    const href = attributes.get("href");
+    if (href && isSafeNavigationUrl(href)) {
+      element.setAttribute("href", href);
+    }
+    if (attributes.has("title")) {
+      element.setAttribute("title", attributes.get("title") ?? "");
+    }
+    const target = attributes.get("target");
+    if (target === "_blank" || target === "_self") {
+      element.setAttribute("target", target);
+    }
+    const rel = (attributes.get("rel") ?? "").split(/\s+/).filter(Boolean);
+    if (target === "_blank") {
+      if (!rel.includes("noopener")) rel.push("noopener");
+      if (!rel.includes("noreferrer")) rel.push("noreferrer");
+    }
+    if (rel.length > 0) {
+      element.setAttribute("rel", rel.join(" "));
+    }
+  }
+  parent.appendChild(element);
+  return element;
+}
+function parseSanitizedRichText(html, fragment) {
+  const stack = [
+    { tag: "#root", parent: fragment, discarded: false }
+  ];
+  let cursor = 0;
+  for (const match of html.matchAll(TOKEN_PATTERN)) {
+    const token = match[0];
+    const index = match.index ?? 0;
+    const current2 = stack[stack.length - 1];
+    if (!current2) break;
+    if (!current2.discarded && index > cursor) {
+      current2.parent.appendChild(
+        document.createTextNode(decodeEntities(html.slice(cursor, index)))
+      );
+    }
+    const tag = match[1]?.toLowerCase();
+    if (tag) {
+      const closing = token.startsWith("</");
+      if (closing) {
+        for (let i = stack.length - 1; i > 0; i--) {
+          if (stack[i]?.tag === tag) {
+            stack.length = i;
+            break;
+          }
+        }
+      } else {
+        const discarded = current2.discarded || DISCARD_CONTENT_TAGS.has(tag);
+        const allowed = ALLOWED_TAGS.has(tag);
+        const selfClosing = token.endsWith("/>") || VOID_TAGS.has(tag);
+        const parent = discarded ? current2.parent : allowed ? appendElement(current2.parent, tag, token) ?? current2.parent : current2.parent;
+        if (!selfClosing) {
+          stack.push({ tag, parent, discarded });
+        }
       }
     }
-    if (tag === "a") {
-      const href = child.getAttribute("href") ?? "";
-      if (href === "" || FORBIDDEN_URI_PATTERN.test(href)) {
-        child.removeAttribute("href");
-      } else if (child.getAttribute("target") === "_blank") {
-        const rel = (child.getAttribute("rel") ?? "").split(/\s+/).filter(Boolean);
-        if (!rel.includes("noopener")) rel.push("noopener");
-        if (!rel.includes("noreferrer")) rel.push("noreferrer");
-        child.setAttribute("rel", rel.join(" "));
-      }
-    }
-    sanitizeNode(child);
+    cursor = index + token.length;
+  }
+  const current = stack[stack.length - 1];
+  if (current && !current.discarded && cursor < html.length) {
+    current.parent.appendChild(document.createTextNode(decodeEntities(html.slice(cursor))));
   }
 }
 function createSanitizedRichTextFragment(html) {
@@ -6530,10 +6625,7 @@ function createSanitizedRichTextFragment(html) {
   if (trimmed === "") {
     return fragment;
   }
-  const template = document.createElement("template");
-  template.innerHTML = trimmed;
-  sanitizeNode(template.content);
-  fragment.append(...Array.from(template.content.childNodes));
+  parseSanitizedRichText(trimmed, fragment);
   return fragment;
 }
 function setSanitizedRichText(container, html) {
@@ -7146,14 +7238,14 @@ async function loadAudioDescriptionManager() {
 }
 async function loadSignLanguageManager() {
   if (!SignLanguageManagerModule) {
-    const module = await import("./vidply.SignLanguageManager-HL7UKNYZ.js");
+    const module = await import("./vidply.SignLanguageManager-PWG64H4A.js");
     SignLanguageManagerModule = module.SignLanguageManager;
   }
   return SignLanguageManagerModule;
 }
 async function loadFloatingPlayerManager() {
   if (!FloatingPlayerManagerModule) {
-    const module = await import("./vidply.FloatingPlayerManager-WQUZUCRA.js");
+    const module = await import("./vidply.FloatingPlayerManager-CLJGBK4N.js");
     FloatingPlayerManagerModule = module.FloatingPlayerManager;
   }
   return FloatingPlayerManagerModule;
@@ -7863,7 +7955,7 @@ var Player = class _Player extends EventEmitter {
     if (!this.options.transcript && !this.options.transcriptButton) {
       return null;
     }
-    const module = await import("./vidply.TranscriptManager-GGBDDB4V.js");
+    const module = await import("./vidply.TranscriptManager-PE7MWYAG.js");
     const fallbackDefault = module.default;
     const Manager = module.TranscriptManager || fallbackDefault;
     if (!Manager) {
@@ -8595,23 +8687,23 @@ var Player = class _Player extends EventEmitter {
   async _detectRendererClass(src) {
     switch (classifyRendererType(src)) {
       case "youtube": {
-        const module = await import("./vidply.YouTubeRenderer-MGEJEYKU.js");
+        const module = await import("./vidply.YouTubeRenderer-OZ5N5ILK.js");
         return module.YouTubeRenderer ?? module.default;
       }
       case "vimeo": {
-        const module = await import("./vidply.VimeoRenderer-37IICQZT.js");
+        const module = await import("./vidply.VimeoRenderer-PJ2Y2C4G.js");
         return module.VimeoRenderer ?? module.default;
       }
       case "hls": {
-        const module = await import("./vidply.HLSRenderer-BPQIGPW5.js");
+        const module = await import("./vidply.HLSRenderer-JXQA252Y.js");
         return module.HLSRenderer ?? module.default;
       }
       case "dash": {
-        const module = await import("./vidply.DASHRenderer-FZ32HEWF.js");
+        const module = await import("./vidply.DASHRenderer-TNTB2UGY.js");
         return module.DASHRenderer ?? module.default;
       }
       case "soundcloud": {
-        const module = await import("./vidply.SoundCloudRenderer-NP37PSUB.js");
+        const module = await import("./vidply.SoundCloudRenderer-6TSGXWAK.js");
         return module.SoundCloudRenderer ?? module.default;
       }
       default:
@@ -9361,7 +9453,7 @@ var Player = class _Player extends EventEmitter {
   updateControlBar() {
     if (!this.controlBar) return;
     const controlBar = this.controlBar;
-    controlBar.element.innerHTML = "";
+    controlBar.element.replaceChildren();
     controlBar.createControls();
     controlBar.attachEvents();
     controlBar.setupAutoHide();
@@ -10456,7 +10548,7 @@ var PlaylistManager = class _PlaylistManager {
       this.player.playlistManager = null;
       this.player.destroy();
     }
-    this.hostElement.innerHTML = "";
+    this.hostElement.replaceChildren();
     const mediaElement = document.createElement(elementType);
     const preloadValue = preservedPlayerOptions.preload || "metadata";
     mediaElement.setAttribute("preload", preloadValue);
@@ -10769,7 +10861,7 @@ var PlaylistManager = class _PlaylistManager {
   updatePlayerControls() {
     if (!this.player.controlBar) return;
     const controlBar = this.player.controlBar;
-    controlBar.element.innerHTML = "";
+    controlBar.element.replaceChildren();
     controlBar.createControls();
     controlBar.attachEvents();
     controlBar.setupAutoHide();
@@ -11263,7 +11355,7 @@ var PlaylistManager = class _PlaylistManager {
     }
     this.player.controlBar?.updateTrackNavigation();
     if (isIOS() && tracks.some((t) => t.src?.includes(".m3u8"))) {
-      void import("./vidply.HLSRenderer-BPQIGPW5.js");
+      void import("./vidply.HLSRenderer-JXQA252Y.js");
     }
     if (tracks.length > 0) {
       if (this.options.autoPlayFirst) {
@@ -11979,7 +12071,7 @@ var PlaylistManager = class _PlaylistManager {
    */
   renderPlaylist() {
     if (!this.playlistPanel) return;
-    this.playlistPanel.innerHTML = "";
+    this.playlistPanel.replaceChildren();
     const header = DOMUtils.createElement("h2", {
       className: "vidply-playlist-header",
       attributes: {
@@ -12366,7 +12458,7 @@ var PlaylistManager = class _PlaylistManager {
     this.tracks = [];
     this.currentIndex = -1;
     if (this.playlistPanel) {
-      this.playlistPanel.innerHTML = "";
+      this.playlistPanel.replaceChildren();
       this.playlistPanel.style.display = "none";
     }
     if (this.trackInfoView) {
@@ -12490,6 +12582,153 @@ var PlaylistManager = class _PlaylistManager {
   }
 };
 
+// src/utils/InlineOptions.ts
+var INLINE_OPTION_KEYS = /* @__PURE__ */ new Set([
+  "width",
+  "height",
+  "poster",
+  "responsive",
+  "fillContainer",
+  "showTrackInfo",
+  "mediaType",
+  "embedChrome",
+  "embedChromeSoundcloud",
+  "title",
+  "artist",
+  "album",
+  "description",
+  "longDescription",
+  "date",
+  "episodeNumber",
+  "mediaSession",
+  "autoplay",
+  "loop",
+  "muted",
+  "volume",
+  "playbackSpeed",
+  "preload",
+  "initialDuration",
+  "deferLoad",
+  "requirePlaybackForAccessibilityToggles",
+  "startTime",
+  "playsInline",
+  "controls",
+  "hideControlsDelay",
+  "playPauseButton",
+  "playButtonOverlay",
+  "progressBar",
+  "currentTime",
+  "duration",
+  "volumeControl",
+  "muteButton",
+  "chaptersButton",
+  "qualityButton",
+  "captionStyleButton",
+  "speedButton",
+  "hideSpeedForHls",
+  "hideSpeedForHlsVideo",
+  "hideSpeedForDash",
+  "hideSpeedForDashVideo",
+  "captionsButton",
+  "transcriptButton",
+  "fullscreenButton",
+  "pipButton",
+  "floating",
+  "floatingPosition",
+  "floatingMinViewportWidth",
+  "downloadButton",
+  "embedProviderLinkButton",
+  "downloadUrl",
+  "downloadFormat",
+  "downloadFileSize",
+  "downloadFetchSize",
+  "playlistToggleButton",
+  "helpButton",
+  "seekInterval",
+  "seekIntervalLarge",
+  "liveStream",
+  "liveBehindThreshold",
+  "goLiveButton",
+  "captions",
+  "captionsDefault",
+  "captionsFontSize",
+  "captionsFontFamily",
+  "captionsColor",
+  "captionsBackgroundColor",
+  "captionsOpacity",
+  "audioDescription",
+  "audioDescriptionSrc",
+  "audioDescriptionButton",
+  "audioDescriptionMode",
+  "audioDescriptionSpeech",
+  "audioDescriptionExtended",
+  "signLanguage",
+  "signLanguageSrc",
+  "signLanguageButton",
+  "signLanguagePosition",
+  "signLanguageDisplayMode",
+  "signLanguageSources",
+  "signLanguageMediaSources",
+  "signLanguageMediaSourcesByLang",
+  "transcript",
+  "transcriptPosition",
+  "keyboard",
+  "keyboardShortcuts",
+  "ariaLabels",
+  "screenReaderAnnouncements",
+  "highContrast",
+  "focusHighlight",
+  "metadataAlerts",
+  "metadataHashtags",
+  "language",
+  "languages",
+  "languageFiles",
+  "resumePlayback",
+  "resumeThreshold",
+  "resumePrompt",
+  "thumbnailPreview",
+  "thumbnailCacheSize",
+  "thumbnailPregenerate",
+  "thumbnailInterval",
+  "thumbnailWidth",
+  "thumbnailHeight",
+  "thumbnailQuality",
+  "lazyInit",
+  "lazyMargin",
+  "theme",
+  "themeVariables",
+  "debug",
+  "debugOverlay",
+  "pauseOthersOnPlay"
+]);
+function sanitizeValue(value) {
+  if (Array.isArray(value)) {
+    return value.map((item) => sanitizeValue(item));
+  }
+  if (!value || typeof value !== "object") {
+    return value;
+  }
+  const out = /* @__PURE__ */ Object.create(null);
+  for (const [key, nested] of Object.entries(value)) {
+    if (isForbiddenKey(key)) continue;
+    out[key] = sanitizeValue(nested);
+  }
+  return out;
+}
+function sanitizeInlineOptions(input) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) {
+    return {};
+  }
+  const out = /* @__PURE__ */ Object.create(null);
+  for (const [key, value] of Object.entries(input)) {
+    if (!INLINE_OPTION_KEYS.has(key) || isForbiddenKey(key)) {
+      continue;
+    }
+    out[key] = sanitizeValue(value);
+  }
+  return out;
+}
+
 // src/index.ts
 function sanitizeOptionsObject(input) {
   if (!input || typeof input !== "object" || Array.isArray(input)) {
@@ -12507,7 +12746,7 @@ function parseInlineOptions(element) {
   if (!raw) return {};
   try {
     const parsed = JSON.parse(raw);
-    return sanitizeOptionsObject(parsed);
+    return sanitizeInlineOptions(parsed);
   } catch (err) {
     console.warn("[VidPly] Ignored malformed data-vidply-options:", err);
     return {};

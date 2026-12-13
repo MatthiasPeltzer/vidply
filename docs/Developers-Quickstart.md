@@ -553,7 +553,10 @@ Default CDN fallback URLs (override via `hlsScriptUrl` / `dashScriptUrl`):
 - `https://cdn.jsdelivr.net/npm/hls.js@1.7.4/dist/hls.min.js`
 - `https://cdn.jsdelivr.net/npm/dashjs@5.3.0/dist/modern/umd/dash.all.min.js`
 
-Each default URL is loaded with a matching **Subresource Integrity** hash unless you override the URL (custom URLs require `hlsScriptIntegrity` / `dashScriptIntegrity`). See [SECURITY.md](../SECURITY.md).
+Each default URL is loaded with a matching **Subresource Integrity** hash. Custom URLs require
+`hlsScriptIntegrity` / `dashScriptIntegrity` and must be configured through the trusted JavaScript
+API; these executable options are ignored in `data-vidply-options`. See
+[SECURITY.md](../SECURITY.md).
 
 ---
 

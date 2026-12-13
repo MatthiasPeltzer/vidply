@@ -278,7 +278,7 @@ export class PlaylistManager {
     }
 
     // Clear the host element
-    this.hostElement.innerHTML = '';
+    this.hostElement.replaceChildren();
 
     // Create new media element with appropriate type
     const mediaElement = document.createElement(elementType);
@@ -719,7 +719,7 @@ export class PlaylistManager {
     const controlBar = this.player.controlBar;
 
     // Clear existing controls content (except the element itself)
-    controlBar.element.innerHTML = '';
+    controlBar.element.replaceChildren();
 
     // Recreate controls with playlist buttons now available
     controlBar.createControls();
@@ -2306,7 +2306,7 @@ export class PlaylistManager {
     if (!this.playlistPanel) return;
 
     // Clear existing
-    this.playlistPanel.innerHTML = '';
+    this.playlistPanel.replaceChildren();
 
     // Create header
     const header = DOMUtils.createElement('h2', {
@@ -2830,7 +2830,7 @@ export class PlaylistManager {
     this.currentIndex = -1;
 
     if (this.playlistPanel) {
-      this.playlistPanel.innerHTML = '';
+      this.playlistPanel.replaceChildren();
       this.playlistPanel.style.display = 'none';
     }
 

@@ -25,6 +25,7 @@ import {
   resolveEmbedProviderWatchUrl,
   type EmbedProvider
 } from '../utils/EmbedProviderLinks.js';
+import { isSafeDownloadUrl } from '../utils/UrlSafety.js';
 
 type TimerHandle = ReturnType<typeof setTimeout>;
 
@@ -3212,9 +3213,7 @@ export class ControlBar {
     if (!icon) return;
     const isEnabled = this.player.state.captionsEnabled;
 
-    icon.innerHTML = isEnabled
-      ? createIconElement('captions').innerHTML
-      : createIconElement('captionsOff').innerHTML;
+    icon.replaceWith(createIconElement(isEnabled ? 'captions' : 'captionsOff'));
   }
 
   createTranscriptButton() {
@@ -3298,9 +3297,7 @@ export class ControlBar {
     const isEnabled = this.player.state.audioDescriptionEnabled;
 
     if (icon) {
-      icon.innerHTML = isEnabled
-        ? createIconElement('audioDescriptionOn').innerHTML
-        : createIconElement('audioDescription').innerHTML;
+      icon.replaceWith(createIconElement(isEnabled ? 'audioDescriptionOn' : 'audioDescription'));
     }
 
     this.controls.audioDescription.setAttribute('aria-checked', isEnabled ? 'true' : 'false');
@@ -3338,9 +3335,7 @@ export class ControlBar {
     const isEnabled = this.player.state.signLanguageEnabled;
 
     if (icon) {
-      icon.innerHTML = isEnabled
-        ? createIconElement('signLanguagePipOn').innerHTML
-        : createIconElement('signLanguagePip').innerHTML;
+      icon.replaceWith(createIconElement(isEnabled ? 'signLanguagePipOn' : 'signLanguagePip'));
     }
 
     this.controls.signLanguage.setAttribute('aria-expanded', isEnabled ? 'true' : 'false');
@@ -3391,7 +3386,7 @@ export class ControlBar {
 
     const icon = btn.querySelector('.vidply-icon');
     if (icon) {
-      icon.innerHTML = createIconElement(iconName).innerHTML;
+      icon.replaceWith(createIconElement(iconName));
     }
     btn.setAttribute('aria-pressed', String(isEnabled));
     btn.setAttribute('aria-label', newLabel);
@@ -3698,7 +3693,7 @@ export class ControlBar {
       // Resolved again on click so a playlist that advanced in the
       // meantime hands out the track the label describes.
       const url = this.resolveDownloadTarget()?.url || downloadUrl;
-      if (!url) return;
+      if (!url || !isSafeDownloadUrl(url)) return;
 
       const a = document.createElement('a');
       a.href = url;
@@ -3822,7 +3817,7 @@ export class ControlBar {
 
     if (track) {
       const url = typeof track.downloadUrl === 'string' ? track.downloadUrl : '';
-      if (!url) return null;
+      if (!url || !isSafeDownloadUrl(url)) return null;
 
       const trackFormat = typeof track.downloadFormat === 'string' ? track.downloadFormat : '';
       const mime = typeof track.type === 'string' ? track.type : null;
@@ -3835,7 +3830,7 @@ export class ControlBar {
     }
 
     const signMainUrl = this.resolveSignLanguageMainViewDownloadUrl();
-    if (signMainUrl) {
+    if (signMainUrl && isSafeDownloadUrl(signMainUrl)) {
       return {
         url: signMainUrl,
         format: this.resolveDownloadFormat(signMainUrl),
@@ -3845,7 +3840,7 @@ export class ControlBar {
 
     const url =
       this.player.options.downloadUrl || this.player.element?.dataset?.vidplyDownloadUrl || '';
-    if (!url) return null;
+    if (!url || !isSafeDownloadUrl(url)) return null;
 
     return {
       url,
@@ -3878,6 +3873,8 @@ export class ControlBar {
    * attributes host pages read, and the label built from format and size.
    */
   applyDownloadTarget(button: HTMLButtonElement, target: DownloadTarget): void {
+    if (!isSafeDownloadUrl(target.url)) return;
+
     button.dataset.vidplyDownloadUrl = target.url;
 
     if (target.format) {
@@ -4072,9 +4069,7 @@ export class ControlBar {
     const isPlaying = this.player.state.playing;
 
     if (icon) {
-      icon.innerHTML = isPlaying
-        ? createIconElement('pause').innerHTML
-        : createIconElement('play').innerHTML;
+      icon.replaceWith(createIconElement(isPlaying ? 'pause' : 'play'));
     }
 
     const newAriaLabel = isPlaying ? i18n.t('player.pause') : i18n.t('player.play');
@@ -4229,7 +4224,7 @@ export class ControlBar {
           iconName = 'volumeHigh';
         }
 
-        icon.innerHTML = createIconElement(iconName).innerHTML;
+        icon.replaceWith(createIconElement(iconName));
 
         // On touch devices the button toggles mute directly, so label reflects that action.
         // On desktop the button opens the volume slider, so the label stays "Volume"
@@ -4279,9 +4274,7 @@ export class ControlBar {
     const isFullscreen = this.player.state.fullscreen;
 
     if (icon) {
-      icon.innerHTML = isFullscreen
-        ? createIconElement('fullscreenExit').innerHTML
-        : createIconElement('fullscreen').innerHTML;
+      icon.replaceWith(createIconElement(isFullscreen ? 'fullscreenExit' : 'fullscreen'));
     }
 
     this.controls.fullscreen.setAttribute(

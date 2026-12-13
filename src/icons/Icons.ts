@@ -46,13 +46,6 @@ const iconPaths: Record<string, string> = {
   soundcloudBrand: `<path d="M17.5 15.5h-1c-.3 0-.5-.2-.5-.5v-7c0-.3.2-.5.5-.5h1c.3 0 .5.2.5.5v7c0 .3-.2.5-.5.5zm-3 1h-1c-.3 0-.5-.2-.5-.5v-9c0-.3.2-.5.5-.5h1c.3 0 .5.2.5.5v9c0 .3-.2.5-.5.5zm-3-2h-1c-.3 0-.5-.2-.5-.5V8c0-.3.2-.5.5-.5h1c.3 0 .5.2.5.5v6c0 .3-.2.5-.5.5zm-3 3h-1c-.3 0-.5-.2-.5-.5V6c0-.3.2-.5.5-.5h1c.3 0 .5.2.5.5v10c0 .3-.2.5-.5.5zm-3-1h-1c-.3 0-.5-.2-.5-.5V7c0-.3.2-.5.5-.5h1c.3 0 .5.2.5.5v8c0 .3-.2.5-.5.5z"/>`
 };
 
-// The `xmlns` declaration is mandatory for `DOMParser.parseFromString`
-// with `image/svg+xml`: without it, XML parsing leaves the child
-// elements (`<path>`, `<rect>`, `<g>`, `<text>`, `<polygon>`) in the
-// null namespace, so the browser can't render them as SVG shapes.
-// The old `innerHTML`-based path worked by accident because the HTML
-// parser treats `<svg>` as a special token and places its descendants
-// in the SVG namespace automatically.
 const svgWrapper = (paths: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">${paths}</svg>`;
 
@@ -65,27 +58,54 @@ export function getIcon(name: string): string {
 }
 
 /**
- * Parse every icon once at module load into an SVG template element and
- * clone it per call. This replaces the previous `wrapper.innerHTML = …`
- * approach: `innerHTML` is disallowed by strict CSP (`require-trusted-types-for`)
- * and is slower because the browser has to re-tokenise the same string on
- * every icon render.
- *
- * The icon SVG strings are trusted constants defined in this module, so
- * parsing via `DOMParser` is safe.
+ * Convert the module-owned icon strings into SVG nodes without an HTML
+ * injection sink. Trusted Types CSPs can therefore block the `innerHTML` and
+ * DOMParser sinks while icons continue to render normally.
  */
+function parseTrustedIcon(paths: string): SVGSVGElement {
+  const namespace = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(namespace, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('fill', 'currentColor');
+  const stack: Element[] = [svg];
+  const tokenPattern = /<([A-Za-z][\w-]*)([^>]*)>|<\/([A-Za-z][\w-]*)\s*>|([^<]+)/g;
+
+  for (const match of paths.matchAll(tokenPattern)) {
+    const [, openingTag, attributeText = '', closingTag, text] = match;
+    const parent = stack[stack.length - 1];
+    if (!parent) continue;
+
+    if (openingTag) {
+      const element = document.createElementNS(namespace, openingTag);
+      const attributePattern = /([\w:-]+)\s*=\s*"([^"]*)"/g;
+      for (const attribute of attributeText.matchAll(attributePattern)) {
+        const name = attribute[1];
+        const value = attribute[2];
+        if (name && value !== undefined) {
+          element.setAttribute(name, value);
+        }
+      }
+      parent.appendChild(element);
+      if (!attributeText.trimEnd().endsWith('/')) {
+        stack.push(element);
+      }
+    } else if (closingTag) {
+      while (stack.length > 1 && stack[stack.length - 1]?.tagName !== closingTag) {
+        stack.pop();
+      }
+      if (stack.length > 1) stack.pop();
+    } else if (text && text.trim() !== '') {
+      parent.appendChild(document.createTextNode(text));
+    }
+  }
+
+  return svg;
+}
+
 const iconTemplates: Record<string, SVGSVGElement> = (() => {
-  const parser = new DOMParser();
   const templates: Record<string, SVGSVGElement> = {};
   for (const [key, paths] of Object.entries(iconPaths)) {
-    const doc = parser.parseFromString(svgWrapper(paths), 'image/svg+xml');
-    const root = doc.documentElement;
-    // A parse failure produces a `<parsererror>` element as the
-    // document root; reject that and skip the entry rather than
-    // storing a broken template that would render as nothing.
-    if (root && root.nodeName.toLowerCase() === 'svg' && !root.querySelector('parsererror')) {
-      templates[key] = root as unknown as SVGSVGElement;
-    }
+    templates[key] = parseTrustedIcon(paths);
   }
   return templates;
 })();

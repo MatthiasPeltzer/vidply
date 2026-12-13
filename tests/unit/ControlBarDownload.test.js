@@ -120,6 +120,13 @@ describe('ControlBar download button', () => {
       });
     });
 
+    it('rejects executable and non-network download URLs', () => {
+      for (const url of ['javascript:alert(1)', 'data:text/html,<script>alert(1)</script>']) {
+        const controlBar = createControlBar(createPlayer({ downloadUrl: url }));
+        expect(controlBar.resolveDownloadTarget()).toBeNull();
+      }
+    });
+
     it('offers the selected track, not the media element source', () => {
       const controlBar = createControlBar(createPlayer({}, episodes, 0));
 
@@ -260,6 +267,16 @@ describe('ControlBar download button', () => {
       expect(anchor.href).toBe('https://example.com/files/two.mp3');
       expect(anchor.getAttribute('download')).toBe('two.mp3');
     });
+
+    it('does not create or activate a link for an unsafe target', () => {
+      const controlBar = createControlBar(createPlayer());
+      const button = controlBar.createDownloadButton('javascript:alert(1)');
+      const createElement = vi.spyOn(document, 'createElement');
+
+      button.dispatchEvent(new Event('click'));
+
+      expect(createElement).not.toHaveBeenCalledWith('a');
+    });
   });
 
   describe('file size lookup', () => {
@@ -288,6 +305,21 @@ describe('ControlBar download button', () => {
         'https://example.com/one.mp3',
         expect.objectContaining({ method: 'HEAD' })
       );
+    });
+
+    it('does not request metadata for an unsafe target', () => {
+      const controlBar = createControlBar(createPlayer());
+      const button = controlBar.createDownloadButton('https://example.com/a.mp3');
+      global.fetch.mockClear();
+
+      controlBar.applyDownloadTarget(button, {
+        url: 'javascript:alert(1)',
+        format: 'MP3',
+        sizeBytes: null
+      });
+
+      expect(button.dataset.vidplyDownloadUrl).toBe('https://example.com/a.mp3');
+      expect(global.fetch).not.toHaveBeenCalled();
     });
 
     it('drops a size that arrives after the track changed', async () => {

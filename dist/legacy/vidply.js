@@ -1944,6 +1944,43 @@
   });
 
   // src/icons/Icons.ts
+  function parseTrustedIcon(paths) {
+    var _a;
+    const namespace = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(namespace, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("fill", "currentColor");
+    const stack = [svg];
+    const tokenPattern = /<([A-Za-z][\w-]*)([^>]*)>|<\/([A-Za-z][\w-]*)\s*>|([^<]+)/g;
+    for (const match of paths.matchAll(tokenPattern)) {
+      const [, openingTag, attributeText = "", closingTag, text] = match;
+      const parent = stack[stack.length - 1];
+      if (!parent) continue;
+      if (openingTag) {
+        const element = document.createElementNS(namespace, openingTag);
+        const attributePattern = /([\w:-]+)\s*=\s*"([^"]*)"/g;
+        for (const attribute of attributeText.matchAll(attributePattern)) {
+          const name = attribute[1];
+          const value = attribute[2];
+          if (name && value !== void 0) {
+            element.setAttribute(name, value);
+          }
+        }
+        parent.appendChild(element);
+        if (!attributeText.trimEnd().endsWith("/")) {
+          stack.push(element);
+        }
+      } else if (closingTag) {
+        while (stack.length > 1 && ((_a = stack[stack.length - 1]) == null ? void 0 : _a.tagName) !== closingTag) {
+          stack.pop();
+        }
+        if (stack.length > 1) stack.pop();
+      } else if (text && text.trim() !== "") {
+        parent.appendChild(document.createTextNode(text));
+      }
+    }
+    return svg;
+  }
   function createIconElement(name, className = "") {
     const wrapper = document.createElement("span");
     wrapper.className = `vidply-icon ${className}`.trim();
@@ -2069,14 +2106,9 @@
         Object.entries(iconPaths).map(([key, value]) => [key, svgWrapper(value)])
       );
       iconTemplates = (() => {
-        const parser = new DOMParser();
         const templates = {};
         for (const [key, paths] of Object.entries(iconPaths)) {
-          const doc = parser.parseFromString(svgWrapper(paths), "image/svg+xml");
-          const root = doc.documentElement;
-          if (root && root.nodeName.toLowerCase() === "svg" && !root.querySelector("parsererror")) {
-            templates[key] = root;
-          }
+          templates[key] = parseTrustedIcon(paths);
         }
         return templates;
       })();
@@ -9128,7 +9160,7 @@
           const languageSelector = this.languageSelector;
           if (!languageSelector) return;
           this.availableTranscriptLanguages = this.getAvailableTranscriptLanguages();
-          languageSelector.innerHTML = "";
+          languageSelector.replaceChildren();
           if (this.availableTranscriptLanguages.length < 2) {
             if (this.languageSelectorWrapper) {
               this.languageSelectorWrapper.style.display = "none";
@@ -9295,7 +9327,7 @@
           this.transcriptEntries = [];
           this.currentActiveEntry = null;
           if (this.transcriptContent) {
-            this.transcriptContent.innerHTML = "";
+            this.transcriptContent.replaceChildren();
           }
           const textTracks = this.player.textTracks;
           const captionTrack = this._resolveCaptionTrackForTranscript(textTracks);
@@ -9401,7 +9433,7 @@
           this.currentActiveEntry = null;
           const transcriptContent = this.transcriptContent;
           if (transcriptContent) {
-            transcriptContent.innerHTML = "";
+            transcriptContent.replaceChildren();
           }
           const allCues = [];
           if (vttCues && vttCues.length > 0) {
@@ -10589,11 +10621,11 @@
   });
 
   // src/utils/ScriptLoader.ts
-  function findExistingScript(url) {
+  function findExistingScript(url, integrity) {
     const scripts = document.getElementsByTagName("script");
     for (let i = 0; i < scripts.length; i++) {
       const script = scripts[i];
-      if (script && script.src === url) {
+      if (script && script.src === url && (!integrity || script.integrity === integrity && script.crossOrigin === "anonymous")) {
         return script;
       }
     }
@@ -10616,7 +10648,9 @@
     }, 50);
   }
   function loadScriptOnce(url, options = {}) {
-    const cached = inFlight.get(url);
+    const cacheKey = `${url}
+${options.integrity ?? ""}`;
+    const cached = inFlight.get(cacheKey);
     if (cached) {
       return cached;
     }
@@ -10629,7 +10663,7 @@
           resolve();
         }
       };
-      const existing = findExistingScript(url);
+      const existing = findExistingScript(url, integrity);
       if (existing) {
         if (isReady && isReady()) {
           resolve();
@@ -10655,15 +10689,27 @@
       document.head.appendChild(script);
     });
     const tracked = promise.catch((err) => {
-      inFlight.delete(url);
+      inFlight.delete(cacheKey);
       throw err;
     });
-    inFlight.set(url, tracked);
+    inFlight.set(cacheKey, tracked);
     return tracked;
   }
   function loadPinnedScript(config) {
     const url = config.url || config.defaultUrl;
     const integrity = config.integrity ?? (url === config.defaultUrl ? config.defaultIntegrity : void 0);
+    let parsedUrl;
+    try {
+      parsedUrl = new URL(url, document.baseURI);
+    } catch {
+      return Promise.reject(new Error(`Invalid script URL: ${url}`));
+    }
+    if (parsedUrl.protocol !== "https:" && parsedUrl.protocol !== "http:") {
+      return Promise.reject(new Error(`Unsupported script URL protocol: ${parsedUrl.protocol}`));
+    }
+    if (url !== config.defaultUrl && !(integrity == null ? void 0 : integrity.trim())) {
+      return Promise.reject(new Error(`Custom script URL requires Subresource Integrity: ${url}`));
+    }
     return loadScriptOnce(url, { integrity });
   }
   var inFlight;
@@ -14261,6 +14307,28 @@
   init_PerformanceUtils();
   init_VideoFrameCapture();
 
+  // src/utils/UrlSafety.ts
+  var ASCII_CONTROL_PATTERN = /[\u0000-\u001f\u007f]/;
+  var NAVIGATION_PROTOCOLS = /* @__PURE__ */ new Set(["http:", "https:", "mailto:", "tel:"]);
+  function parseUrl(value) {
+    if (!value || ASCII_CONTROL_PATTERN.test(value)) {
+      return null;
+    }
+    try {
+      return new URL(value, document.baseURI);
+    } catch {
+      return null;
+    }
+  }
+  function isSafeNavigationUrl(value) {
+    const parsed = parseUrl(value);
+    return parsed !== null && NAVIGATION_PROTOCOLS.has(parsed.protocol);
+  }
+  function isSafeDownloadUrl(value) {
+    const parsed = parseUrl(value);
+    return parsed !== null && (parsed.protocol === "http:" || parsed.protocol === "https:");
+  }
+
   // src/utils/DownloadInfo.ts
   var MIME_TO_FORMAT = {
     "video/mp4": "MP4",
@@ -14341,7 +14409,7 @@
     return `${formatted} ${units[unitIndex]}`;
   }
   async function fetchContentLength(url, options = {}) {
-    if (!url || typeof fetch !== "function") return null;
+    if (!url || !isSafeDownloadUrl(url) || typeof fetch !== "function") return null;
     const signals = [];
     if (options.signal) signals.push(options.signal);
     if (typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function") {
@@ -16814,7 +16882,7 @@
       const icon = this.controls.captions.querySelector(".vidply-icon");
       if (!icon) return;
       const isEnabled = this.player.state.captionsEnabled;
-      icon.innerHTML = isEnabled ? createIconElement("captions").innerHTML : createIconElement("captionsOff").innerHTML;
+      icon.replaceWith(createIconElement(isEnabled ? "captions" : "captionsOff"));
     }
     createTranscriptButton() {
       const button = DOMUtils.createElement("button", {
@@ -16881,7 +16949,7 @@
       const icon = this.controls.audioDescription.querySelector(".vidply-icon");
       const isEnabled = this.player.state.audioDescriptionEnabled;
       if (icon) {
-        icon.innerHTML = isEnabled ? createIconElement("audioDescriptionOn").innerHTML : createIconElement("audioDescription").innerHTML;
+        icon.replaceWith(createIconElement(isEnabled ? "audioDescriptionOn" : "audioDescription"));
       }
       this.controls.audioDescription.setAttribute("aria-checked", isEnabled ? "true" : "false");
     }
@@ -16909,7 +16977,7 @@
       const icon = this.controls.signLanguage.querySelector(".vidply-icon");
       const isEnabled = this.player.state.signLanguageEnabled;
       if (icon) {
-        icon.innerHTML = isEnabled ? createIconElement("signLanguagePipOn").innerHTML : createIconElement("signLanguagePip").innerHTML;
+        icon.replaceWith(createIconElement(isEnabled ? "signLanguagePipOn" : "signLanguagePip"));
       }
       this.controls.signLanguage.setAttribute("aria-expanded", isEnabled ? "true" : "false");
       this.controls.signLanguage.setAttribute(
@@ -16950,7 +17018,7 @@
       const iconName = isEnabled ? "signLanguageOn" : "signLanguage";
       const icon = btn.querySelector(".vidply-icon");
       if (icon) {
-        icon.innerHTML = createIconElement(iconName).innerHTML;
+        icon.replaceWith(createIconElement(iconName));
       }
       btn.setAttribute("aria-pressed", String(isEnabled));
       btn.setAttribute("aria-label", newLabel);
@@ -17197,7 +17265,7 @@
       button.addEventListener("click", () => {
         var _a, _b;
         const url = ((_a = this.resolveDownloadTarget()) == null ? void 0 : _a.url) || downloadUrl;
-        if (!url) return;
+        if (!url || !isSafeDownloadUrl(url)) return;
         const a = document.createElement("a");
         a.href = url;
         a.download = ((_b = url.split("/").pop()) == null ? void 0 : _b.split("?")[0]) || "download";
@@ -17297,7 +17365,7 @@
       const track = this.resolveDownloadTrack();
       if (track) {
         const url2 = typeof track.downloadUrl === "string" ? track.downloadUrl : "";
-        if (!url2) return null;
+        if (!url2 || !isSafeDownloadUrl(url2)) return null;
         const trackFormat = typeof track.downloadFormat === "string" ? track.downloadFormat : "";
         const mime = typeof track.type === "string" ? track.type : null;
         return {
@@ -17307,7 +17375,7 @@
         };
       }
       const signMainUrl = this.resolveSignLanguageMainViewDownloadUrl();
-      if (signMainUrl) {
+      if (signMainUrl && isSafeDownloadUrl(signMainUrl)) {
         return {
           url: signMainUrl,
           format: this.resolveDownloadFormat(signMainUrl),
@@ -17315,7 +17383,7 @@
         };
       }
       const url = this.player.options.downloadUrl || ((_b = (_a = this.player.element) == null ? void 0 : _a.dataset) == null ? void 0 : _b.vidplyDownloadUrl) || "";
-      if (!url) return null;
+      if (!url || !isSafeDownloadUrl(url)) return null;
       return {
         url,
         format: this.resolveDownloadFormat(url),
@@ -17344,6 +17412,7 @@
      * attributes host pages read, and the label built from format and size.
      */
     applyDownloadTarget(button, target) {
+      if (!isSafeDownloadUrl(target.url)) return;
       button.dataset.vidplyDownloadUrl = target.url;
       if (target.format) {
         button.dataset.vidplyDownloadFormat = target.format;
@@ -17506,7 +17575,7 @@
       const icon = this.controls.playPause.querySelector(".vidply-icon");
       const isPlaying = this.player.state.playing;
       if (icon) {
-        icon.innerHTML = isPlaying ? createIconElement("pause").innerHTML : createIconElement("play").innerHTML;
+        icon.replaceWith(createIconElement(isPlaying ? "pause" : "play"));
       }
       const newAriaLabel = isPlaying ? i18n.t("player.pause") : i18n.t("player.play");
       this.controls.playPause.setAttribute("aria-label", newAriaLabel);
@@ -17624,7 +17693,7 @@
           } else {
             iconName = "volumeHigh";
           }
-          icon.innerHTML = createIconElement(iconName).innerHTML;
+          icon.replaceWith(createIconElement(iconName));
           const volumePercent = this.player.state.muted ? 0 : Math.round(percent);
           const newMuteAriaLabel = this.isTouchDevice() ? this.player.state.muted ? i18n.t("player.unmute") : i18n.t("player.mute") : `${i18n.t("player.volume")} ${volumePercent}%`;
           this.controls.mute.setAttribute("aria-label", newMuteAriaLabel);
@@ -17655,7 +17724,7 @@
       const icon = this.controls.fullscreen.querySelector(".vidply-icon");
       const isFullscreen = this.player.state.fullscreen;
       if (icon) {
-        icon.innerHTML = isFullscreen ? createIconElement("fullscreenExit").innerHTML : createIconElement("fullscreen").innerHTML;
+        icon.replaceWith(createIconElement(isFullscreen ? "fullscreenExit" : "fullscreen"));
       }
       this.controls.fullscreen.setAttribute(
         "aria-label",
@@ -20737,42 +20806,116 @@
   var ALLOWED_ATTRS = {
     a: /* @__PURE__ */ new Set(["href", "title", "target", "rel"])
   };
-  var FORBIDDEN_URI_PATTERN = /^\s*(javascript|data|vbscript):/i;
-  function sanitizeNode(root) {
+  var VOID_TAGS = /* @__PURE__ */ new Set(["br"]);
+  var DISCARD_CONTENT_TAGS = /* @__PURE__ */ new Set(["script", "style", "template", "iframe", "object", "embed"]);
+  var ATTRIBUTE_PATTERN = /([^\s"'=<>`]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+  var TOKEN_PATTERN = /<!--[\s\S]*?-->|<![^>]*>|<\/?([A-Za-z][\w:-]*)(?:\s[^<>]*?)?>/g;
+  var NAMED_ENTITIES = {
+    amp: "&",
+    apos: "'",
+    gt: ">",
+    lt: "<",
+    nbsp: " ",
+    quot: '"'
+  };
+  function decodeEntities(value) {
+    return value.replace(
+      /&(#x[0-9a-f]+|#\d+|amp|apos|gt|lt|nbsp|quot);?/gi,
+      (entity, body) => {
+        var _a;
+        if (body[0] !== "#") {
+          return NAMED_ENTITIES[body.toLowerCase()] ?? entity;
+        }
+        const hexadecimal = ((_a = body[1]) == null ? void 0 : _a.toLowerCase()) === "x";
+        const digits = body.slice(hexadecimal ? 2 : 1);
+        const codePoint = Number.parseInt(digits, hexadecimal ? 16 : 10);
+        if (!Number.isSafeInteger(codePoint) || codePoint <= 0 || codePoint > 1114111) {
+          return "�";
+        }
+        return String.fromCodePoint(codePoint);
+      }
+    );
+  }
+  function parseAttributes(source, tag) {
     var _a;
-    const elements = root instanceof Element ? Array.from(root.children) : Array.from(root.childNodes).filter((node) => node instanceof Element);
-    for (const child of elements) {
-      const tag = child.tagName.toLowerCase();
-      if (!ALLOWED_TAGS.has(tag)) {
-        while (child.firstChild) {
-          (_a = child.parentNode) == null ? void 0 : _a.insertBefore(child.firstChild, child);
-        }
-        child.remove();
-        continue;
+    const attributes = /* @__PURE__ */ new Map();
+    const allowed = ALLOWED_ATTRS[tag];
+    if (!allowed) return attributes;
+    for (const match of source.matchAll(ATTRIBUTE_PATTERN)) {
+      const name = (_a = match[1]) == null ? void 0 : _a.toLowerCase();
+      if (!name || !allowed.has(name)) continue;
+      attributes.set(name, decodeEntities(match[2] ?? match[3] ?? match[4] ?? ""));
+    }
+    return attributes;
+  }
+  function appendElement(parent, tag, token) {
+    const element = document.createElement(tag);
+    const attributes = parseAttributes(token.slice(token.indexOf(tag) + tag.length, -1), tag);
+    if (tag === "a") {
+      const href = attributes.get("href");
+      if (href && isSafeNavigationUrl(href)) {
+        element.setAttribute("href", href);
       }
-      for (const attr of Array.from(child.attributes)) {
-        const name = attr.name.toLowerCase();
-        if (name.startsWith("on")) {
-          child.removeAttribute(attr.name);
-          continue;
-        }
-        const allowed = ALLOWED_ATTRS[tag];
-        if (!(allowed == null ? void 0 : allowed.has(name))) {
-          child.removeAttribute(attr.name);
+      if (attributes.has("title")) {
+        element.setAttribute("title", attributes.get("title") ?? "");
+      }
+      const target = attributes.get("target");
+      if (target === "_blank" || target === "_self") {
+        element.setAttribute("target", target);
+      }
+      const rel = (attributes.get("rel") ?? "").split(/\s+/).filter(Boolean);
+      if (target === "_blank") {
+        if (!rel.includes("noopener")) rel.push("noopener");
+        if (!rel.includes("noreferrer")) rel.push("noreferrer");
+      }
+      if (rel.length > 0) {
+        element.setAttribute("rel", rel.join(" "));
+      }
+    }
+    parent.appendChild(element);
+    return element;
+  }
+  function parseSanitizedRichText(html, fragment) {
+    var _a, _b;
+    const stack = [
+      { tag: "#root", parent: fragment, discarded: false }
+    ];
+    let cursor = 0;
+    for (const match of html.matchAll(TOKEN_PATTERN)) {
+      const token = match[0];
+      const index = match.index ?? 0;
+      const current2 = stack[stack.length - 1];
+      if (!current2) break;
+      if (!current2.discarded && index > cursor) {
+        current2.parent.appendChild(
+          document.createTextNode(decodeEntities(html.slice(cursor, index)))
+        );
+      }
+      const tag = (_a = match[1]) == null ? void 0 : _a.toLowerCase();
+      if (tag) {
+        const closing = token.startsWith("</");
+        if (closing) {
+          for (let i = stack.length - 1; i > 0; i--) {
+            if (((_b = stack[i]) == null ? void 0 : _b.tag) === tag) {
+              stack.length = i;
+              break;
+            }
+          }
+        } else {
+          const discarded = current2.discarded || DISCARD_CONTENT_TAGS.has(tag);
+          const allowed = ALLOWED_TAGS.has(tag);
+          const selfClosing = token.endsWith("/>") || VOID_TAGS.has(tag);
+          const parent = discarded ? current2.parent : allowed ? appendElement(current2.parent, tag, token) ?? current2.parent : current2.parent;
+          if (!selfClosing) {
+            stack.push({ tag, parent, discarded });
+          }
         }
       }
-      if (tag === "a") {
-        const href = child.getAttribute("href") ?? "";
-        if (href === "" || FORBIDDEN_URI_PATTERN.test(href)) {
-          child.removeAttribute("href");
-        } else if (child.getAttribute("target") === "_blank") {
-          const rel = (child.getAttribute("rel") ?? "").split(/\s+/).filter(Boolean);
-          if (!rel.includes("noopener")) rel.push("noopener");
-          if (!rel.includes("noreferrer")) rel.push("noreferrer");
-          child.setAttribute("rel", rel.join(" "));
-        }
-      }
-      sanitizeNode(child);
+      cursor = index + token.length;
+    }
+    const current = stack[stack.length - 1];
+    if (current && !current.discarded && cursor < html.length) {
+      current.parent.appendChild(document.createTextNode(decodeEntities(html.slice(cursor))));
     }
   }
   function createSanitizedRichTextFragment(html) {
@@ -20781,10 +20924,7 @@
     if (trimmed === "") {
       return fragment;
     }
-    const template = document.createElement("template");
-    template.innerHTML = trimmed;
-    sanitizeNode(template.content);
-    fragment.append(...Array.from(template.content.childNodes));
+    parseSanitizedRichText(trimmed, fragment);
     return fragment;
   }
   function setSanitizedRichText(container, html) {
@@ -23673,7 +23813,7 @@
     updateControlBar() {
       if (!this.controlBar) return;
       const controlBar = this.controlBar;
-      controlBar.element.innerHTML = "";
+      controlBar.element.replaceChildren();
       controlBar.createControls();
       controlBar.attachEvents();
       controlBar.setupAutoHide();
@@ -24810,7 +24950,7 @@
         this.player.playlistManager = null;
         this.player.destroy();
       }
-      this.hostElement.innerHTML = "";
+      this.hostElement.replaceChildren();
       const mediaElement = document.createElement(elementType);
       const preloadValue = preservedPlayerOptions.preload || "metadata";
       mediaElement.setAttribute("preload", preloadValue);
@@ -25125,7 +25265,7 @@
     updatePlayerControls() {
       if (!this.player.controlBar) return;
       const controlBar = this.player.controlBar;
-      controlBar.element.innerHTML = "";
+      controlBar.element.replaceChildren();
       controlBar.createControls();
       controlBar.attachEvents();
       controlBar.setupAutoHide();
@@ -26358,7 +26498,7 @@
      */
     renderPlaylist() {
       if (!this.playlistPanel) return;
-      this.playlistPanel.innerHTML = "";
+      this.playlistPanel.replaceChildren();
       const header = DOMUtils.createElement("h2", {
         className: "vidply-playlist-header",
         attributes: {
@@ -26745,7 +26885,7 @@
       this.tracks = [];
       this.currentIndex = -1;
       if (this.playlistPanel) {
-        this.playlistPanel.innerHTML = "";
+        this.playlistPanel.replaceChildren();
         this.playlistPanel.style.display = "none";
       }
       if (this.trackInfoView) {
@@ -26872,6 +27012,156 @@
 
   // src/index.ts
   init_Sanitize();
+
+  // src/utils/InlineOptions.ts
+  init_Sanitize();
+  var INLINE_OPTION_KEYS = /* @__PURE__ */ new Set([
+    "width",
+    "height",
+    "poster",
+    "responsive",
+    "fillContainer",
+    "showTrackInfo",
+    "mediaType",
+    "embedChrome",
+    "embedChromeSoundcloud",
+    "title",
+    "artist",
+    "album",
+    "description",
+    "longDescription",
+    "date",
+    "episodeNumber",
+    "mediaSession",
+    "autoplay",
+    "loop",
+    "muted",
+    "volume",
+    "playbackSpeed",
+    "preload",
+    "initialDuration",
+    "deferLoad",
+    "requirePlaybackForAccessibilityToggles",
+    "startTime",
+    "playsInline",
+    "controls",
+    "hideControlsDelay",
+    "playPauseButton",
+    "playButtonOverlay",
+    "progressBar",
+    "currentTime",
+    "duration",
+    "volumeControl",
+    "muteButton",
+    "chaptersButton",
+    "qualityButton",
+    "captionStyleButton",
+    "speedButton",
+    "hideSpeedForHls",
+    "hideSpeedForHlsVideo",
+    "hideSpeedForDash",
+    "hideSpeedForDashVideo",
+    "captionsButton",
+    "transcriptButton",
+    "fullscreenButton",
+    "pipButton",
+    "floating",
+    "floatingPosition",
+    "floatingMinViewportWidth",
+    "downloadButton",
+    "embedProviderLinkButton",
+    "downloadUrl",
+    "downloadFormat",
+    "downloadFileSize",
+    "downloadFetchSize",
+    "playlistToggleButton",
+    "helpButton",
+    "seekInterval",
+    "seekIntervalLarge",
+    "liveStream",
+    "liveBehindThreshold",
+    "goLiveButton",
+    "captions",
+    "captionsDefault",
+    "captionsFontSize",
+    "captionsFontFamily",
+    "captionsColor",
+    "captionsBackgroundColor",
+    "captionsOpacity",
+    "audioDescription",
+    "audioDescriptionSrc",
+    "audioDescriptionButton",
+    "audioDescriptionMode",
+    "audioDescriptionSpeech",
+    "audioDescriptionExtended",
+    "signLanguage",
+    "signLanguageSrc",
+    "signLanguageButton",
+    "signLanguagePosition",
+    "signLanguageDisplayMode",
+    "signLanguageSources",
+    "signLanguageMediaSources",
+    "signLanguageMediaSourcesByLang",
+    "transcript",
+    "transcriptPosition",
+    "keyboard",
+    "keyboardShortcuts",
+    "ariaLabels",
+    "screenReaderAnnouncements",
+    "highContrast",
+    "focusHighlight",
+    "metadataAlerts",
+    "metadataHashtags",
+    "language",
+    "languages",
+    "languageFiles",
+    "resumePlayback",
+    "resumeThreshold",
+    "resumePrompt",
+    "thumbnailPreview",
+    "thumbnailCacheSize",
+    "thumbnailPregenerate",
+    "thumbnailInterval",
+    "thumbnailWidth",
+    "thumbnailHeight",
+    "thumbnailQuality",
+    "lazyInit",
+    "lazyMargin",
+    "theme",
+    "themeVariables",
+    "debug",
+    "debugOverlay",
+    "pauseOthersOnPlay"
+  ]);
+  function sanitizeValue(value) {
+    if (Array.isArray(value)) {
+      return value.map((item) => sanitizeValue(item));
+    }
+    if (!value || typeof value !== "object") {
+      return value;
+    }
+    const out = /* @__PURE__ */ Object.create(null);
+    for (const [key, nested] of Object.entries(value)) {
+      if (isForbiddenKey(key)) continue;
+      out[key] = sanitizeValue(nested);
+    }
+    return out;
+  }
+  function sanitizeInlineOptions(input) {
+    if (!input || typeof input !== "object" || Array.isArray(input)) {
+      return {};
+    }
+    const out = /* @__PURE__ */ Object.create(null);
+    for (const [key, value] of Object.entries(input)) {
+      if (!INLINE_OPTION_KEYS.has(key) || isForbiddenKey(key)) {
+        continue;
+      }
+      out[key] = sanitizeValue(value);
+    }
+    return out;
+  }
+
+  // src/index.ts
   function sanitizeOptionsObject(input) {
     if (!input || typeof input !== "object" || Array.isArray(input)) {
       return {};
@@ -26888,7 +27178,7 @@
     if (!raw) return {};
     try {
       const parsed = JSON.parse(raw);
-      return sanitizeOptionsObject(parsed);
+      return sanitizeInlineOptions(parsed);
     } catch (err) {
       console.warn("[VidPly] Ignored malformed data-vidply-options:", err);
       return {};

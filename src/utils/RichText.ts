@@ -4,6 +4,8 @@
  * keeping common formatting tags.
  */
 
+import { isSafeNavigationUrl } from './UrlSafety.js';
+
 const ALLOWED_TAGS = new Set([
   'p',
   'br',
@@ -28,50 +30,130 @@ const ALLOWED_ATTRS: Record<string, ReadonlySet<string>> = {
   a: new Set(['href', 'title', 'target', 'rel'])
 };
 
-const FORBIDDEN_URI_PATTERN = /^\s*(javascript|data|vbscript):/i;
+const VOID_TAGS = new Set(['br']);
+const DISCARD_CONTENT_TAGS = new Set(['script', 'style', 'template', 'iframe', 'object', 'embed']);
+const ATTRIBUTE_PATTERN = /([^\s"'=<>`]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+const TOKEN_PATTERN = /<!--[\s\S]*?-->|<![^>]*>|<\/?([A-Za-z][\w:-]*)(?:\s[^<>]*?)?>/g;
 
-function sanitizeNode(root: ParentNode): void {
-  const elements =
-    root instanceof Element
-      ? Array.from(root.children)
-      : Array.from(root.childNodes).filter((node): node is Element => node instanceof Element);
+const NAMED_ENTITIES: Record<string, string> = {
+  amp: '&',
+  apos: "'",
+  gt: '>',
+  lt: '<',
+  nbsp: '\u00a0',
+  quot: '"'
+};
 
-  for (const child of elements) {
-    const tag = child.tagName.toLowerCase();
-    if (!ALLOWED_TAGS.has(tag)) {
-      while (child.firstChild) {
-        child.parentNode?.insertBefore(child.firstChild, child);
+function decodeEntities(value: string): string {
+  return value.replace(
+    /&(#x[0-9a-f]+|#\d+|amp|apos|gt|lt|nbsp|quot);?/gi,
+    (entity, body: string) => {
+      if (body[0] !== '#') {
+        return NAMED_ENTITIES[body.toLowerCase()] ?? entity;
       }
-      child.remove();
-      continue;
+
+      const hexadecimal = body[1]?.toLowerCase() === 'x';
+      const digits = body.slice(hexadecimal ? 2 : 1);
+      const codePoint = Number.parseInt(digits, hexadecimal ? 16 : 10);
+      if (!Number.isSafeInteger(codePoint) || codePoint <= 0 || codePoint > 0x10ffff) {
+        return '\ufffd';
+      }
+      return String.fromCodePoint(codePoint);
+    }
+  );
+}
+
+function parseAttributes(source: string, tag: string): Map<string, string> {
+  const attributes = new Map<string, string>();
+  const allowed = ALLOWED_ATTRS[tag];
+  if (!allowed) return attributes;
+
+  for (const match of source.matchAll(ATTRIBUTE_PATTERN)) {
+    const name = match[1]?.toLowerCase();
+    if (!name || !allowed.has(name)) continue;
+    attributes.set(name, decodeEntities(match[2] ?? match[3] ?? match[4] ?? ''));
+  }
+  return attributes;
+}
+
+function appendElement(parent: ParentNode, tag: string, token: string): HTMLElement | null {
+  const element = document.createElement(tag);
+  const attributes = parseAttributes(token.slice(token.indexOf(tag) + tag.length, -1), tag);
+
+  if (tag === 'a') {
+    const href = attributes.get('href');
+    if (href && isSafeNavigationUrl(href)) {
+      element.setAttribute('href', href);
+    }
+    if (attributes.has('title')) {
+      element.setAttribute('title', attributes.get('title') ?? '');
+    }
+    const target = attributes.get('target');
+    if (target === '_blank' || target === '_self') {
+      element.setAttribute('target', target);
+    }
+    const rel = (attributes.get('rel') ?? '').split(/\s+/).filter(Boolean);
+    if (target === '_blank') {
+      if (!rel.includes('noopener')) rel.push('noopener');
+      if (!rel.includes('noreferrer')) rel.push('noreferrer');
+    }
+    if (rel.length > 0) {
+      element.setAttribute('rel', rel.join(' '));
+    }
+  }
+
+  parent.appendChild(element);
+  return element;
+}
+
+function parseSanitizedRichText(html: string, fragment: DocumentFragment): void {
+  const stack: Array<{ tag: string; parent: ParentNode; discarded: boolean }> = [
+    { tag: '#root', parent: fragment, discarded: false }
+  ];
+  let cursor = 0;
+
+  for (const match of html.matchAll(TOKEN_PATTERN)) {
+    const token = match[0];
+    const index = match.index ?? 0;
+    const current = stack[stack.length - 1];
+    if (!current) break;
+
+    if (!current.discarded && index > cursor) {
+      current.parent.appendChild(
+        document.createTextNode(decodeEntities(html.slice(cursor, index)))
+      );
     }
 
-    for (const attr of Array.from(child.attributes)) {
-      const name = attr.name.toLowerCase();
-      if (name.startsWith('on')) {
-        child.removeAttribute(attr.name);
-        continue;
-      }
-
-      const allowed = ALLOWED_ATTRS[tag];
-      if (!allowed?.has(name)) {
-        child.removeAttribute(attr.name);
+    const tag = match[1]?.toLowerCase();
+    if (tag) {
+      const closing = token.startsWith('</');
+      if (closing) {
+        for (let i = stack.length - 1; i > 0; i--) {
+          if (stack[i]?.tag === tag) {
+            stack.length = i;
+            break;
+          }
+        }
+      } else {
+        const discarded = current.discarded || DISCARD_CONTENT_TAGS.has(tag);
+        const allowed = ALLOWED_TAGS.has(tag);
+        const selfClosing = token.endsWith('/>') || VOID_TAGS.has(tag);
+        const parent = discarded
+          ? current.parent
+          : allowed
+            ? (appendElement(current.parent, tag, token) ?? current.parent)
+            : current.parent;
+        if (!selfClosing) {
+          stack.push({ tag, parent, discarded });
+        }
       }
     }
+    cursor = index + token.length;
+  }
 
-    if (tag === 'a') {
-      const href = child.getAttribute('href') ?? '';
-      if (href === '' || FORBIDDEN_URI_PATTERN.test(href)) {
-        child.removeAttribute('href');
-      } else if (child.getAttribute('target') === '_blank') {
-        const rel = (child.getAttribute('rel') ?? '').split(/\s+/).filter(Boolean);
-        if (!rel.includes('noopener')) rel.push('noopener');
-        if (!rel.includes('noreferrer')) rel.push('noreferrer');
-        child.setAttribute('rel', rel.join(' '));
-      }
-    }
-
-    sanitizeNode(child);
+  const current = stack[stack.length - 1];
+  if (current && !current.discarded && cursor < html.length) {
+    current.parent.appendChild(document.createTextNode(decodeEntities(html.slice(cursor))));
   }
 }
 
@@ -86,10 +168,7 @@ export function createSanitizedRichTextFragment(html: string): DocumentFragment 
     return fragment;
   }
 
-  const template = document.createElement('template');
-  template.innerHTML = trimmed;
-  sanitizeNode(template.content);
-  fragment.append(...Array.from(template.content.childNodes));
+  parseSanitizedRichText(trimmed, fragment);
   return fragment;
 }
 

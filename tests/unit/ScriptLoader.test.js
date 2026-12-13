@@ -124,14 +124,12 @@ describe('ScriptLoader', () => {
       expect(script.crossOrigin).toBe('anonymous');
     });
 
-    it('drops the built-in integrity for a custom URL with no explicit integrity', () => {
+    it('rejects a custom URL with no explicit integrity', async () => {
       const url = 'https://self-hosted.example/lib.js';
-      loadPinnedScript({ ...PINNED, url });
-      const [script] = scriptsFor(url);
-      expect(script).toBeTruthy();
-      expect(script.getAttribute('integrity')).toBeNull();
-      expect(script.crossOrigin).toBeNull();
-      // The default hash must never be applied to a non-default URL.
+      await expect(loadPinnedScript({ ...PINNED, url })).rejects.toThrow(
+        /requires Subresource Integrity/
+      );
+      expect(scriptsFor(url)).toHaveLength(0);
       expect(scriptsFor(PINNED.defaultUrl)).toHaveLength(0);
     });
 
@@ -146,6 +144,31 @@ describe('ScriptLoader', () => {
       loadPinnedScript({ ...PINNED, integrity: 'sha384-OVERRIDE' });
       const [script] = scriptsFor(PINNED.defaultUrl);
       expect(script.integrity).toBe('sha384-OVERRIDE');
+    });
+
+    it.each(['javascript:alert(1)', 'data:text/javascript,alert(1)', 'file:///tmp/payload.js'])(
+      'rejects unsupported script URL %s',
+      async (url) => {
+        await expect(
+          loadPinnedScript({ ...PINNED, url, integrity: 'sha384-CUSTOM' })
+        ).rejects.toThrow(/Unsupported script URL protocol/);
+        expect(scriptsFor(url)).toHaveLength(0);
+      }
+    );
+
+    it('does not reuse an existing script with a different integrity', () => {
+      const existing = document.createElement('script');
+      existing.src = PINNED.defaultUrl;
+      existing.integrity = 'sha384-UNTRUSTED';
+      document.head.appendChild(existing);
+
+      loadPinnedScript({ ...PINNED });
+
+      expect(scriptsFor(PINNED.defaultUrl)).toHaveLength(2);
+      const pinned = scriptsFor(PINNED.defaultUrl).find(
+        (script) => script.integrity === PINNED.defaultIntegrity
+      );
+      expect(pinned).toBeTruthy();
     });
   });
 

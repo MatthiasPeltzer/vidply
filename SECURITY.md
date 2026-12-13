@@ -45,8 +45,10 @@ You will receive an acknowledgement within **5 business days**. We aim to publis
   - `style-src 'self' 'unsafe-inline';` (the player uses inline `style.setProperty` for theme variables).
   - `connect-src 'self' <your-CDN>;`
 - If you do not need YouTube/Vimeo/SoundCloud playback, omit those origins.
-- Pin the loaded versions of `hls.js` / `dash.js` via the `hlsScriptUrl` / `dashScriptUrl` options and add Subresource Integrity hashes (the library adds them automatically when the URL ends in `.js`). VidPly defaults to **hls.js 1.7.4** and **dash.js 5.3.0** (modern UMD).
-- Treat captions, transcripts, playlist titles, and any data attribute from third-party content management systems as untrusted. VidPly never uses `innerHTML` for cue rendering, but the embedding page should still validate inputs.
+- Pin custom `hls.js` / `dash.js` builds through the JavaScript API with `hlsScriptUrl` / `dashScriptUrl` plus the matching `hlsScriptIntegrity` / `dashScriptIntegrity`. Custom script URLs without SRI are rejected. VidPly defaults to **hls.js 1.7.4** and **dash.js 5.3.0** (modern UMD), both with pinned SRI hashes.
+- Configure streaming script URLs only through trusted JavaScript. `data-vidply-options` accepts an explicit data-only allowlist and intentionally ignores script-loader, callback, class-prefix, and metadata-side-effect options.
+- Treat captions, transcripts, playlist titles, and any data attribute from third-party content management systems as untrusted. VidPly renders cue and rich-text content without `innerHTML`; the embedding page should still validate inputs.
+- VidPly does not require a Trusted Types policy for its own rich-text or icon DOM updates and can run with `require-trusted-types-for 'script'`.
 
 ## Coordinated disclosure
 
