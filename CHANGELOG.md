@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Tooling now requires Node.js 26 (`package.json#engines`, `.nvmrc`, GitHub Actions and GitLab CI images, contributor docs).
 - GitHub Pages now deploys from a repository workflow (`.github/workflows/pages.yml`) using current Node 24-based Pages actions instead of the built-in branch deployment, which used the deprecated Node 20 `actions/upload-artifact@v4`.
+- Updated the lint, DOM-test and browser-test dependencies to ESLint 10.17, jsdom 31.3 and Playwright 1.66.
 
 ## [1.2.32] - 2026-12-06
 
