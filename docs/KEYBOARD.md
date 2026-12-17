@@ -158,10 +158,9 @@ const player = new VidPly('#player', {
 
 Keyboard shortcuts work in all modern browsers:
 
-- Chrome/Edge 90+
-- Firefox 88+
-- Safari 14+
-- Opera 76+
+- Chrome/Edge 100+
+- Firefox 100+
+- Safari 15+
 
 ## Tips
 

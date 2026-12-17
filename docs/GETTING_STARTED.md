@@ -41,7 +41,7 @@ This creates production-ready files in `dist/`:
 - `prod/vidply.esm.min.js` - Minified ES Module (recommended for production)
 - `legacy/vidply.min.js` - Minified IIFE bundle (global `VidPly`)
 - `types/index.d.ts` - TypeScript type declarations for IDE / `tsc` consumers
-- `vidply.min.css` - Minified styles (~12KB)
+- `vidply.min.css` - Minified styles (size varies by build; see `docs/BUILD.md`)
 
 ### 4. View the Demo
 
@@ -73,7 +73,7 @@ Open http://localhost:3000/demo/ to see VidPly in action!
     </video>
 
     <script type="module">
-      import Player from './dist/prod/vidply.esm.min.js';
+      import './dist/prod/vidply.esm.min.js';
       // That's it! Player auto-initializes
     </script>
   </body>
@@ -95,33 +95,10 @@ php -S localhost:3000
 
 Open http://localhost:3000 in your browser.
 
-## 3-Step Quick Start
+## Using the TypeScript sources
 
-If you just want to use the source files directly without building:
-
-### Step 1: Include the CSS
-
-```html
-<link rel="stylesheet" href="src/styles/vidply.css" />
-```
-
-### Step 2: Add Your Video
-
-```html
-<video data-vidply width="800" height="450">
-  <source src="your-video.mp4" type="video/mp4" />
-</video>
-```
-
-### Step 3: Import the Player
-
-```html
-<script type="module">
-  import Player from './src/index.js';
-</script>
-```
-
-That's it!
+The source entry is `src/index.ts`, not a browser-loadable `src/index.js`. For a page served directly without a
+TypeScript bundler, run `npm run build` and import `dist/prod/vidply.esm.min.js` as shown above.
 
 ## Basic Examples
 
@@ -129,15 +106,16 @@ That's it!
 
 ```html
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
-    <link rel="stylesheet" href="src/styles/vidply.css" />
+    <title>VidPly video example</title>
+    <link rel="stylesheet" href="dist/vidply.min.css" />
   </head>
   <body>
     <video data-vidply src="video.mp4" width="800" height="450"></video>
 
     <script type="module">
-      import Player from './src/index.js';
+      import './dist/prod/vidply.esm.min.js';
     </script>
   </body>
 </html>
@@ -533,8 +511,10 @@ The player automatically detects the language from the HTML `lang` attribute if 
 
 #### Programmatic Translation Loading
 
-```javascript
-import { i18n } from './src/i18n/i18n.js';
+In a TypeScript development build (not a browser import from the uncompiled `src/` directory):
+
+```typescript
+import { i18n } from './src/i18n/i18n.ts';
 
 // Load a language file
 await i18n.loadLanguageFromUrl('pt', 'languages/pt.json');
@@ -618,7 +598,8 @@ const player = new Player('#video', {
 
 ## Accessibility
 
-VidPly is WCAG 2.2 AA compliant out of the box:
+VidPly includes features designed to support WCAG 2.2 AA; accessibility of a deployed player also depends on
+the media, surrounding page and configuration:
 
 - Full keyboard navigation
 - Screen reader support
@@ -700,10 +681,10 @@ vidply/
 
 Only include in production:
 
-- `dist/prod/vidply.esm.min.js` (or `dist/legacy/vidply.min.js`)
+- All `.js` files in `dist/prod/` (the entry imports sibling chunks), or `dist/legacy/vidply.min.js`
 - `dist/vidply.min.css`
 
-Total: ~62KB uncompressed, ~18KB gzipped
+Measure transfer sizes for your build and media type in the browser Network panel; the ESM player loads chunks on demand.
 
 ## Streaming (HLS & DASH)
 

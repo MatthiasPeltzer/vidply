@@ -764,10 +764,9 @@ The playlist feature works in all modern browsers that support:
 
 Tested in:
 
-- Chrome/Edge 90+
-- Firefox 88+
-- Safari 14+
-- Opera 76+
+- Chrome/Edge 100+
+- Firefox 100+
+- Safari 15+
 
 ## Demos
 
@@ -781,15 +780,15 @@ See the complete demos:
 
 ### Files Added
 
-- `src/features/PlaylistManager.js` - Core playlist functionality
+- `src/features/PlaylistManager.ts` - Core playlist functionality
 - `demo/playlist-audio.html` - Working audio playlist demo with 5 tracks
 - `demo/playlist-video.html` - Working video playlist demo with 3 videos
 
 ### Files Modified
 
-- `src/controls/ControlBar.js` - Added previous/next buttons
+- `src/controls/ControlBar.ts` - Added previous/next buttons
 - `src/styles/vidply.css` - Added playlist styles
-- `src/index.js` - Exported PlaylistManager
+- `src/index.ts` - Exported PlaylistManager
 - `demo/demo.html` - Added links to playlist demos
 
 ---

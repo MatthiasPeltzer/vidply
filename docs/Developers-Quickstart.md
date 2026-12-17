@@ -529,14 +529,15 @@ if (this.options.debug) {
 
 ### Build Output
 
-Production builds are **code-split** (ESM). Sizes below are minified; gzip is typical wire transfer.
+Production builds are **code-split** (ESM). The approximate uncompressed sizes below describe the current output;
+actual transfer sizes depend on compression and which chunks are requested.
 
-| File / set                    | Format             | Uncompressed (approx.) | Gzip (approx.) |
-| ----------------------------- | ------------------ | ---------------------- | -------------- |
-| `dist/prod/vidply.esm.min.js` | ESM entry          | ~247 KB                | ~55 KB         |
-| All `dist/prod/*.js` chunks   | ESM (full player)  | ~542 KB                | ~141 KB        |
-| `dist/legacy/vidply.min.js`   | IIFE (single file) | ~509 KB                | ~117 KB        |
-| `dist/vidply.min.css`         | CSS                | ~116 KB                | ~17 KB         |
+| File / set                    | Format             | Uncompressed (approx.) | Transfer size |
+| ----------------------------- | ------------------ | ---------------------- | ------------- |
+| `dist/prod/vidply.esm.min.js` | ESM entry          | ~258 KB                | Varies        |
+| All `dist/prod/*.js` chunks   | ESM (full player)  | Varies                 | Varies        |
+| `dist/legacy/vidply.min.js`   | IIFE (single file) | ~535 KB                | Varies        |
+| `dist/vidply.min.css`         | CSS                | ~119 KB                | Varies        |
 
 ### External Dependencies
 
@@ -582,4 +583,4 @@ API; these executable options are ignored in `data-vidply-options`. See
 
 ---
 
-**Version:** 1.2.25 | **License:** GPL-2.0-or-later
+**License:** GPL-2.0-or-later (see `package.json` for the current version)

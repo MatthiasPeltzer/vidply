@@ -425,9 +425,9 @@ It's a powerful tool for accessibility and learning.
 
 The transcript feature works in all modern browsers:
 
-- Chrome/Edge 90+
-- Firefox 88+
-- Safari 14+
+- Chrome/Edge 100+
+- Firefox 100+
+- Safari 15+
 - Mobile browsers (iOS Safari, Chrome Android)
 
 ## Troubleshooting

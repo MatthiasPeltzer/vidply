@@ -20,7 +20,7 @@ VidPly is a universal, accessible media player supporting:
 | **Buffering Spinner** | Centered loading spinner during waiting/seeking                                |
 | **Download Button**   | Optional control with custom URL support                                       |
 | **Playlists**         | Audio, video & mixed media with thumbnails                                     |
-| **Accessibility**     | WCAG 2.2 AA compliant                                                          |
+| **Accessibility**     | Designed for WCAG 2.2 AA; provide accessible media and test the integration    |
 | **TypeScript**        | Strict TS sources + bundled `.d.ts` declarations                               |
 | **Languages**         | EN, ES, FR, DE, JA + custom                                                    |
 

@@ -4,7 +4,7 @@
 
 A modern, feature-rich media player authored in strict TypeScript and shipped as a zero-dependency ES module. Combines
 the best accessibility features from AblePlayer with the streaming capabilities of MediaElement.js. Fully
-internationalized with support for 5 languages and complete WCAG 2.2 AA compliance.
+internationalized with support for 5 languages and designed for WCAG 2.2 AA accessibility.
 
 ![License](https://img.shields.io/badge/license-GPL--2.0--or--later-blue.svg)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-blue.svg)
@@ -35,7 +35,7 @@ Try VidPly in action:
 
 - **Zero Dependencies** - Pure vanilla JavaScript / TypeScript, no frameworks required
 - **TypeScript Native** - Authored in strict TypeScript with shipped type declarations (`dist/types/index.d.ts`)
-- **Accessibility First** - WCAG 2.2 AA compliant with full keyboard and screen reader support
+- **Accessibility First** - Keyboard and screen reader support designed for WCAG 2.2 AA; moderated user testing is planned
 - **Multilingual** - Built-in translations for 5 languages with easy extensibility
 - **Fully Customizable** - CSS variables and comprehensive API
 - **Modern Build** - ES modules with tree-shaking, code-splitting and source maps
@@ -77,7 +77,7 @@ Paid, moderated sessions with assistive-technology users are planned to validate
 Test plan (English / German): [accessibility-user-testing.md](./accessibility-user-testing.md) ·
 [accessibility-user-testing.de.md](./accessibility-user-testing.de.md).
 
-### Accessibility Features (WCAG 2.2 AA Compliant)
+### Accessibility Features
 
 - **Full Keyboard Navigation** - All features accessible via keyboard, custom shortcuts, menu navigation with Arrow keys
   (non-interactive/disabled menu items are excluded from roving focus)
@@ -163,8 +163,9 @@ This creates minified files in the `dist/` folder.
 
 ```html
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
+    <title>VidPly example</title>
     <link rel="stylesheet" href="dist/vidply.min.css" />
   </head>
   <body>
@@ -173,7 +174,7 @@ This creates minified files in the `dist/` folder.
     </video>
 
     <script type="module">
-      import Player from './dist/prod/vidply.esm.min.js';
+      import './dist/prod/vidply.esm.min.js';
       // Auto-initialized via data-vidply attribute
     </script>
   </body>
@@ -201,7 +202,7 @@ This creates minified files in the `dist/` folder.
 ### Option 3: Development (TypeScript Sources)
 
 ```typescript
-import Player from './src/index';
+import Player from './src/index.ts';
 
 const player = new Player('#my-video', {
   controls: true,
@@ -210,6 +211,9 @@ const player = new Player('#my-video', {
   language: 'en'
 });
 ```
+
+Use the TypeScript source in a bundler or development tool that resolves `.ts` imports; browsers should load the built
+ES module from `dist/prod/` instead.
 
 > The library is authored in strict TypeScript. Type declarations ship to `dist/types/index.d.ts` so consumers using
 > `tsc` or `vite` get full IntelliSense without any extra `@types` package.

@@ -5,14 +5,14 @@ This document explains how to build VidPly from source.
 ## Prerequisites
 
 - Node.js 26+ (for build tools; see `package.json#engines`)
-- npm or yarn
+- npm (the repository includes `package-lock.json`)
 
 ## Installation
 
 Install dependencies:
 
 ```bash
-npm install
+npm ci
 ```
 
 This will install:
@@ -99,7 +99,7 @@ This starts a local server at http://localhost:3000
 
 ### JavaScript Bundles
 
-**ESM Format** (`dist/vidply.esm.js` and `.min.js`)
+**ESM Format** (`dist/dev/vidply.esm.js` and `dist/prod/vidply.esm.min.js`)
 
 - Modern ES6 module format
 - Use with `import` statements
@@ -110,7 +110,7 @@ This starts a local server at http://localhost:3000
 import Player from './dist/prod/vidply.esm.min.js';
 ```
 
-**IIFE Format** (`dist/vidply.js` and `.min.js`)
+**IIFE Format** (`dist/legacy/vidply.js` and `dist/legacy/vidply.min.js`)
 
 - Immediately Invoked Function Expression
 - Works with `<script>` tags
@@ -171,14 +171,14 @@ import Player from './dist/prod/vidply.esm.min.js';
 
 ## File Sizes
 
-Approximate production sizes after `npm run build` (minified):
+Approximate production sizes of the current build (run `npm run build` to measure your checkout):
 
-| Output                                    | Uncompressed | Gzip (typical transfer) |
-| ----------------------------------------- | ------------ | ----------------------- |
-| `dist/prod/vidply.esm.min.js` (ESM entry) | ~247 KB      | ~55 KB                  |
-| All `dist/prod/*.js` (code-split player)  | ~542 KB      | ~141 KB                 |
-| `dist/legacy/vidply.min.js` (IIFE bundle) | ~509 KB      | ~117 KB                 |
-| `dist/vidply.min.css`                     | ~116 KB      | ~17 KB                  |
+| Output                                    | Uncompressed | Gzip (typical transfer)  |
+| ----------------------------------------- | ------------ | ------------------------ |
+| `dist/prod/vidply.esm.min.js` (ESM entry) | ~258 KB      | Depends on compression   |
+| All `dist/prod/*.js` (code-split player)  | Varies       | Depends on loaded chunks |
+| `dist/legacy/vidply.min.js` (IIFE bundle) | ~535 KB      | Depends on compression   |
+| `dist/vidply.min.css`                     | ~119 KB      | Depends on compression   |
 
 **Note:** ESM consumers load the entry module first; renderers and heavy features pull additional chunks on demand.
 
@@ -188,7 +188,7 @@ Approximate production sizes after `npm run build` (minified):
 
 Main TypeScript bundling script (esbuild):
 
-- Bundles all `src/**/*.ts` source files
+- Bundles the `src/index.ts` entry and its imports
 - Creates ES Module and IIFE formats
 - Generates both dev and production versions
 - Adds license banner
@@ -236,7 +236,7 @@ npm run build
 npm run ship:mpc-vidply
 ```
 
-This runs `build/ship-to-mpc-vidply.js`, which replaces `mpcore/packages/mpc-vidply/Resources/Public/JavaScript/vidply/` with `dist/prod/*.js` (no source maps) and copies `vidply.css` / `vidply.min.css`. Do not edit shipped files under `mpc-vidply` by hand — change `.libs/vidply` and ship again. Streaming libraries (`hls.min.js`, `dash.all.min.js`) are vendored separately in the extension; see mpc-vidply [HLS-Implementation](https://github.com/MatthiasPeltzer/mpc-vidply/blob/main/Documentation/HLS-Implementation.md) documentation.
+This runs `build/ship-to-mpc-vidply.js`, which replaces `mpcore/packages/mpc-vidply/Resources/Public/JavaScript/vidply/` with `dist/prod/*.js` (no source maps) and copies `vidply.css` / `vidply.min.css`. When the extension has `node_modules`, the script also runs its `build:js` to refresh the hashed player import in `PlaylistInit.min.js`; otherwise it warns and you must run `npm ci && npm run build:js` in `mpcore/packages/mpc-vidply` before shipping. Do not edit shipped files by hand. Streaming libraries are vendored separately; see mpc-vidply [HLS implementation](https://github.com/MatthiasPeltzer/mpc-vidply/blob/main/Documentation/HLS-Implementation.md).
 
 ## Customizing the Build
 
@@ -245,20 +245,13 @@ This runs `build/ship-to-mpc-vidply.js`, which replaces `mpcore/packages/mpc-vid
 Edit `build/build.js`:
 
 ```javascript
-target: ['es2020', 'chrome90', 'firefox88', 'safari14'];
+target: ['es2022', 'chrome100', 'firefox100', 'safari15', 'edge100'];
 ```
 
-### Add Source Maps to Production
+### Production Source Maps
 
-Edit `build/build.js`:
-
-```javascript
-{
-  name: 'ESM Bundle (Minified)',
-  sourcemap: true,  // Enable source maps
-  minify: true
-}
-```
+`build/build.js` already generates external source maps for minified builds. Deploy `.map` files alongside the
+JavaScript only when you want browser debugging in production; the `ship:mpc-vidply` script intentionally omits them.
 
 ### Change Global Name
 
@@ -285,10 +278,10 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v5
 
       - name: Setup Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v5
         with:
           node-version: '26'
 
@@ -299,7 +292,7 @@ jobs:
         run: npm run build
 
       - name: Upload artifacts
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v6
         with:
           name: dist
           path: dist/
@@ -314,16 +307,15 @@ jobs:
 **Solutions:**
 
 ```bash
-# 1. Clear node_modules and reinstall
-rm -rf node_modules package-lock.json
-npm install
+# 1. Restore dependencies from the lockfile
+npm ci
 npm run build
 
 # 2. Check Node.js version (requires 26+)
 node --version
 
-# 3. Try using npx directly
-npx esbuild src/index.ts --bundle --outfile=dist/vidply.js
+# 3. Check the build script's diagnostics
+node build/build.js
 ```
 
 **Type-check failures:**
@@ -362,7 +354,7 @@ The player includes:
 
 **Solutions:**
 
-- The minified + gzipped size (~18 KB) is already optimized for production
+- Measure the current entry and only the code-split chunks your page actually loads
 - Modern browsers will cache the files after first load
 - Consider using a CDN for better caching across sites
 - For custom builds excluding unused features, modify `src/index.ts` before building
@@ -412,12 +404,12 @@ node build/build.js
 
 ## Distribution
 
-For production deployment, only include:
+For production deployment, include:
 
-- `dist/prod/vidply.esm.min.js` or `dist/legacy/vidply.min.js`
+- `dist/prod/vidply.esm.min.js` **and the other `.js` chunks in `dist/prod/`**, or `dist/legacy/vidply.min.js`
 - `dist/vidply.min.css`
 
-These are the only files users need.
+The ESM entry imports sibling chunks on demand; copying only the entry breaks those imports.
 
 ## License
 
