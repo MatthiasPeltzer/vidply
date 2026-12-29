@@ -237,7 +237,7 @@ export class StorageManager {
     const allProgress =
       this.get<Record<string, WatchProgressEntry>>(
         'watch_progress',
-        Object.create(null),
+        Object.create(null) as Record<string, WatchProgressEntry>,
         isWatchProgressMap
       ) ?? (Object.create(null) as Record<string, WatchProgressEntry>);
 
@@ -270,7 +270,7 @@ export class StorageManager {
     const allProgress =
       this.get<Record<string, WatchProgressEntry>>(
         'watch_progress',
-        Object.create(null),
+        Object.create(null) as Record<string, WatchProgressEntry>,
         isWatchProgressMap
       ) ?? (Object.create(null) as Record<string, WatchProgressEntry>);
     const entry = allProgress[videoId];
@@ -282,7 +282,7 @@ export class StorageManager {
     const allProgress =
       this.get<Record<string, WatchProgressEntry>>(
         'watch_progress',
-        Object.create(null),
+        Object.create(null) as Record<string, WatchProgressEntry>,
         isWatchProgressMap
       ) ?? (Object.create(null) as Record<string, WatchProgressEntry>);
     if (allProgress[videoId]) {

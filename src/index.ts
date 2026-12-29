@@ -24,7 +24,7 @@ function sanitizeOptionsObject(input: unknown): Record<string, unknown> {
   if (!input || typeof input !== 'object' || Array.isArray(input)) {
     return {};
   }
-  const out: Record<string, unknown> = Object.create(null);
+  const out: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
   for (const [key, value] of Object.entries(input as Record<string, unknown>)) {
     if (isForbiddenKey(key)) continue;
     out[key] = value;
@@ -77,7 +77,7 @@ function initializePlayers(): void {
 }
 
 function parseDataAttributes(dataset: DOMStringMap): Partial<PlayerOptions> {
-  const options: Record<string, unknown> = Object.create(null);
+  const options: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
 
   const attributeMap: Record<string, keyof PlayerOptions> = {
     signLanguageSrc: 'signLanguageSrc',
@@ -130,7 +130,7 @@ function parseDataAttributes(dataset: DOMStringMap): Partial<PlayerOptions> {
     }
   }
 
-  const signLanguageSources: Record<string, string> = Object.create(null);
+  const signLanguageSources: Record<string, string> = Object.create(null) as Record<string, string>;
   for (const key of Object.keys(dataset)) {
     if (key.startsWith('signLanguageSrc') && key !== 'signLanguageSrc') {
       const langMatch = key.match(/^signLanguageSrc([A-Z][a-z]*)$/);
@@ -151,8 +151,10 @@ function parseDataAttributes(dataset: DOMStringMap): Partial<PlayerOptions> {
     }
   }
 
-  const signLanguageMediaSourcesByLang: Record<string, SignLanguageMediaSource[]> =
-    Object.create(null);
+  const signLanguageMediaSourcesByLang = Object.create(null) as Record<
+    string,
+    SignLanguageMediaSource[]
+  >;
   for (const key of Object.keys(dataset)) {
     const webmMatch = key.match(/^signLanguageSrc([A-Z][a-z]*)Webm$/);
     if (!webmMatch || !webmMatch[1]) {
@@ -181,7 +183,7 @@ function parseDataAttributes(dataset: DOMStringMap): Partial<PlayerOptions> {
 
   if (dataset.vidplyLanguageFiles) {
     try {
-      const parsed = JSON.parse(dataset.vidplyLanguageFiles);
+      const parsed: unknown = JSON.parse(dataset.vidplyLanguageFiles);
       if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
         options.languageFiles = sanitizeOptionsObject(parsed) as Record<string, string>;
       }
@@ -192,7 +194,7 @@ function parseDataAttributes(dataset: DOMStringMap): Partial<PlayerOptions> {
 
   if (dataset.vidplyLanguageFile) {
     try {
-      const parsed = JSON.parse(dataset.vidplyLanguageFile);
+      const parsed: unknown = JSON.parse(dataset.vidplyLanguageFile);
       if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
         options.languageFiles = sanitizeOptionsObject(parsed) as Record<string, string>;
       }

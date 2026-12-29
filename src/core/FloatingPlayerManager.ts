@@ -306,7 +306,7 @@ export class FloatingPlayerManager {
 
   _setupClaimListener() {
     this._onClaim = (event: Event) => {
-      const detail = (event as CustomEvent).detail;
+      const detail = (event as CustomEvent<{ claimId?: unknown } | null>).detail;
       if (!detail || detail.claimId === this._claimId) return;
       if (this.player.state.floating) {
         this.exit('claim');

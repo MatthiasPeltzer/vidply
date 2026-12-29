@@ -189,7 +189,7 @@ class I18n {
         const utf8Text = new TextDecoder('utf-8').decode(buffer);
 
         if (contentType.includes('application/json') || url.endsWith('.json')) {
-          loadedTranslations = JSON.parse(utf8Text);
+          loadedTranslations = JSON.parse(utf8Text) as TranslationData;
         } else if (
           contentType.includes('text/yaml') ||
           contentType.includes('application/x-yaml') ||
@@ -197,7 +197,7 @@ class I18n {
           url.endsWith('.yml')
         ) {
           try {
-            loadedTranslations = JSON.parse(utf8Text);
+            loadedTranslations = JSON.parse(utf8Text) as TranslationData;
           } catch {
             if (typeof window !== 'undefined' && window.jsyaml) {
               loadedTranslations = window.jsyaml.load(utf8Text) as TranslationData;
@@ -211,7 +211,7 @@ class I18n {
             }
           }
         } else {
-          loadedTranslations = JSON.parse(utf8Text);
+          loadedTranslations = JSON.parse(utf8Text) as TranslationData;
         }
 
         this.addTranslation(langCode, loadedTranslations);

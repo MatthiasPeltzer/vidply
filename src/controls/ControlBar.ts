@@ -493,7 +493,7 @@ export class ControlBar {
   insertMenuIntoDOM(menu: HTMLElement, button: HTMLElement) {
     // Ensure menu has an ID for aria-controls relationship
     if (!menu.id) {
-      menu.id = `vidply-menu-${Math.random().toString(36).substr(2, 9)}`;
+      menu.id = `vidply-menu-${Math.random().toString(36).slice(2, 11)}`;
     }
 
     // Set ARIA attributes for screen reader users (WCAG 4.1.2)
@@ -1910,7 +1910,7 @@ export class ControlBar {
 
         this.ensurePreviewVideoInitialized();
         if (this.previewSupported) {
-          this.updatePreviewThumbnail(time);
+          void this.updatePreviewThumbnail(time);
         } else if (this.controls.progressPreview) {
           this.controls.progressPreview.style.display = 'none';
         }
@@ -3228,9 +3228,8 @@ export class ControlBar {
 
     button.appendChild(createIconElement('transcript'));
 
-    button.addEventListener('click', async () => {
-      await this.player.toggleTranscript();
-      this.updateTranscriptButton();
+    button.addEventListener('click', () => {
+      void this.player.toggleTranscript().then(() => this.updateTranscriptButton());
     });
 
     this.controls.transcript = button;
@@ -3281,9 +3280,8 @@ export class ControlBar {
     button.appendChild(createIconElement('audioDescription'));
     DOMUtils.attachTooltip(button, ariaLabel, this.player.options.classPrefix);
 
-    button.addEventListener('click', async () => {
-      await this.player.toggleAudioDescription();
-      this.updateAudioDescriptionButton();
+    button.addEventListener('click', () => {
+      void this.player.toggleAudioDescription().then(() => this.updateAudioDescriptionButton());
     });
 
     this.controls.audioDescription = button;
@@ -3320,7 +3318,7 @@ export class ControlBar {
     DOMUtils.attachTooltip(button, ariaLabel, this.player.options.classPrefix);
 
     button.addEventListener('click', () => {
-      this.player.toggleSignLanguage();
+      void this.player.toggleSignLanguage();
       this.updateSignLanguageButton();
     });
 
@@ -3897,7 +3895,7 @@ export class ControlBar {
     // Without a known size, ask the server for one and relabel afterwards.
     if (this.player.options.downloadFetchSize === false || target.sizeBytes != null) return;
 
-    fetchContentLength(target.url).then((sizeBytes) => {
+    void fetchContentLength(target.url).then((sizeBytes) => {
       // The next track may already own the button by now — never label it
       // with the size of a file it no longer offers.
       if (sizeBytes == null || button.dataset.vidplyDownloadUrl !== target.url) return;
@@ -5269,8 +5267,9 @@ export class ControlBar {
       this.scheduleOverflowDeferred(checkOverflow, 500, signal);
     });
 
-    // Also check when fonts are loaded
-    if (document.fonts && document.fonts.ready) {
+    // Also check when fonts are loaded (document.fonts is missing in some
+    // embedded browsers and test environments).
+    if (document.fonts?.ready !== undefined) {
       void document.fonts.ready.then(() => {
         if (signal.aborted || typeof window === 'undefined') {
           return;

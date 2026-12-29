@@ -31,7 +31,7 @@ export function isForbiddenKey(key: PropertyKey): boolean {
  * the expected shape.
  */
 export function shallowSanitize<T extends Record<string, unknown>>(input: T): T {
-  const out: Record<string, unknown> = Object.create(null);
+  const out: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
   for (const [key, value] of Object.entries(input)) {
     if (isForbiddenKey(key)) continue;
     out[key] = value;
@@ -57,7 +57,7 @@ export function deepSanitize<T = unknown>(input: unknown): T {
     }
     return Object.create(null) as T;
   }
-  const out: Record<string, unknown> = Object.create(null);
+  const out: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
   for (const [key, value] of Object.entries(input as Record<string, unknown>)) {
     if (isForbiddenKey(key)) continue;
     if (value && typeof value === 'object' && !Array.isArray(value)) {

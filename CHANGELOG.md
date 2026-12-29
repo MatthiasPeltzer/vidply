@@ -10,6 +10,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Corrected source documentation for TypeScript imports, code-split deployment, build output and current accessibility claims.
+- Linting now requires every Promise to be awaited, caught or explicitly marked with `void` (`@typescript-eslint/no-floating-promises`).
+- Linting now also checks Promise misuse, exhaustive `switch` statements, deprecated APIs and `any` values leaking into typed code.
+- `Renderer.play()` is now typed as `void | Promise<void>`, matching what the HTML5, HLS and DASH renderers return.
+
+### Fixed
+
+- A rejected Picture-in-Picture request no longer leaves the player reporting PiP as active.
+- Rejected sign-language video playback, fullscreen and Picture-in-Picture exits, and Vimeo mute and cleanup calls are now logged instead of surfacing as unhandled Promise rejections.
+- SoundCloud initialization failures now always reject with an `Error`.
 
 ## [1.2.33] - 2026-12-13
 

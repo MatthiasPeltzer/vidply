@@ -407,7 +407,10 @@ export class AudioDescriptionManager {
 
     if (tracksToSwap.length > 0) {
       // Store track modes before removing
-      const trackModes = new Map();
+      const trackModes = new Map<
+        (typeof tracksToSwap)[number]['trackInfo'],
+        { wasShowing: boolean; wasHidden: boolean }
+      >();
       tracksToSwap.forEach(({ trackInfo }) => {
         const textTrack = trackInfo.trackElement.track;
         if (textTrack) {
@@ -681,7 +684,7 @@ export class AudioDescriptionManager {
 
     // Play/pause
     if (wasPlaying) {
-      await this.player.play();
+      this.player.play();
       this.player.setManagedTimeout(() => {
         this.player.hidePosterOverlay();
       }, 100);
@@ -763,7 +766,7 @@ export class AudioDescriptionManager {
     }
 
     if (wasPlaying) {
-      await this.player.play();
+      this.player.play();
     } else {
       this.player.pause();
       if (!shouldKeepPoster) {
@@ -859,7 +862,7 @@ export class AudioDescriptionManager {
     }
 
     if (wasPlaying) {
-      await this.player.play();
+      this.player.play();
     }
 
     if (this.desiredState) return;

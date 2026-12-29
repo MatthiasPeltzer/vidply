@@ -96,7 +96,7 @@ export declare class HLSRenderer implements Renderer {
      * this call is just the equivalent of "press play without playing".
      */
     ensureLoaded(): void;
-    play(): void;
+    play(): void | Promise<void>;
     pause(): void;
     seek(time: number): void;
     setVolume(volume: number): void;

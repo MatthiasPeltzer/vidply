@@ -47,7 +47,8 @@ export interface Renderer {
   readonly isStreaming?: boolean;
 
   init(): Promise<void>;
-  play(): void;
+  // HTML5-based renderers return the media element's play() Promise.
+  play(): void | Promise<void>;
   pause(): void;
   seek(time: number): void;
   setVolume(volume: number): void;

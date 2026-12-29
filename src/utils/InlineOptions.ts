@@ -128,7 +128,7 @@ function sanitizeValue(value: unknown): unknown {
     return value;
   }
 
-  const out: Record<string, unknown> = Object.create(null);
+  const out: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
   for (const [key, nested] of Object.entries(value as Record<string, unknown>)) {
     if (isForbiddenKey(key)) continue;
     out[key] = sanitizeValue(nested);
@@ -146,7 +146,7 @@ export function sanitizeInlineOptions(input: unknown): Partial<PlayerOptions> {
     return {};
   }
 
-  const out: Record<string, unknown> = Object.create(null);
+  const out: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
   for (const [key, value] of Object.entries(input as Record<string, unknown>)) {
     if (!INLINE_OPTION_KEYS.has(key as keyof PlayerOptions) || isForbiddenKey(key)) {
       continue;

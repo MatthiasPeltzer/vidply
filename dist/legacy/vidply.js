@@ -4857,7 +4857,7 @@
             await new Promise((resolve) => setTimeout(resolve, 100));
           }
           if (wasPlaying) {
-            await this.player.play();
+            this.player.play();
             this.player.setManagedTimeout(() => {
               this.player.hidePosterOverlay();
             }, 100);
@@ -4902,7 +4902,7 @@
             await new Promise((resolve) => setTimeout(resolve, 100));
           }
           if (wasPlaying) {
-            await this.player.play();
+            this.player.play();
           } else {
             this.player.pause();
             if (!shouldKeepPoster) {
@@ -4957,7 +4957,7 @@
             this.player.seek(currentTime);
           }
           if (wasPlaying) {
-            await this.player.play();
+            this.player.play();
           }
           if (this.desiredState) return;
           this.enabled = false;
@@ -6706,7 +6706,11 @@
           });
           video.currentTime = this.player.state.currentTime;
           if (!this.player.state.paused) {
-            video.play();
+            video.play().catch((e) => {
+              if (typeof console !== "undefined" && console.debug) {
+                console.debug("[VidPly] sign-language play() rejected:", e);
+              }
+            });
           }
           this._setupInteraction();
           this._setupEventHandlers(hasMultipleSources);
@@ -6791,7 +6795,7 @@
           }
           if (wasPlaying) {
             try {
-              await this.player.play();
+              this.player.play();
             } catch (e) {
               (_b = (_a = this.player).log) == null ? void 0 : _b.call(_a, "Sign language main view: play after source swap failed", e, "warn");
             }
@@ -7036,9 +7040,9 @@
          */
         toggleInMainView() {
           if (this.inMainView) {
-            this.disableInMainView();
+            void this.disableInMainView();
           } else {
-            this.enableInMainView();
+            void this.enableInMainView();
           }
         }
         /**
@@ -7500,7 +7504,12 @@
         _setupEventHandlers(hasMultipleSources) {
           this.handlers = {
             play: () => {
-              if (this.video) this.video.play();
+              var _a;
+              (_a = this.video) == null ? void 0 : _a.play().catch((e) => {
+                if (typeof console !== "undefined" && console.debug) {
+                  console.debug("[VidPly] sign-language play() rejected:", e);
+                }
+              });
             },
             pause: () => {
               if (this.video) this.video.pause();
@@ -9366,7 +9375,7 @@
               textContent: i18n.t("transcript.loading")
             });
             (_a = this.transcriptContent) == null ? void 0 : _a.appendChild(loadingMessage);
-            this._loadVttTranscript(lang).then((vttCues) => {
+            void this._loadVttTranscript(lang).then((vttCues) => {
               var _a2;
               if (!this.isVisible) return;
               const trackCueCount = ((_a2 = captionTrack == null ? void 0 : captionTrack.cues) == null ? void 0 : _a2.length) ?? 0;
@@ -11256,7 +11265,7 @@ ${options.integrity ?? ""}`;
             (_b = (_a = this.player).clearVideoPosterForExternalEmbed) == null ? void 0 : _b.call(_a);
           }
           const prefix = this.player.options.classPrefix;
-          const playerId = `youtube-player-${Math.random().toString(36).substr(2, 9)}`;
+          const playerId = `youtube-player-${Math.random().toString(36).slice(2, 11)}`;
           this.iframe = document.createElement("div");
           this.iframe.id = playerId;
           this.iframe.style.width = "100%";
@@ -11749,7 +11758,7 @@ ${options.integrity ?? ""}`;
             (_b = (_a = this.player).clearVideoPosterForExternalEmbed) == null ? void 0 : _b.call(_a);
           }
           this.iframe = document.createElement("div");
-          this.iframe.id = `vimeo-player-${Math.random().toString(36).substr(2, 9)}`;
+          this.iframe.id = `vimeo-player-${Math.random().toString(36).slice(2, 11)}`;
           this.iframe.style.width = "100%";
           this.iframe.style.maxHeight = "100%";
           (_c = this.player.element.parentNode) == null ? void 0 : _c.insertBefore(this.iframe, this.player.element);
@@ -11941,9 +11950,13 @@ ${options.integrity ?? ""}`;
               if (this.player.state.volume > 0) {
                 this.volumeBeforeMute = this.player.state.volume;
               }
-              this.vimeo.setVolume(0);
+              this.vimeo.setVolume(0).catch((error) => {
+                this.player.log("Mute error:", error, "warn");
+              });
             } else {
-              this.vimeo.setVolume(this.volumeBeforeMute ?? this.player.state.volume);
+              this.vimeo.setVolume(this.volumeBeforeMute ?? this.player.state.volume).catch((error) => {
+                this.player.log("Unmute error:", error, "warn");
+              });
             }
             this.player.state.muted = muted;
           }
@@ -11992,7 +12005,9 @@ ${options.integrity ?? ""}`;
         destroy() {
           var _a, _b, _c, _d;
           if (this.vimeo && this.vimeo.destroy) {
-            this.vimeo.destroy();
+            this.vimeo.destroy().catch((error) => {
+              this.player.log("Vimeo destroy error:", error, "warn");
+            });
           }
           if (this.iframe && this.iframe.parentNode) {
             this.iframe.parentNode.removeChild(this.iframe);
@@ -12706,7 +12721,7 @@ ${options.integrity ?? ""}`;
               }
             } else {
               if (this.player.captionManager) {
-                this.player.captionManager.refreshTracks();
+                void this.player.captionManager.refreshTracks();
               }
               if ((_b = this.player.transcriptManager) == null ? void 0 : _b.isVisible) {
                 this.player.transcriptManager.hideTranscript();
@@ -13487,7 +13502,7 @@ ${options.integrity ?? ""}`;
               }
             } else {
               if (this.player.captionManager) {
-                this.player.captionManager.refreshTracks();
+                void this.player.captionManager.refreshTracks();
               }
               if ((_b = this.player.transcriptManager) == null ? void 0 : _b.isVisible) {
                 this.player.transcriptManager.hideTranscript();
@@ -13993,11 +14008,11 @@ ${options.integrity ?? ""}`;
             this.player.videoWrapper.classList.remove("vidply-forced-poster");
             this.player.videoWrapper.style.removeProperty("--vidply-poster-image");
           }
-          this.iframeId = `soundcloud-player-${Math.random().toString(36).substr(2, 9)}`;
+          this.iframeId = `soundcloud-player-${Math.random().toString(36).slice(2, 11)}`;
           this.iframe = document.createElement("iframe");
           this.iframe.id = this.iframeId;
-          this.iframe.scrolling = "no";
-          this.iframe.frameBorder = "no";
+          this.iframe.setAttribute("scrolling", "no");
+          this.iframe.setAttribute("frameborder", "no");
           this.iframe.allow = "autoplay";
           this.iframe.src = this.getEmbedUrl();
           this.iframe.style.width = "100%";
@@ -14053,7 +14068,7 @@ ${options.integrity ?? ""}`;
                     );
                   });
                 } catch (error) {
-                  reject(error);
+                  reject(error instanceof Error ? error : new Error(String(error)));
                 }
               },
               { signal: this._initController.signal }
@@ -14884,7 +14899,7 @@ ${options.integrity ?? ""}`;
     // Helper method to insert menu into DOM (handles fullscreen vs normal mode)
     insertMenuIntoDOM(menu, button) {
       if (!menu.id) {
-        menu.id = `vidply-menu-${Math.random().toString(36).substr(2, 9)}`;
+        menu.id = `vidply-menu-${Math.random().toString(36).slice(2, 11)}`;
       }
       button.setAttribute("aria-controls", menu.id);
       button.setAttribute("aria-haspopup", "true");
@@ -15875,7 +15890,7 @@ ${options.integrity ?? ""}`;
           }
           this.ensurePreviewVideoInitialized();
           if (this.previewSupported) {
-            this.updatePreviewThumbnail(time);
+            void this.updatePreviewThumbnail(time);
           } else if (this.controls.progressPreview) {
             this.controls.progressPreview.style.display = "none";
           }
@@ -16894,9 +16909,8 @@ ${options.integrity ?? ""}`;
         }
       });
       button.appendChild(createIconElement("transcript"));
-      button.addEventListener("click", async () => {
-        await this.player.toggleTranscript();
-        this.updateTranscriptButton();
+      button.addEventListener("click", () => {
+        void this.player.toggleTranscript().then(() => this.updateTranscriptButton());
       });
       this.controls.transcript = button;
       return button;
@@ -16937,9 +16951,8 @@ ${options.integrity ?? ""}`;
       });
       button.appendChild(createIconElement("audioDescription"));
       DOMUtils.attachTooltip(button, ariaLabel, this.player.options.classPrefix);
-      button.addEventListener("click", async () => {
-        await this.player.toggleAudioDescription();
-        this.updateAudioDescriptionButton();
+      button.addEventListener("click", () => {
+        void this.player.toggleAudioDescription().then(() => this.updateAudioDescriptionButton());
       });
       this.controls.audioDescription = button;
       return button;
@@ -16966,7 +16979,7 @@ ${options.integrity ?? ""}`;
       button.appendChild(createIconElement("signLanguagePip"));
       DOMUtils.attachTooltip(button, ariaLabel, this.player.options.classPrefix);
       button.addEventListener("click", () => {
-        this.player.toggleSignLanguage();
+        void this.player.toggleSignLanguage();
         this.updateSignLanguageButton();
       });
       this.controls.signLanguage = button;
@@ -17429,7 +17442,7 @@ ${options.integrity ?? ""}`;
         this.composeDownloadLabel(target.format, target.sizeBytes)
       );
       if (this.player.options.downloadFetchSize === false || target.sizeBytes != null) return;
-      fetchContentLength(target.url).then((sizeBytes) => {
+      void fetchContentLength(target.url).then((sizeBytes) => {
         if (sizeBytes == null || button.dataset.vidplyDownloadUrl !== target.url) return;
         button.dataset.vidplyDownloadSize = String(sizeBytes);
         this.updateDownloadButtonLabel(button, this.composeDownloadLabel(target.format, sizeBytes));
@@ -18416,6 +18429,7 @@ ${options.integrity ?? ""}`;
       );
     }
     setupOverflowDetection() {
+      var _a;
       const signal = this.player.lifecycleSignal;
       this.clearOverflowDeferredTimers();
       const checkOverflow = () => {
@@ -18452,7 +18466,7 @@ ${options.integrity ?? ""}`;
         this.scheduleOverflowDeferred(checkOverflow, 300, signal);
         this.scheduleOverflowDeferred(checkOverflow, 500, signal);
       });
-      if (document.fonts && document.fonts.ready) {
+      if (((_a = document.fonts) == null ? void 0 : _a.ready) !== void 0) {
         void document.fonts.ready.then(() => {
           if (signal.aborted || typeof window === "undefined") {
             return;
@@ -19778,7 +19792,10 @@ ${options.integrity ?? ""}`;
         orientationQuery.addEventListener("change", this.orientationHandler, {
           signal: player.lifecycleSignal
         });
-      } else if (orientationQuery.addListener) {
+      } else if (
+        // eslint-disable-next-line @typescript-eslint/no-deprecated -- Safari < 14 fallback.
+        orientationQuery.addListener
+      ) {
         orientationQuery.addListener(this.orientationHandler);
       }
       this.orientationQuery = orientationQuery;
@@ -19845,7 +19862,10 @@ ${options.integrity ?? ""}`;
       if (this.orientationQuery && this.orientationHandler) {
         if (this.orientationQuery.removeEventListener) {
           this.orientationQuery.removeEventListener("change", this.orientationHandler);
-        } else if (this.orientationQuery.removeListener) {
+        } else if (
+          // eslint-disable-next-line @typescript-eslint/no-deprecated -- Safari < 14 fallback.
+          this.orientationQuery.removeListener
+        ) {
           this.orientationQuery.removeListener(this.orientationHandler);
         }
         this.orientationQuery = null;
@@ -22066,7 +22086,7 @@ ${options.integrity ?? ""}`;
         this.debugOverlay = DebugOverlay.acquire(this);
         this.debugOverlay.mount();
       }
-      this.init();
+      void this.init();
     }
     /**
      * Manually schedule a lazy-initialised player for `selector` /
@@ -23053,6 +23073,7 @@ ${options.integrity ?? ""}`;
           const module = await Promise.resolve().then(() => (init_SoundCloudRenderer(), SoundCloudRenderer_exports));
           return module.SoundCloudRenderer ?? module.default;
         }
+        case "html5":
         default:
           return HTML5Renderer;
       }
@@ -23392,10 +23413,10 @@ ${options.integrity ?? ""}`;
           this.signLanguageManager.updateSources(config.signLanguageSrc, config.signLanguageSources);
         }
         if (wasAudioDescriptionEnabled) {
-          this.disableAudioDescription();
+          void this.disableAudioDescription();
         }
         if (wasSignLanguageEnabled) {
-          this.disableSignLanguage();
+          void this.disableSignLanguage();
         }
         const shouldChangeRenderer = this.shouldChangeRenderer(config.src);
         const streamingRenderer = this.renderer;
@@ -23494,12 +23515,12 @@ ${options.integrity ?? ""}`;
         }
         if (wasSignLanguageEnabled && this.signLanguageSrc) {
           setTimeout(() => {
-            this.enableSignLanguage();
+            void this.enableSignLanguage();
           }, 150);
         }
         if (wasAudioDescriptionEnabled && this.audioDescriptionSrc) {
           setTimeout(() => {
-            this.enableAudioDescription();
+            void this.enableAudioDescription();
           }, 150);
         }
         this.emit("sourcechange", config);
@@ -23955,14 +23976,14 @@ ${options.integrity ?? ""}`;
       if (Array.isArray(tracks) && tracks.length > 0 && this.element.paused && playlist) {
         const index = playlist.currentIndex >= 0 ? playlist.currentIndex : 0;
         if (playlist.canResumeCurrentTrack(index)) {
-          (_a = this.renderer) == null ? void 0 : _a.play();
+          void ((_a = this.renderer) == null ? void 0 : _a.play());
           return;
         }
         playlist.startUserPlayback(index);
         return;
       }
       if (this.renderer) {
-        this.renderer.play();
+        void this.renderer.play();
       }
     }
     pause() {
@@ -24176,14 +24197,20 @@ ${options.integrity ?? ""}`;
         document.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement || doc.msFullscreenElement
       );
       if (isInNativeFullscreen) {
+        let exitPromise = void 0;
         if (document.exitFullscreen) {
-          document.exitFullscreen();
+          exitPromise = document.exitFullscreen();
         } else if (doc.webkitExitFullscreen) {
-          doc.webkitExitFullscreen();
+          exitPromise = doc.webkitExitFullscreen();
         } else if (doc.mozCancelFullScreen) {
-          doc.mozCancelFullScreen();
+          exitPromise = doc.mozCancelFullScreen();
         } else if (doc.msExitFullscreen) {
-          doc.msExitFullscreen();
+          exitPromise = doc.msExitFullscreen();
+        }
+        if (exitPromise && typeof exitPromise.catch === "function") {
+          exitPromise.catch((err) => {
+            this.log("Exiting fullscreen failed:", err, "warn");
+          });
         }
       } else {
         this._disablePseudoFullscreen();
@@ -24263,7 +24290,13 @@ ${options.integrity ?? ""}`;
       }
       const pipElement = this.element;
       if (typeof pipElement.requestPictureInPicture === "function") {
-        pipElement.requestPictureInPicture();
+        pipElement.requestPictureInPicture().catch((err) => {
+          this.log("Picture-in-Picture request failed:", err, "warn");
+          if (this.state.pip) {
+            this.state.pip = false;
+            this.emit("pipchange", false);
+          }
+        });
         this.state.pip = true;
         this.emit("pipchange", true);
       }
@@ -24276,7 +24309,9 @@ ${options.integrity ?? ""}`;
         return;
       }
       if (document.pictureInPictureElement) {
-        document.exitPictureInPicture();
+        document.exitPictureInPicture().catch((err) => {
+          this.log("Exiting Picture-in-Picture failed:", err, "warn");
+        });
         this.state.pip = false;
         this.emit("pipchange", false);
       }
@@ -24543,7 +24578,7 @@ ${options.integrity ?? ""}`;
       }
       if (this._fallbackSources && this._fallbackSources.length > 0) {
         this.log(`Renderer error, attempting fallback: ${detail}`, "warn");
-        this._fallbackToNextSource().then((success) => {
+        void this._fallbackToNextSource().then((success) => {
           if (!success) {
             this.log("All fallback sources exhausted", "error");
             this.emit("error", error);
@@ -25555,7 +25590,7 @@ ${options.integrity ?? ""}`;
         const renderer = this.player.renderer;
         const rendererReady = renderer !== null && renderer !== void 0 && !this.player.shouldChangeRenderer(srcToLoad);
         if (rendererReady && renderer && this.canResumeCurrentTrack(index)) {
-          renderer.play();
+          void renderer.play();
           finishUi();
           return;
         }
@@ -25623,7 +25658,7 @@ ${options.integrity ?? ""}`;
       if (track.src && !this.player.originalSrc) {
         this.player.originalSrc = track.src;
       }
-      this.player.renderer.play();
+      void this.player.renderer.play();
       this._pendingUserPlay = false;
       (_b = (_a = this.player).hidePosterOverlay) == null ? void 0 : _b.call(_a);
       this.completeNativeGesturePlayUi(index, track);
@@ -26073,7 +26108,7 @@ ${options.integrity ?? ""}`;
           return;
         }
       }
-      this.play(nextIndex);
+      void this.play(nextIndex);
     }
     /**
      * Play previous track
@@ -26087,7 +26122,7 @@ ${options.integrity ?? ""}`;
           return;
         }
       }
-      this.play(prevIndex);
+      void this.play(prevIndex);
     }
     /**
      * Handle track end
@@ -26654,10 +26689,10 @@ ${options.integrity ?? ""}`;
         if (isExternalRenderer && this.player.state.fullscreen) {
           this.player.exitFullscreen();
           this.setManagedTimeout(() => {
-            this.play(index, true);
+            void this.play(index, true);
           }, 100);
         } else {
-          this.play(index, true);
+          void this.play(index, true);
         }
       });
       button.addEventListener("keydown", (e) => {
@@ -26687,10 +26722,10 @@ ${options.integrity ?? ""}`;
             if (isExternalRenderer && this.player.state.fullscreen) {
               this.player.exitFullscreen();
               this.setManagedTimeout(() => {
-                this.play(index, true);
+                void this.play(index, true);
               }, 100);
             } else {
-              this.play(index, true);
+              void this.play(index, true);
             }
           }
           return;
@@ -26871,7 +26906,7 @@ ${options.integrity ?? ""}`;
           this.currentIndex = this.tracks.length - 1;
         }
         if (this.currentIndex >= 0) {
-          this.play(this.currentIndex);
+          void this.play(this.currentIndex);
         }
       }
       if (this.playlistPanel) {

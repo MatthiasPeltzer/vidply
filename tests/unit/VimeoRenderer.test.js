@@ -322,7 +322,7 @@ describe('VimeoRenderer', () => {
 
   describe('destroy', () => {
     it('should call vimeo.destroy if available', () => {
-      const destroyFn = vi.fn();
+      const destroyFn = vi.fn().mockResolvedValue(undefined);
       renderer.vimeo = { destroy: destroyFn };
       renderer.iframe = document.createElement('div');
       document.body.appendChild(renderer.iframe);

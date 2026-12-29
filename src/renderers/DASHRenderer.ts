@@ -601,7 +601,7 @@ export class DASHRenderer implements Renderer {
         }
       } else {
         if (this.player.captionManager) {
-          this.player.captionManager.refreshTracks();
+          void this.player.captionManager.refreshTracks();
         }
 
         if (this.player.transcriptManager?.isVisible) {
@@ -899,7 +899,8 @@ export class DASHRenderer implements Renderer {
       const pos = this.media.currentTime;
       const wasMuted = this.media.muted;
       this.media.muted = true;
-      const playPromise = this.media.play();
+      // Older browsers return undefined instead of a Promise.
+      const playPromise = this.media.play() as Promise<void> | undefined;
       const doPause = () => {
         if (this.media && !this.media.paused) {
           this.media.pause();

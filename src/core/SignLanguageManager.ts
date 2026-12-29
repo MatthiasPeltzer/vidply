@@ -385,7 +385,11 @@ export class SignLanguageManager {
     // Sync with main video
     video.currentTime = this.player.state.currentTime;
     if (!this.player.state.paused) {
-      video.play();
+      video.play().catch((e: unknown) => {
+        if (typeof console !== 'undefined' && console.debug) {
+          console.debug('[VidPly] sign-language play() rejected:', e);
+        }
+      });
     }
 
     // Setup interaction
@@ -495,7 +499,7 @@ export class SignLanguageManager {
     }
     if (wasPlaying) {
       try {
-        await this.player.play();
+        this.player.play();
       } catch (e) {
         this.player.log?.('Sign language main view: play after source swap failed', e, 'warn');
       }
@@ -780,9 +784,9 @@ export class SignLanguageManager {
    */
   toggleInMainView() {
     if (this.inMainView) {
-      this.disableInMainView();
+      void this.disableInMainView();
     } else {
-      this.enableInMainView();
+      void this.enableInMainView();
     }
   }
 
@@ -1330,7 +1334,11 @@ export class SignLanguageManager {
   _setupEventHandlers(hasMultipleSources: boolean) {
     this.handlers = {
       play: () => {
-        if (this.video) this.video.play();
+        this.video?.play().catch((e: unknown) => {
+          if (typeof console !== 'undefined' && console.debug) {
+            console.debug('[VidPly] sign-language play() rejected:', e);
+          }
+        });
       },
       pause: () => {
         if (this.video) this.video.pause();

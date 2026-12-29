@@ -720,49 +720,49 @@ export class Player extends EventEmitter<PlayerEventMap> {
     Object.defineProperties(this, {
       signLanguageWrapper: {
         get: () => this.signLanguageManager?.wrapper,
-        set: (v) => {
+        set: (v: SignLanguageManager['wrapper']) => {
           if (this.signLanguageManager) this.signLanguageManager.wrapper = v;
         }
       },
       signLanguageVideo: {
         get: () => this.signLanguageManager?.video,
-        set: (v) => {
+        set: (v: SignLanguageManager['video']) => {
           if (this.signLanguageManager) this.signLanguageManager.video = v;
         }
       },
       signLanguageHeader: {
         get: () => this.signLanguageManager?.header,
-        set: (v) => {
+        set: (v: SignLanguageManager['header']) => {
           if (this.signLanguageManager) this.signLanguageManager.header = v;
         }
       },
       signLanguageSettingsButton: {
         get: () => this.signLanguageManager?.settingsButton,
-        set: (v) => {
+        set: (v: SignLanguageManager['settingsButton']) => {
           if (this.signLanguageManager) this.signLanguageManager.settingsButton = v;
         }
       },
       signLanguageSettingsMenu: {
         get: () => this.signLanguageManager?.settingsMenu,
-        set: (v) => {
+        set: (v: SignLanguageManager['settingsMenu']) => {
           if (this.signLanguageManager) this.signLanguageManager.settingsMenu = v;
         }
       },
       signLanguageSettingsMenuVisible: {
         get: () => this.signLanguageManager?.settingsMenuVisible,
-        set: (v) => {
+        set: (v: SignLanguageManager['settingsMenuVisible']) => {
           if (this.signLanguageManager) this.signLanguageManager.settingsMenuVisible = v;
         }
       },
       signLanguageDraggable: {
         get: () => this.signLanguageManager?.draggable,
-        set: (v) => {
+        set: (v: SignLanguageManager['draggable']) => {
           if (this.signLanguageManager) this.signLanguageManager.draggable = v;
         }
       },
       currentSignLanguage: {
         get: () => this.signLanguageManager?.currentLanguage,
-        set: (v) => {
+        set: (v: SignLanguageManager['currentLanguage']) => {
           if (this.signLanguageManager) this.signLanguageManager.currentLanguage = v;
         }
       }
@@ -774,7 +774,7 @@ export class Player extends EventEmitter<PlayerEventMap> {
     }
 
     // Initialize
-    this.init();
+    void this.init();
   }
 
   /** Convenience getter for subsystems that take an AbortSignal. */
@@ -2061,6 +2061,7 @@ export class Player extends EventEmitter<PlayerEventMap> {
         const module = (await import('../renderers/SoundCloudRenderer.js')) as RendererModule;
         return (module.SoundCloudRenderer ?? module.default) as RendererCtor;
       }
+      case 'html5':
       default:
         return HTML5Renderer as unknown as RendererCtor;
     }
@@ -2490,10 +2491,10 @@ export class Player extends EventEmitter<PlayerEventMap> {
 
       // Hide accessibility features that were enabled (must happen AFTER updating sources)
       if (wasAudioDescriptionEnabled) {
-        this.disableAudioDescription();
+        void this.disableAudioDescription();
       }
       if (wasSignLanguageEnabled) {
-        this.disableSignLanguage();
+        void this.disableSignLanguage();
       }
 
       // Check if we need to change renderer type
@@ -2647,14 +2648,14 @@ export class Player extends EventEmitter<PlayerEventMap> {
       if (wasSignLanguageEnabled && this.signLanguageSrc) {
         // Small delay to ensure player and control bar are ready
         setTimeout(() => {
-          this.enableSignLanguage();
+          void this.enableSignLanguage();
         }, 150);
       }
 
       if (wasAudioDescriptionEnabled && this.audioDescriptionSrc) {
         // Small delay to ensure player is ready
         setTimeout(() => {
-          this.enableAudioDescription();
+          void this.enableAudioDescription();
         }, 150);
       }
 
@@ -3203,7 +3204,7 @@ export class Player extends EventEmitter<PlayerEventMap> {
     if (Array.isArray(tracks) && tracks.length > 0 && this.element.paused && playlist) {
       const index = playlist.currentIndex >= 0 ? playlist.currentIndex : 0;
       if (playlist.canResumeCurrentTrack(index)) {
-        this.renderer?.play();
+        void this.renderer?.play();
         return;
       }
       playlist.startUserPlayback(index);
@@ -3211,7 +3212,7 @@ export class Player extends EventEmitter<PlayerEventMap> {
     }
 
     if (this.renderer) {
-      this.renderer.play();
+      void this.renderer.play();
     }
   }
 
@@ -3492,14 +3493,21 @@ export class Player extends EventEmitter<PlayerEventMap> {
     );
 
     if (isInNativeFullscreen) {
+      let exitPromise: Promise<void> | void = undefined;
       if (document.exitFullscreen) {
-        document.exitFullscreen();
+        exitPromise = document.exitFullscreen();
       } else if (doc.webkitExitFullscreen) {
-        doc.webkitExitFullscreen();
+        exitPromise = doc.webkitExitFullscreen();
       } else if (doc.mozCancelFullScreen) {
-        doc.mozCancelFullScreen();
+        exitPromise = doc.mozCancelFullScreen();
       } else if (doc.msExitFullscreen) {
-        doc.msExitFullscreen();
+        exitPromise = doc.msExitFullscreen();
+      }
+      // Prefixed APIs in older browsers return undefined instead of a Promise.
+      if (exitPromise && typeof exitPromise.catch === 'function') {
+        exitPromise.catch((err: unknown) => {
+          this.log('Exiting fullscreen failed:', err, 'warn');
+        });
       }
     } else {
       // We're in pseudo-fullscreen, exit it manually
@@ -3601,7 +3609,15 @@ export class Player extends EventEmitter<PlayerEventMap> {
       requestPictureInPicture?: () => Promise<PictureInPictureWindow>;
     };
     if (typeof pipElement.requestPictureInPicture === 'function') {
-      pipElement.requestPictureInPicture();
+      pipElement.requestPictureInPicture().catch((err: unknown) => {
+        // Rejected, e.g. without a user gesture or when PiP is disabled:
+        // undo the optimistic state so the PiP button state stays accurate.
+        this.log('Picture-in-Picture request failed:', err, 'warn');
+        if (this.state.pip) {
+          this.state.pip = false;
+          this.emit('pipchange', false);
+        }
+      });
       this.state.pip = true;
       this.emit('pipchange', true);
     }
@@ -3615,7 +3631,9 @@ export class Player extends EventEmitter<PlayerEventMap> {
       return;
     }
     if (document.pictureInPictureElement) {
-      document.exitPictureInPicture();
+      document.exitPictureInPicture().catch((err: unknown) => {
+        this.log('Exiting Picture-in-Picture failed:', err, 'warn');
+      });
       this.state.pip = false;
       this.emit('pipchange', false);
     }
@@ -3966,7 +3984,7 @@ export class Player extends EventEmitter<PlayerEventMap> {
 
     if (this._fallbackSources && this._fallbackSources.length > 0) {
       this.log(`Renderer error, attempting fallback: ${detail}`, 'warn');
-      this._fallbackToNextSource().then((success: boolean) => {
+      void this._fallbackToNextSource().then((success: boolean) => {
         if (!success) {
           this.log('All fallback sources exhausted', 'error');
           this.emit('error', error);

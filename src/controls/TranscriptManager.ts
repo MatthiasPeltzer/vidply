@@ -1365,7 +1365,7 @@ export class TranscriptManager {
       });
       this.transcriptContent?.appendChild(loadingMessage);
 
-      this._loadVttTranscript(lang).then((vttCues) => {
+      void this._loadVttTranscript(lang).then((vttCues) => {
         if (!this.isVisible) return;
         const trackCueCount = captionTrack?.cues?.length ?? 0;
         const useBulkVtt = Boolean(

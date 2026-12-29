@@ -200,7 +200,7 @@ export class CaptionManager {
     // with the same language and label. Deduplicate to one menu entry per
     // language+label, storing the extras as alternatives. enable() will
     // listen on all of them and use whichever delivers cues first.
-    const seen = new Map();
+    const seen = new Map<string, CaptionTrackEntry>();
 
     for (let i = 0; i < textTracks.length; i++) {
       const track = textTracks[i];

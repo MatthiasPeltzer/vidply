@@ -39,7 +39,7 @@ export interface Renderer {
      */
     readonly isStreaming?: boolean;
     init(): Promise<void>;
-    play(): void;
+    play(): void | Promise<void>;
     pause(): void;
     seek(time: number): void;
     setVolume(volume: number): void;

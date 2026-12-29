@@ -174,13 +174,13 @@ export class SoundCloudRenderer implements Renderer {
     }
 
     // Generate unique ID for iframe
-    this.iframeId = `soundcloud-player-${Math.random().toString(36).substr(2, 9)}`;
+    this.iframeId = `soundcloud-player-${Math.random().toString(36).slice(2, 11)}`;
 
     // Create iframe for SoundCloud widget
     this.iframe = document.createElement('iframe');
     this.iframe.id = this.iframeId;
-    this.iframe.scrolling = 'no';
-    this.iframe.frameBorder = 'no';
+    this.iframe.setAttribute('scrolling', 'no');
+    this.iframe.setAttribute('frameborder', 'no');
     this.iframe.allow = 'autoplay';
     this.iframe.src = this.getEmbedUrl();
     this.iframe.style.width = '100%';
@@ -253,7 +253,7 @@ export class SoundCloudRenderer implements Renderer {
               );
             });
           } catch (error) {
-            reject(error);
+            reject(error instanceof Error ? error : new Error(String(error)));
           }
         },
         { signal: this._initController.signal }

@@ -440,7 +440,7 @@ export class YouTubeRenderer implements Renderer {
     }
 
     const prefix = this.player.options.classPrefix;
-    const playerId = `youtube-player-${Math.random().toString(36).substr(2, 9)}`;
+    const playerId = `youtube-player-${Math.random().toString(36).slice(2, 11)}`;
 
     this.iframe = document.createElement('div');
     this.iframe.id = playerId;

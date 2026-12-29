@@ -89,13 +89,30 @@ export default [
         }
       ],
       // Common code-quality nudges.
+      // Unhandled rejections from browser APIs (play(), fullscreen, PiP) or
+      // embeds must be caught; intentional fire-and-forget calls use `void`.
+      '@typescript-eslint/no-floating-promises': 'error',
+      '@typescript-eslint/no-misused-promises': 'error',
+      '@typescript-eslint/await-thenable': 'error',
+      '@typescript-eslint/prefer-promise-reject-errors': 'error',
+      // Replaces core `no-throw-literal` with a type-aware check.
+      '@typescript-eslint/only-throw-error': 'error',
+      // Adding a renderer type must not silently fall through to HTML5.
+      '@typescript-eslint/switch-exhaustiveness-check': 'error',
+      '@typescript-eslint/no-deprecated': 'error',
+      // Keep `any` from leaking in through JSON.parse, Object.create(null),
+      // untyped Maps or event details.
+      '@typescript-eslint/no-unsafe-argument': 'error',
+      '@typescript-eslint/no-unsafe-assignment': 'error',
+      '@typescript-eslint/no-unsafe-call': 'error',
+      '@typescript-eslint/no-unsafe-member-access': 'error',
+      '@typescript-eslint/no-unsafe-return': 'error',
       'no-empty': ['error', { allowEmptyCatch: false }],
       'no-implicit-coercion': 'warn',
       'no-unneeded-ternary': 'warn',
       'prefer-const': 'error',
       'no-var': 'error',
       eqeqeq: ['error', 'smart'],
-      'no-throw-literal': 'error',
       'no-unused-vars': 'off',
       '@typescript-eslint/no-unused-vars': [
         'warn',

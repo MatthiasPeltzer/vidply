@@ -146,7 +146,7 @@ export class VimeoRenderer implements Renderer {
 
     // Create container for iframe
     this.iframe = document.createElement('div');
-    this.iframe.id = `vimeo-player-${Math.random().toString(36).substr(2, 9)}`;
+    this.iframe.id = `vimeo-player-${Math.random().toString(36).slice(2, 11)}`;
     this.iframe.style.width = '100%';
     this.iframe.style.maxHeight = '100%';
 
@@ -380,9 +380,15 @@ export class VimeoRenderer implements Renderer {
         if (this.player.state.volume > 0) {
           this.volumeBeforeMute = this.player.state.volume;
         }
-        this.vimeo.setVolume(0);
+        this.vimeo.setVolume(0).catch((error: unknown) => {
+          this.player.log('Mute error:', error, 'warn');
+        });
       } else {
-        this.vimeo.setVolume(this.volumeBeforeMute ?? this.player.state.volume);
+        this.vimeo
+          .setVolume(this.volumeBeforeMute ?? this.player.state.volume)
+          .catch((error: unknown) => {
+            this.player.log('Unmute error:', error, 'warn');
+          });
       }
       this.player.state.muted = muted;
     }
@@ -437,7 +443,9 @@ export class VimeoRenderer implements Renderer {
 
   destroy() {
     if (this.vimeo && this.vimeo.destroy) {
-      this.vimeo.destroy();
+      this.vimeo.destroy().catch((error: unknown) => {
+        this.player.log('Vimeo destroy error:', error, 'warn');
+      });
     }
 
     if (this.iframe && this.iframe.parentNode) {

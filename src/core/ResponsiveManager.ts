@@ -123,9 +123,13 @@ export class ResponsiveManager {
       orientationQuery.addEventListener('change', this.orientationHandler, {
         signal: player.lifecycleSignal
       });
-    } else if ((orientationQuery as MediaQueryList).addListener) {
+    } else if (
+      // eslint-disable-next-line @typescript-eslint/no-deprecated -- Safari < 14 fallback.
+      (orientationQuery as MediaQueryList).addListener
+    ) {
       // Older Safari: no signal support; `cleanup()` will remove this
       // explicitly below.
+      // eslint-disable-next-line @typescript-eslint/no-deprecated -- Safari < 14 fallback.
       (orientationQuery as MediaQueryList).addListener(this.orientationHandler);
     }
 
@@ -228,7 +232,11 @@ export class ResponsiveManager {
     if (this.orientationQuery && this.orientationHandler) {
       if (this.orientationQuery.removeEventListener) {
         this.orientationQuery.removeEventListener('change', this.orientationHandler);
-      } else if ((this.orientationQuery as MediaQueryList).removeListener) {
+      } else if (
+        // eslint-disable-next-line @typescript-eslint/no-deprecated -- Safari < 14 fallback.
+        (this.orientationQuery as MediaQueryList).removeListener
+      ) {
+        // eslint-disable-next-line @typescript-eslint/no-deprecated -- Safari < 14 fallback.
         (this.orientationQuery as MediaQueryList).removeListener(this.orientationHandler);
       }
       this.orientationQuery = null;

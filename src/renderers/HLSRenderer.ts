@@ -619,7 +619,7 @@ export class HLSRenderer implements Renderer {
         }
       } else {
         if (this.player.captionManager) {
-          this.player.captionManager.refreshTracks();
+          void this.player.captionManager.refreshTracks();
         }
 
         if (this.player.transcriptManager?.isVisible) {
@@ -766,7 +766,7 @@ export class HLSRenderer implements Renderer {
     this._didDeferredLoad = true;
   }
 
-  play() {
+  play(): void | Promise<void> {
     // (Re)start segment loading on every play. Cheap when already loading
     // (hls.js no-ops); needed after pause() called stopLoad() so the buffer
     // resumes filling. Passing -1 lets hls.js pick the starting position from

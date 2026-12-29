@@ -1045,6 +1045,20 @@ describe('Player', () => {
       expect(player.element.requestPictureInPicture).toHaveBeenCalled();
     });
 
+    it('enterPiP should reset PiP state when the request is rejected', async () => {
+      player = new Player(videoElement);
+      player.element.requestPictureInPicture = vi
+        .fn()
+        .mockRejectedValue(new DOMException('No user gesture', 'NotAllowedError'));
+      const pipChanges = [];
+      player.on('pipchange', (active) => pipChanges.push(active));
+
+      player.enterPiP();
+      await vi.waitFor(() => expect(player.state.pip).toBe(false));
+
+      expect(pipChanges).toEqual([true, false]);
+    });
+
     it('togglePiP should call enterPiP when not in PiP', async () => {
       player = new Player(videoElement);
       const enterSpy = vi.spyOn(player, 'enterPiP').mockResolvedValue();

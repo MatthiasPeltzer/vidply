@@ -504,9 +504,9 @@ export class PlaylistManager {
     }
 
     try {
-      const tracks = JSON.parse(playlistData);
+      const tracks: unknown = JSON.parse(playlistData);
       if (Array.isArray(tracks) && tracks.length > 0) {
-        this.loadPlaylist(tracks);
+        this.loadPlaylist(tracks as PlaylistTrack[]);
       } else {
         console.warn('VidPly Playlist: data-playlist is not a valid array or is empty');
       }
@@ -1063,7 +1063,7 @@ export class PlaylistManager {
         renderer !== null && renderer !== undefined && !this.player.shouldChangeRenderer(srcToLoad);
 
       if (rendererReady && renderer && this.canResumeCurrentTrack(index)) {
-        renderer.play();
+        void renderer.play();
         finishUi();
         return;
       }
@@ -1144,7 +1144,7 @@ export class PlaylistManager {
       this.player.originalSrc = track.src;
     }
 
-    this.player.renderer.play();
+    void this.player.renderer.play();
     this._pendingUserPlay = false;
     this.player.hidePosterOverlay?.();
 
@@ -1752,7 +1752,7 @@ export class PlaylistManager {
       }
     }
 
-    this.play(nextIndex);
+    void this.play(nextIndex);
   }
 
   /**
@@ -1769,7 +1769,7 @@ export class PlaylistManager {
       }
     }
 
-    this.play(prevIndex);
+    void this.play(prevIndex);
   }
 
   /**
@@ -2533,10 +2533,10 @@ export class PlaylistManager {
         this.player.exitFullscreen();
         // Small delay to let fullscreen exit before loading
         this.setManagedTimeout(() => {
-          this.play(index, true);
+          void this.play(index, true);
         }, 100);
       } else {
-        this.play(index, true); // User-initiated
+        void this.play(index, true); // User-initiated
       }
     });
 
@@ -2575,10 +2575,10 @@ export class PlaylistManager {
           if (isExternalRenderer && this.player.state.fullscreen) {
             this.player.exitFullscreen();
             this.setManagedTimeout(() => {
-              this.play(index, true);
+              void this.play(index, true);
             }, 100);
           } else {
-            this.play(index, true); // User-initiated
+            void this.play(index, true); // User-initiated
           }
         }
         return; // No need to move focus
@@ -2813,7 +2813,7 @@ export class PlaylistManager {
       }
 
       if (this.currentIndex >= 0) {
-        this.play(this.currentIndex);
+        void this.play(this.currentIndex);
       }
     }
 

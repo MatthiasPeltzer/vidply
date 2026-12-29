@@ -67,12 +67,12 @@
       "format": "esm"
     },
     "src/utils/Sanitize.ts": {
-      "bytes": 2746,
+      "bytes": 2800,
       "imports": [],
       "format": "esm"
     },
     "src/i18n/i18n.ts": {
-      "bytes": 8021,
+      "bytes": 8078,
       "imports": [
         {
           "path": "src/i18n/translations.ts",
@@ -172,7 +172,7 @@
       "format": "esm"
     },
     "src/controls/ControlBar.ts": {
-      "bytes": 186780,
+      "bytes": 186872,
       "imports": [
         {
           "path": "src/utils/DOMUtils.ts",
@@ -238,7 +238,7 @@
       "format": "esm"
     },
     "src/utils/StorageManager.ts": {
-      "bytes": 9560,
+      "bytes": 9674,
       "imports": [
         {
           "path": "src/utils/Sanitize.ts",
@@ -260,7 +260,7 @@
       "format": "esm"
     },
     "src/controls/CaptionManager.ts": {
-      "bytes": 27095,
+      "bytes": 27122,
       "imports": [
         {
           "path": "src/utils/DOMUtils.ts",
@@ -402,7 +402,7 @@
       "format": "esm"
     },
     "src/core/ResponsiveManager.ts": {
-      "bytes": 8967,
+      "bytes": 9367,
       "imports": [
         {
           "path": "src/core/PseudoFullscreen.ts",
@@ -507,7 +507,7 @@
       "format": "esm"
     },
     "src/core/AudioDescriptionManager.ts": {
-      "bytes": 28160,
+      "bytes": 28255,
       "imports": [
         {
           "path": "src/controls/CaptionManager.ts",
@@ -606,7 +606,7 @@
       "format": "esm"
     },
     "src/core/SignLanguageManager.ts": {
-      "bytes": 54747,
+      "bytes": 55098,
       "imports": [
         {
           "path": "src/utils/DOMUtils.ts",
@@ -642,7 +642,7 @@
       "format": "esm"
     },
     "src/core/FloatingPlayerManager.ts": {
-      "bytes": 23722,
+      "bytes": 23752,
       "imports": [
         {
           "path": "src/utils/DOMUtils.ts",
@@ -668,7 +668,7 @@
       "format": "esm"
     },
     "src/controls/TranscriptManager.ts": {
-      "bytes": 96921,
+      "bytes": 96926,
       "imports": [
         {
           "path": "src/utils/DOMUtils.ts",
@@ -822,7 +822,7 @@
       "format": "esm"
     },
     "src/renderers/VimeoRenderer.ts": {
-      "bytes": 13191,
+      "bytes": 13512,
       "imports": [
         {
           "path": "src/utils/EmbedIdleCover.ts",
@@ -869,7 +869,7 @@
       "format": "esm"
     },
     "src/renderers/HLSRenderer.ts": {
-      "bytes": 34586,
+      "bytes": 34613,
       "imports": [
         {
           "path": "src/utils/ScriptLoader.ts",
@@ -895,7 +895,7 @@
       "format": "esm"
     },
     "src/renderers/DASHRenderer.ts": {
-      "bytes": 36441,
+      "bytes": 36538,
       "imports": [
         {
           "path": "src/utils/ScriptLoader.ts",
@@ -911,7 +911,7 @@
       "format": "esm"
     },
     "src/renderers/SoundCloudRenderer.ts": {
-      "bytes": 15349,
+      "bytes": 15431,
       "imports": [
         {
           "path": "src/utils/ScriptLoader.ts",
@@ -932,7 +932,7 @@
       "format": "esm"
     },
     "src/core/Player.ts": {
-      "bytes": 148264,
+      "bytes": 149475,
       "imports": [
         {
           "path": "src/utils/EventEmitter.ts",
@@ -1118,7 +1118,7 @@
       "format": "esm"
     },
     "src/features/PlaylistManager.ts": {
-      "bytes": 97891,
+      "bytes": 97964,
       "imports": [
         {
           "path": "src/utils/DOMUtils.ts",
@@ -1179,7 +1179,7 @@
       "format": "esm"
     },
     "src/utils/InlineOptions.ts": {
-      "bytes": 3691,
+      "bytes": 3745,
       "imports": [
         {
           "path": "src/utils/Sanitize.ts",
@@ -1190,7 +1190,7 @@
       "format": "esm"
     },
     "src/index.ts": {
-      "bytes": 8010,
+      "bytes": 8118,
       "imports": [
         {
           "path": "src/core/Player.ts",
@@ -1222,16 +1222,16 @@
     }
   },
   "outputs": {
-    "dist/prod/vidply.SignLanguageManager-4IKKO6YA.min.js.map": {
+    "dist/prod/vidply.SignLanguageManager-VXADA24H.min.js.map": {
       "imports": [],
       "exports": [],
       "inputs": {},
-      "bytes": 85048
+      "bytes": 85618
     },
-    "dist/prod/vidply.SignLanguageManager-4IKKO6YA.min.js": {
+    "dist/prod/vidply.SignLanguageManager-VXADA24H.min.js": {
       "imports": [
         {
-          "path": "dist/prod/vidply.chunk-SWWKLRY7.min.js",
+          "path": "dist/prod/vidply.chunk-LVTHR3XN.min.js",
           "kind": "import-statement"
         },
         {
@@ -1247,7 +1247,7 @@
           "kind": "import-statement"
         },
         {
-          "path": "dist/prod/vidply.chunk-FUVNDH6S.min.js",
+          "path": "dist/prod/vidply.chunk-KNUIL4O2.min.js",
           "kind": "import-statement"
         },
         {
@@ -1261,18 +1261,18 @@
       "entryPoint": "src/core/SignLanguageManager.ts",
       "inputs": {
         "src/core/SignLanguageManager.ts": {
-          "bytesInOutput": 47143
+          "bytesInOutput": 47476
         }
       },
-      "bytes": 47754
+      "bytes": 48087
     },
-    "dist/prod/vidply.FloatingPlayerManager-SOC7OGCH.min.js.map": {
+    "dist/prod/vidply.FloatingPlayerManager-E2MY6U5E.min.js.map": {
       "imports": [],
       "exports": [],
       "inputs": {},
-      "bytes": 35741
+      "bytes": 35771
     },
-    "dist/prod/vidply.FloatingPlayerManager-SOC7OGCH.min.js": {
+    "dist/prod/vidply.FloatingPlayerManager-E2MY6U5E.min.js": {
       "imports": [
         {
           "path": "dist/prod/vidply.chunk-A42YOHBW.min.js",
@@ -1283,7 +1283,7 @@
           "kind": "import-statement"
         },
         {
-          "path": "dist/prod/vidply.chunk-FUVNDH6S.min.js",
+          "path": "dist/prod/vidply.chunk-KNUIL4O2.min.js",
           "kind": "import-statement"
         }
       ],
@@ -1298,16 +1298,16 @@
       },
       "bytes": 18297
     },
-    "dist/prod/vidply.TranscriptManager-DVOPE3CO.min.js.map": {
+    "dist/prod/vidply.TranscriptManager-UKWZKXFZ.min.js.map": {
       "imports": [],
       "exports": [],
       "inputs": {},
-      "bytes": 146871
+      "bytes": 146881
     },
-    "dist/prod/vidply.TranscriptManager-DVOPE3CO.min.js": {
+    "dist/prod/vidply.TranscriptManager-UKWZKXFZ.min.js": {
       "imports": [
         {
-          "path": "dist/prod/vidply.chunk-SWWKLRY7.min.js",
+          "path": "dist/prod/vidply.chunk-LVTHR3XN.min.js",
           "kind": "import-statement"
         },
         {
@@ -1315,7 +1315,7 @@
           "kind": "import-statement"
         },
         {
-          "path": "dist/prod/vidply.chunk-QTZBWEPU.min.js",
+          "path": "dist/prod/vidply.chunk-WHT4YCZT.min.js",
           "kind": "import-statement"
         },
         {
@@ -1327,11 +1327,11 @@
           "kind": "import-statement"
         },
         {
-          "path": "dist/prod/vidply.chunk-LCWBPQ6F.min.js",
+          "path": "dist/prod/vidply.chunk-XLMGIS6N.min.js",
           "kind": "import-statement"
         },
         {
-          "path": "dist/prod/vidply.chunk-FUVNDH6S.min.js",
+          "path": "dist/prod/vidply.chunk-KNUIL4O2.min.js",
           "kind": "import-statement"
         },
         {
@@ -1345,18 +1345,18 @@
       "entryPoint": "src/controls/TranscriptManager.ts",
       "inputs": {
         "src/controls/TranscriptManager.ts": {
-          "bytesInOutput": 79298
+          "bytesInOutput": 79303
         }
       },
-      "bytes": 80129
+      "bytes": 80134
     },
-    "dist/prod/vidply.chunk-SWWKLRY7.min.js.map": {
+    "dist/prod/vidply.chunk-LVTHR3XN.min.js.map": {
       "imports": [],
       "exports": [],
       "inputs": {},
       "bytes": 47290
     },
-    "dist/prod/vidply.chunk-SWWKLRY7.min.js": {
+    "dist/prod/vidply.chunk-LVTHR3XN.min.js": {
       "imports": [
         {
           "path": "dist/prod/vidply.chunk-RHFBM2SC.min.js",
@@ -1367,7 +1367,7 @@
           "kind": "import-statement"
         },
         {
-          "path": "dist/prod/vidply.chunk-FUVNDH6S.min.js",
+          "path": "dist/prod/vidply.chunk-KNUIL4O2.min.js",
           "kind": "import-statement"
         },
         {
@@ -1415,13 +1415,13 @@
       },
       "bytes": 26032
     },
-    "dist/prod/vidply.YouTubeRenderer-K7MNHOJY.min.js.map": {
+    "dist/prod/vidply.YouTubeRenderer-TVO4RLFQ.min.js.map": {
       "imports": [],
       "exports": [],
       "inputs": {},
       "bytes": 50762
     },
-    "dist/prod/vidply.YouTubeRenderer-K7MNHOJY.min.js": {
+    "dist/prod/vidply.YouTubeRenderer-TVO4RLFQ.min.js": {
       "imports": [
         {
           "path": "dist/prod/vidply.chunk-646P7LEA.min.js",
@@ -1460,13 +1460,13 @@
       },
       "bytes": 27633
     },
-    "dist/prod/vidply.VimeoRenderer-TZ75T7UQ.min.js.map": {
+    "dist/prod/vidply.VimeoRenderer-DH57XIOO.min.js.map": {
       "imports": [],
       "exports": [],
       "inputs": {},
-      "bytes": 23997
+      "bytes": 24547
     },
-    "dist/prod/vidply.VimeoRenderer-TZ75T7UQ.min.js": {
+    "dist/prod/vidply.VimeoRenderer-DH57XIOO.min.js": {
       "imports": [
         {
           "path": "dist/prod/vidply.chunk-646P7LEA.min.js",
@@ -1497,10 +1497,10 @@
           "bytesInOutput": 576
         },
         "src/renderers/VimeoRenderer.ts": {
-          "bytesInOutput": 11010
+          "bytesInOutput": 11278
         }
       },
-      "bytes": 12577
+      "bytes": 12845
     },
     "dist/prod/vidply.chunk-646P7LEA.min.js.map": {
       "imports": [],
@@ -1528,13 +1528,13 @@
       },
       "bytes": 1966
     },
-    "dist/prod/vidply.HLSRenderer-7NEHI4SY.min.js.map": {
+    "dist/prod/vidply.HLSRenderer-KWHXTRIV.min.js.map": {
       "imports": [],
       "exports": [],
       "inputs": {},
-      "bytes": 50452
+      "bytes": 50486
     },
-    "dist/prod/vidply.HLSRenderer-7NEHI4SY.min.js": {
+    "dist/prod/vidply.HLSRenderer-KWHXTRIV.min.js": {
       "imports": [
         {
           "path": "dist/prod/vidply.chunk-SYUGSSGU.min.js",
@@ -1559,18 +1559,18 @@
       "entryPoint": "src/renderers/HLSRenderer.ts",
       "inputs": {
         "src/renderers/HLSRenderer.ts": {
-          "bytesInOutput": 25565
+          "bytesInOutput": 25570
         }
       },
-      "bytes": 26036
+      "bytes": 26041
     },
-    "dist/prod/vidply.DASHRenderer-HAR6FZPT.min.js.map": {
+    "dist/prod/vidply.DASHRenderer-NYWEWOIJ.min.js.map": {
       "imports": [],
       "exports": [],
       "inputs": {},
-      "bytes": 54941
+      "bytes": 55044
     },
-    "dist/prod/vidply.DASHRenderer-HAR6FZPT.min.js": {
+    "dist/prod/vidply.DASHRenderer-NYWEWOIJ.min.js": {
       "imports": [
         {
           "path": "dist/prod/vidply.chunk-SYUGSSGU.min.js",
@@ -1587,10 +1587,10 @@
       "entryPoint": "src/renderers/DASHRenderer.ts",
       "inputs": {
         "src/renderers/DASHRenderer.ts": {
-          "bytesInOutput": 28973
+          "bytesInOutput": 28978
         }
       },
-      "bytes": 29377
+      "bytes": 29382
     },
     "dist/prod/vidply.chunk-SYUGSSGU.min.js.map": {
       "imports": [],
@@ -1618,13 +1618,13 @@
       },
       "bytes": 5023
     },
-    "dist/prod/vidply.SoundCloudRenderer-I3B4O454.min.js.map": {
+    "dist/prod/vidply.SoundCloudRenderer-BOZBKR7S.min.js.map": {
       "imports": [],
       "exports": [],
       "inputs": {},
-      "bytes": 23685
+      "bytes": 23830
     },
-    "dist/prod/vidply.SoundCloudRenderer-I3B4O454.min.js": {
+    "dist/prod/vidply.SoundCloudRenderer-BOZBKR7S.min.js": {
       "imports": [
         {
           "path": "dist/prod/vidply.chunk-Z6USZ6ZT.min.js",
@@ -1642,10 +1642,10 @@
       "entryPoint": "src/renderers/SoundCloudRenderer.ts",
       "inputs": {
         "src/renderers/SoundCloudRenderer.ts": {
-          "bytesInOutput": 12090
+          "bytesInOutput": 12172
         }
       },
-      "bytes": 12507
+      "bytes": 12589
     },
     "dist/prod/vidply.chunk-Z6USZ6ZT.min.js.map": {
       "imports": [],
@@ -1675,12 +1675,12 @@
       "imports": [],
       "exports": [],
       "inputs": {},
-      "bytes": 875247
+      "bytes": 877783
     },
     "dist/prod/vidply.esm.min.js": {
       "imports": [
         {
-          "path": "dist/prod/vidply.chunk-QTZBWEPU.min.js",
+          "path": "dist/prod/vidply.chunk-WHT4YCZT.min.js",
           "kind": "import-statement"
         },
         {
@@ -1700,15 +1700,15 @@
           "kind": "import-statement"
         },
         {
-          "path": "dist/prod/vidply.chunk-TJFILDD7.min.js",
+          "path": "dist/prod/vidply.chunk-VNL74VTM.min.js",
           "kind": "import-statement"
         },
         {
-          "path": "dist/prod/vidply.chunk-LCWBPQ6F.min.js",
+          "path": "dist/prod/vidply.chunk-XLMGIS6N.min.js",
           "kind": "import-statement"
         },
         {
-          "path": "dist/prod/vidply.chunk-FUVNDH6S.min.js",
+          "path": "dist/prod/vidply.chunk-KNUIL4O2.min.js",
           "kind": "import-statement"
         },
         {
@@ -1716,47 +1716,47 @@
           "kind": "import-statement"
         },
         {
-          "path": "dist/prod/vidply.CaptionStyleMenu-L2ZT2HPR.min.js",
+          "path": "dist/prod/vidply.CaptionStyleMenu-V2W7DW4A.min.js",
           "kind": "dynamic-import"
         },
         {
-          "path": "dist/prod/vidply.AudioDescriptionManager-PP3EKU2N.min.js",
+          "path": "dist/prod/vidply.AudioDescriptionManager-LMRD5D2J.min.js",
           "kind": "dynamic-import"
         },
         {
-          "path": "dist/prod/vidply.SignLanguageManager-4IKKO6YA.min.js",
+          "path": "dist/prod/vidply.SignLanguageManager-VXADA24H.min.js",
           "kind": "dynamic-import"
         },
         {
-          "path": "dist/prod/vidply.FloatingPlayerManager-SOC7OGCH.min.js",
+          "path": "dist/prod/vidply.FloatingPlayerManager-E2MY6U5E.min.js",
           "kind": "dynamic-import"
         },
         {
-          "path": "dist/prod/vidply.TranscriptManager-DVOPE3CO.min.js",
+          "path": "dist/prod/vidply.TranscriptManager-UKWZKXFZ.min.js",
           "kind": "dynamic-import"
         },
         {
-          "path": "dist/prod/vidply.YouTubeRenderer-K7MNHOJY.min.js",
+          "path": "dist/prod/vidply.YouTubeRenderer-TVO4RLFQ.min.js",
           "kind": "dynamic-import"
         },
         {
-          "path": "dist/prod/vidply.VimeoRenderer-TZ75T7UQ.min.js",
+          "path": "dist/prod/vidply.VimeoRenderer-DH57XIOO.min.js",
           "kind": "dynamic-import"
         },
         {
-          "path": "dist/prod/vidply.HLSRenderer-7NEHI4SY.min.js",
+          "path": "dist/prod/vidply.HLSRenderer-KWHXTRIV.min.js",
           "kind": "dynamic-import"
         },
         {
-          "path": "dist/prod/vidply.DASHRenderer-HAR6FZPT.min.js",
+          "path": "dist/prod/vidply.DASHRenderer-NYWEWOIJ.min.js",
           "kind": "dynamic-import"
         },
         {
-          "path": "dist/prod/vidply.SoundCloudRenderer-I3B4O454.min.js",
+          "path": "dist/prod/vidply.SoundCloudRenderer-BOZBKR7S.min.js",
           "kind": "dynamic-import"
         },
         {
-          "path": "dist/prod/vidply.HLSRenderer-7NEHI4SY.min.js",
+          "path": "dist/prod/vidply.HLSRenderer-KWHXTRIV.min.js",
           "kind": "dynamic-import"
         }
       ],
@@ -1783,7 +1783,7 @@
           "bytesInOutput": 2656
         },
         "src/controls/ControlBar.ts": {
-          "bytesInOutput": 151552
+          "bytesInOutput": 151557
         },
         "src/controls/KeyboardManager.ts": {
           "bytesInOutput": 11882
@@ -1810,7 +1810,7 @@
           "bytesInOutput": 7729
         },
         "src/core/ResponsiveManager.ts": {
-          "bytesInOutput": 5781
+          "bytesInOutput": 5995
         },
         "src/core/LiveStreamManager.ts": {
           "bytesInOutput": 10656
@@ -1831,10 +1831,10 @@
           "bytesInOutput": 10332
         },
         "src/core/Player.ts": {
-          "bytesInOutput": 116989
+          "bytesInOutput": 117630
         },
         "src/features/PlaylistManager.ts": {
-          "bytesInOutput": 74749
+          "bytesInOutput": 74794
         },
         "src/utils/InlineOptions.ts": {
           "bytesInOutput": 3134
@@ -1843,18 +1843,18 @@
           "bytesInOutput": 6153
         }
       },
-      "bytes": 462154
+      "bytes": 463059
     },
-    "dist/prod/vidply.chunk-QTZBWEPU.min.js.map": {
+    "dist/prod/vidply.chunk-WHT4YCZT.min.js.map": {
       "imports": [],
       "exports": [],
       "inputs": {},
       "bytes": 4155
     },
-    "dist/prod/vidply.chunk-QTZBWEPU.min.js": {
+    "dist/prod/vidply.chunk-WHT4YCZT.min.js": {
       "imports": [
         {
-          "path": "dist/prod/vidply.chunk-FUVNDH6S.min.js",
+          "path": "dist/prod/vidply.chunk-KNUIL4O2.min.js",
           "kind": "import-statement"
         }
       ],
@@ -1991,20 +1991,20 @@
       },
       "bytes": 13508
     },
-    "dist/prod/vidply.CaptionStyleMenu-L2ZT2HPR.min.js.map": {
+    "dist/prod/vidply.CaptionStyleMenu-V2W7DW4A.min.js.map": {
       "imports": [],
       "exports": [],
       "inputs": {},
       "bytes": 15731
     },
-    "dist/prod/vidply.CaptionStyleMenu-L2ZT2HPR.min.js": {
+    "dist/prod/vidply.CaptionStyleMenu-V2W7DW4A.min.js": {
       "imports": [
         {
           "path": "dist/prod/vidply.chunk-UPJ4UMLY.min.js",
           "kind": "import-statement"
         },
         {
-          "path": "dist/prod/vidply.chunk-FUVNDH6S.min.js",
+          "path": "dist/prod/vidply.chunk-KNUIL4O2.min.js",
           "kind": "import-statement"
         }
       ],
@@ -2087,24 +2087,24 @@
       },
       "bytes": 11491
     },
-    "dist/prod/vidply.AudioDescriptionManager-PP3EKU2N.min.js.map": {
+    "dist/prod/vidply.AudioDescriptionManager-LMRD5D2J.min.js.map": {
       "imports": [],
       "exports": [],
       "inputs": {},
-      "bytes": 52677
+      "bytes": 52760
     },
-    "dist/prod/vidply.AudioDescriptionManager-PP3EKU2N.min.js": {
+    "dist/prod/vidply.AudioDescriptionManager-LMRD5D2J.min.js": {
       "imports": [
         {
-          "path": "dist/prod/vidply.chunk-TJFILDD7.min.js",
+          "path": "dist/prod/vidply.chunk-VNL74VTM.min.js",
           "kind": "import-statement"
         },
         {
-          "path": "dist/prod/vidply.chunk-LCWBPQ6F.min.js",
+          "path": "dist/prod/vidply.chunk-XLMGIS6N.min.js",
           "kind": "import-statement"
         },
         {
-          "path": "dist/prod/vidply.chunk-FUVNDH6S.min.js",
+          "path": "dist/prod/vidply.chunk-KNUIL4O2.min.js",
           "kind": "import-statement"
         },
         {
@@ -2121,25 +2121,25 @@
           "bytesInOutput": 5196
         },
         "src/core/AudioDescriptionManager.ts": {
-          "bytesInOutput": 23365
+          "bytesInOutput": 23347
         }
       },
-      "bytes": 29005
+      "bytes": 28987
     },
-    "dist/prod/vidply.chunk-TJFILDD7.min.js.map": {
+    "dist/prod/vidply.chunk-VNL74VTM.min.js.map": {
       "imports": [],
       "exports": [],
       "inputs": {},
-      "bytes": 41480
+      "bytes": 41508
     },
-    "dist/prod/vidply.chunk-TJFILDD7.min.js": {
+    "dist/prod/vidply.chunk-VNL74VTM.min.js": {
       "imports": [
         {
-          "path": "dist/prod/vidply.chunk-LCWBPQ6F.min.js",
+          "path": "dist/prod/vidply.chunk-XLMGIS6N.min.js",
           "kind": "import-statement"
         },
         {
-          "path": "dist/prod/vidply.chunk-FUVNDH6S.min.js",
+          "path": "dist/prod/vidply.chunk-KNUIL4O2.min.js",
           "kind": "import-statement"
         },
         {
@@ -2157,16 +2157,16 @@
       },
       "bytes": 22185
     },
-    "dist/prod/vidply.chunk-LCWBPQ6F.min.js.map": {
+    "dist/prod/vidply.chunk-XLMGIS6N.min.js.map": {
       "imports": [],
       "exports": [],
       "inputs": {},
-      "bytes": 17371
+      "bytes": 17485
     },
-    "dist/prod/vidply.chunk-LCWBPQ6F.min.js": {
+    "dist/prod/vidply.chunk-XLMGIS6N.min.js": {
       "imports": [
         {
-          "path": "dist/prod/vidply.chunk-FUVNDH6S.min.js",
+          "path": "dist/prod/vidply.chunk-KNUIL4O2.min.js",
           "kind": "import-statement"
         }
       ],
@@ -2184,13 +2184,13 @@
       },
       "bytes": 8526
     },
-    "dist/prod/vidply.chunk-FUVNDH6S.min.js.map": {
+    "dist/prod/vidply.chunk-KNUIL4O2.min.js.map": {
       "imports": [],
       "exports": [],
       "inputs": {},
-      "bytes": 46649
+      "bytes": 46760
     },
-    "dist/prod/vidply.chunk-FUVNDH6S.min.js": {
+    "dist/prod/vidply.chunk-KNUIL4O2.min.js": {
       "imports": [
         {
           "path": "dist/prod/vidply.de-2K4JTGSL.min.js",
