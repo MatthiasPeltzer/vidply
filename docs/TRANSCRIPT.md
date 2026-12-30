@@ -512,7 +512,7 @@ const player = new Player('#video', {
 See working examples:
 
 - `demo/demo.html` - Basic transcript usage
-- `demo/sign-language-demo.html` - Transcript with sign language video
+- `demo/single-player-video.html` - Transcript with sign language video
 
 ---
 

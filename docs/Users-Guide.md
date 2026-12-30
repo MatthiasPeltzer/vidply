@@ -252,16 +252,18 @@ Conclusion
 ```html
 <video
   data-vidply
-  data-vidply-autoplay="false"
-  data-vidply-loop="false"
-  data-vidply-muted="false"
-  data-vidply-volume="0.8"
-  data-vidply-language="en"
-  data-vidply-keyboard="true"
-  data-vidply-responsive="true"
+  data-autoplay="false"
+  data-loop="false"
+  data-muted="false"
+  data-language="en"
+  data-keyboard="true"
+  data-responsive="true"
+  data-vidply-options='{"volume": 0.8}'
   src="video.mp4"
 ></video>
 ```
+
+Options without their own data attribute, such as `volume`, go into `data-vidply-options` as JSON.
 
 ### Via JavaScript
 
@@ -316,8 +318,8 @@ const player = new Player('#my-video', {
 
 | Option                                   | Type   | Default    | Description                                                                         |
 | ---------------------------------------- | ------ | ---------- | ----------------------------------------------------------------------------------- |
-| `width`                                  | number | 800        | Player width                                                                        |
-| `height`                                 | number | 450        | Player height                                                                       |
+| `width`                                  | number | null       | Player width                                                                        |
+| `height`                                 | number | null       | Player height                                                                       |
 | `poster`                                 | string | null       | Poster image URL                                                                    |
 | `responsive`                             | bool   | true       | Responsive sizing                                                                   |
 | `autoplay`                               | bool   | false      | Auto-start playback                                                                 |
@@ -349,8 +351,7 @@ Show an opt-in download button in the control bar:
 ```html
 <video
   data-vidply
-  data-vidply-download-button="true"
-  data-vidply-download-url="/files/lecture.mp4"
+  data-vidply-options='{"downloadButton": true, "downloadUrl": "/files/lecture.mp4"}'
   src="/streams/lecture/manifest.mpd"
 ></video>
 ```
@@ -433,13 +434,20 @@ const player = new Player('#video', {
 
 A centered loading spinner appears automatically while the media is buffering (`waiting` / `seeking` / initial `loadstart`) and disappears on `canplay` / `playing`. It works for HTML5, HLS and DASH renderers and respects `prefers-reduced-motion`.
 
-You can theme it via CSS variables:
+Style it through its class. `--vidply-z-buffering` sets the stacking order:
 
 ```css
 .vidply-player {
-  --vidply-spinner-color: #ffffff;
-  --vidply-spinner-size: 56px;
-  --vidply-z-buffering: 1; /* sits below the play overlay */
+  --vidply-z-buffering: 3; /* Default: above the play overlay (2) */
+}
+
+.vidply-player .vidply-loading {
+  width: 56px;
+  height: 56px;
+}
+
+.vidply-player .vidply-loading::after {
+  border-top-color: #ffffff;
 }
 ```
 
@@ -532,7 +540,7 @@ The container exposes a `.vidply-buffering` class while loading, which you can u
 ```javascript
 playlist.next(); // Next track
 playlist.previous(); // Previous track
-playlist.goToTrack(2); // Jump to track index
+playlist.play(2); // Jump to a track (zero-based index)
 playlist.hasNext(); // Check if next exists
 playlist.hasPrevious(); // Check if previous exists
 ```
@@ -660,11 +668,14 @@ const player = new Player('#my-video', {
 ### CSS Variables
 
 ```css
-.vidply-player {
+/* Load after vidply.min.css */
+:root {
   /* Colors */
-  --vidply-primary-color: #3b82f6;
-  --vidply-background: rgba(0, 0, 0, 0.8);
-  --vidply-text-color: #ffffff;
+  --vidply-primary: #1d4ed8;
+  --vidply-primary-rgb: 29, 78, 216; /* Same color, used for transparent shades */
+  --vidply-primary-light: #93c5fd; /* Focus outlines and highlights */
+  --vidply-bg-menu: rgb(20 20 20 / 98%);
+  --vidply-text-primary: #ffffff;
 
   /* Sizing */
   --vidply-button-size: 40px;
@@ -681,8 +692,8 @@ const player = new Player('#my-video', {
   --vidply-radius-lg: 12px;
 
   /* Transitions */
-  --vidply-transition-fast: 150ms;
-  --vidply-transition-normal: 300ms;
+  --vidply-transition-fast: all 0.1s ease;
+  --vidply-transition-normal: all 0.15s ease;
 }
 ```
 
@@ -702,7 +713,7 @@ const player = new Player('#my-video', {
 }
 
 .vidply-button:focus {
-  outline: 2px solid var(--vidply-primary-color);
+  outline: 2px solid var(--vidply-primary-light);
   outline-offset: 2px;
 }
 ```

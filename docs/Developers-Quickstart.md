@@ -196,16 +196,18 @@ User Action → KeyboardManager/ControlBar → Player → Renderer → DOM
 ### Renderer Selection
 
 ```typescript
-// src/core/Player.ts
-selectRenderer(src: string): RendererCtor {
-  if (isYouTubeUrl(src)) return YouTubeRenderer;
-  if (isVimeoUrl(src)) return VimeoRenderer;
-  if (src.includes('soundcloud.com')) return SoundCloudRenderer;
-  if (isHLSUrl(src)) return HLSRenderer;   // hls.js (or native HLS on iOS/iPadOS)
-  if (isDASHUrl(src)) return DASHRenderer;
-  return HTML5Renderer;
+// src/utils/RendererType.ts (shortened)
+export function classifyRendererType(src: string): RendererType {
+  if (src.includes('youtube.com') || src.includes('youtu.be')) return 'youtube';
+  if (src.includes('vimeo.com')) return 'vimeo';
+  if (src.includes('.m3u8')) return 'hls'; // hls.js (or native HLS on iOS/iPadOS)
+  if (src.includes('.mpd')) return 'dash';
+  if (src.includes('soundcloud.com')) return 'soundcloud';
+  return 'html5';
 }
 ```
+
+`Player._detectRendererClass()` then imports the matching renderer on demand. Only `HTML5Renderer` is part of the main bundle.
 
 > The HLS renderer self-decides whether to use `hls.js` (Chrome / Firefox / Edge / desktop Safari) or the native `<video>` HLS support (iOS / iPadOS where MSE is unavailable). On the native path it bridges the browser's `TextTrack` API into VidPly's caption / transcript / quality UI so feature parity is preserved.
 
@@ -222,7 +224,7 @@ createMyButton(): HTMLButtonElement {
   const button = document.createElement('button');
   button.className = 'vidply-button vidply-my-button';
   button.setAttribute('aria-label', i18n.t('player.myButton'));
-  button.innerHTML = Icons.myIcon;
+  button.appendChild(createIconElement('myIcon'));
   button.addEventListener('click', () => this.player.myAction());
   return button;
 }
@@ -231,10 +233,10 @@ createMyButton(): HTMLButtonElement {
 2. **Add icon** (`src/icons/Icons.ts`):
 
 ```typescript
-export const Icons = {
+const iconPaths: Record<string, string> = {
   // ...existing icons
-  myIcon: `<svg>...</svg>`
-} as const;
+  myIcon: `<path d="..."/>` // Content of a 24 × 24 SVG, without the <svg> element
+};
 ```
 
 3. **Add translation** (`src/i18n/languages/en.ts`):
@@ -272,7 +274,7 @@ export class MyRenderer {
   async load(src: string): Promise<void> {
     /* ... */
   }
-  play(): void {
+  play(): void | Promise<void> {
     /* ... */
   }
   pause(): void {
@@ -299,10 +301,14 @@ export class MyRenderer {
 2. **Register in Player**:
 
 ```typescript
-import { MyRenderer } from '../renderers/MyRenderer';
+// src/utils/RendererType.ts: extend RendererType and classifyRendererType()
+if (src.includes('myservice.example')) return 'myservice';
 
-// In selectRenderer()
-if (isMyServiceUrl(src)) return MyRenderer;
+// src/core/Player.ts: add a case in _detectRendererClass()
+case 'myservice': {
+  const module = (await import('../renderers/MyRenderer.js')) as RendererModule;
+  return (module.MyRenderer ?? module.default) as RendererCtor;
+}
 ```
 
 ### New Language
@@ -343,9 +349,11 @@ export const translations = {
 ```css
 :root {
   /* Colors */
-  --vidply-primary-color: #3b82f6;
-  --vidply-background: rgba(0, 0, 0, 0.8);
-  --vidply-text-color: #ffffff;
+  --vidply-primary: #1d4ed8;
+  --vidply-primary-rgb: 29, 78, 216; /* Same color, used for transparent shades */
+  --vidply-primary-light: #93c5fd; /* Focus outlines and highlights */
+  --vidply-bg-menu: rgb(20 20 20 / 98%);
+  --vidply-text-primary: #ffffff;
 
   /* Sizing */
   --vidply-button-size: 40px;
@@ -358,21 +366,21 @@ export const translations = {
 }
 ```
 
-### BEM Naming
+### Class Names
+
+Class names are flat and hyphenated, and start with `vidply-`. States are separate classes on the same element.
 
 ```css
 .vidply-player {
-} /* Block */
-.vidply-player--fullscreen {
-} /* Modifier */
+} /* Component */
+.vidply-player.vidply-fullscreen {
+} /* State */
 .vidply-controls {
-} /* Block */
-.vidply-controls__left {
-} /* Element */
-.vidply-button {
-} /* Block */
-.vidply-button--active {
-} /* Modifier */
+} /* Component */
+.vidply-controls-left {
+} /* Part of the component */
+.vidply-playlist-item-active {
+} /* State of a part */
 ```
 
 ### Accessibility
@@ -387,7 +395,7 @@ export const translations = {
 
 /* Focus visible */
 .vidply-button:focus-visible {
-  outline: 2px solid var(--vidply-primary-color);
+  outline: 2px solid var(--vidply-primary-light);
   outline-offset: 2px;
 }
 
@@ -575,7 +583,7 @@ API; these executable options are ignored in `data-vidply-options`. See
 ### Code Style
 
 - Strict TypeScript (`strict: true`, `noImplicitAny`, `strictNullChecks`)
-- BEM CSS naming
+- Flat CSS class names with the `vidply-` prefix
 - Meaningful variable names
 - Comment non-obvious intent (not _what_ the code does)
 - Include ARIA attributes on every interactive element

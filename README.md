@@ -334,8 +334,7 @@ Enable the download button and (optionally) provide a custom URL:
 ```html
 <video
   data-vidply
-  data-vidply-download-button="true"
-  data-vidply-download-url="/files/lecture.mp4"
+  data-vidply-options='{"downloadButton": true, "downloadUrl": "/files/lecture.mp4"}'
   src="/streams/lecture/manifest.mpd"
 ></video>
 ```
@@ -756,7 +755,7 @@ playlist.loadPlaylist([
 // Control playlist
 playlist.next(); // Go to next track
 playlist.previous(); // Go to previous track
-playlist.goToTrack(2); // Jump to specific track
+playlist.play(2); // Jump to a specific track (zero-based index)
 playlist.hasNext(); // Check if next track exists
 playlist.hasPrevious(); // Check if previous track exists
 
@@ -836,12 +835,14 @@ player.destroy(); // Remove player and cleanup
 VidPly provides extensive CSS variables for easy customization:
 
 ```css
-/* Override default colors and sizing */
-.vidply-player {
+/* Override default colors and sizing (load after vidply.min.css) */
+:root {
   /* Colors */
-  --vidply-primary-color: #3b82f6;
-  --vidply-background: rgba(0, 0, 0, 0.8);
-  --vidply-text-color: #ffffff;
+  --vidply-primary: #1d4ed8;
+  --vidply-primary-rgb: 29, 78, 216; /* Same color, used for transparent shades */
+  --vidply-primary-light: #93c5fd; /* Focus outlines and highlights */
+  --vidply-bg-menu: rgb(20 20 20 / 98%);
+  --vidply-text-primary: #ffffff;
 
   /* Sizing */
   --vidply-button-size: 40px;
@@ -858,8 +859,8 @@ VidPly provides extensive CSS variables for easy customization:
   --vidply-radius-lg: 12px;
 
   /* Transitions */
-  --vidply-transition-fast: 150ms;
-  --vidply-transition-normal: 300ms;
+  --vidply-transition-fast: all 0.1s ease;
+  --vidply-transition-normal: all 0.15s ease;
 }
 
 /* Custom progress bar */

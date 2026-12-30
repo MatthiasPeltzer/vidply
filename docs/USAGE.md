@@ -66,12 +66,14 @@ const player = new Player('#video', {
 ```javascript
 const player = new Player('#video', {
   keyboardShortcuts: {
-    'play-pause': ['Space', 'Enter'],
+    'play-pause': [' ', 'Enter'],
     'seek-forward': ['d'],
     'seek-backward': ['a']
   }
 });
 ```
+
+Keys are `KeyboardEvent.key` values, so the space bar is `' '`. Your object replaces the default shortcuts completely: list every action you want to keep.
 
 ### Loop Video
 
@@ -302,8 +304,7 @@ Show a download button in the control bar so visitors can save the media file:
 ```html
 <video
   data-vidply
-  data-vidply-download-button="true"
-  data-vidply-download-url="/files/video.mp4"
+  data-vidply-options='{"downloadButton": true, "downloadUrl": "/files/video.mp4"}'
   src="/streams/video/manifest.mpd"
 ></video>
 ```
@@ -356,12 +357,16 @@ Notes:
 
 A centered loading spinner appears automatically while the player is buffering (`waiting`, `seeking`, initial `loadstart`) and disappears on `canplay` / `playing`. It is enabled for HTML5, HLS and DASH renderers and respects `prefers-reduced-motion`.
 
-You can theme it via CSS variables:
+Style it through its class:
 
 ```css
-.vidply-player {
-  --vidply-spinner-color: #ffffff;
-  --vidply-spinner-size: 56px;
+.vidply-player .vidply-loading {
+  width: 56px;
+  height: 56px;
+}
+
+.vidply-player .vidply-loading::after {
+  border-top-color: #ffffff;
 }
 ```
 
@@ -599,7 +604,7 @@ The sign language video includes a settings menu (⚙️ icon) with the followin
 
 #### Main view mode
 
-When `signLanguageDisplayMode` is `main` (or the user picks main view in `both` mode), the sign file replaces the programme source in the main frame (like audio description swap). Use `noAspectRatio` when the sign recording has a different aspect ratio. Demo: `demo/single-player-video-sign-main.html`.
+When `signLanguageDisplayMode` is `main` (or the user picks main view in `both` mode), the sign file replaces the programme source in the main frame (like audio description swap). Demo: `demo/single-player-video-sign-main.html`.
 
 ### Audio Description
 
@@ -692,7 +697,7 @@ player.on('audiodescriptioncueend', ({ time, text }) => {
 });
 ```
 
-**HTML data attributes** (camelCase in `data-vidply-*`):
+**HTML data attributes**:
 
 - `data-audio-description-src`
 - `data-audio-description-button`
@@ -875,7 +880,7 @@ const player = new Player('#video', {
 The player automatically adapts to high contrast mode. Test with:
 
 - Windows: Settings > Accessibility > Contrast themes
-- CSS: `@media (prefers-contrast: high)`
+- CSS: `@media (forced-colors: active)`
 
 ### 5. Reduced Motion
 
@@ -920,15 +925,12 @@ Notes:
 - With `deferLoad: true`, VidPly does not call `media.load()` during init (and HLS/DASH will not start loading) until the user starts playback.
 - Browsers may still perform small requests depending on `preload` and their buffering strategy.
 
-### 3. Responsive Images for Poster
+### 3. Poster Image
+
+VidPly uses a single poster image. Provide one that is sharp at the largest player size and compress it well:
 
 ```html
-<video
-  data-vidply
-  poster="poster-small.jpg"
-  data-poster-medium="poster-medium.jpg"
-  data-poster-large="poster-large.jpg"
-></video>
+<video data-vidply poster="poster.jpg" src="video.mp4"></video>
 ```
 
 ## Troubleshooting
@@ -1017,11 +1019,12 @@ videoElement.playbackRate = 2;
 
 ## Browser Console Commands
 
-When debug mode is enabled, you can control the player from the browser console:
+You can control a player from the browser console through the static `Player.instances` array:
 
 ```javascript
-// Find player instance
-const player = document.querySelector('.vidply-player')._vidply;
+// Use the same module URL as your page. With the legacy build, use VidPly.Player instead.
+const { Player } = await import('/dist/prod/vidply.esm.min.js');
+const player = Player.instances[0];
 
 // Control playback
 player.play();

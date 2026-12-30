@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- Corrected documentation examples that had no effect: download button and player data attributes, CSS variables, spinner styling, playlist methods, keyboard shortcut options and console access.
+- Updated the developer guide to the current renderer selection, icon helper and CSS class names.
+
 ## [1.2.34] - 2026-12-29
 
 ### Changed

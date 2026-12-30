@@ -169,12 +169,12 @@ playlist.loadPlaylist([
 
 - `items` (Array): Array of track objects (see Track Object Structure above)
 
-### addItem(item)
+### addTrack(track)
 
 Add a single track to the playlist.
 
 ```javascript
-playlist.addItem({
+playlist.addTrack({
   src: 'track3.mp3',
   type: 'audio/mp3',
   title: 'Track 3'
@@ -183,7 +183,23 @@ playlist.addItem({
 
 **Parameters:**
 
-- `item` (Object): Track object (see Track Object Structure above)
+- `track` (Object): Track object (see Track Object Structure above)
+
+### removeTrack(index)
+
+Remove a track by index (0-based).
+
+```javascript
+playlist.removeTrack(0); // Remove the first track
+```
+
+### clear()
+
+Remove all tracks.
+
+```javascript
+playlist.clear();
+```
 
 ### play(index)
 
@@ -313,7 +329,7 @@ playlist.loadPlaylist(tracks);
 const playlist = new PlaylistManager(player);
 
 // Add tracks dynamically
-playlist.addItem({
+playlist.addTrack({
   src: 'new-song.mp3',
   type: 'audio/mp3',
   title: 'New Song'
@@ -744,7 +760,7 @@ Make sure `autoAdvance: true` is set in the playlist options and the media eleme
 
 ### Previous/Next Buttons Not Showing
 
-The buttons only appear when a `PlaylistManager` instance is attached to the player. Make sure you create the playlist manager before the controls are rendered, or call `player.renderControls()` after creating the playlist manager.
+The buttons only appear when a `PlaylistManager` instance is attached to the player and the playlist holds more than one track. The playlist manager adds them to an existing control bar itself.
 
 ### Playlist Panel Not Visible
 

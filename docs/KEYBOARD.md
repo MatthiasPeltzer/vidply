@@ -13,12 +13,13 @@ VidPly provides comprehensive keyboard navigation for accessibility and power us
 | <kbd>→</kbd>                                 | Seek Forward       | Skip forward 10 seconds                                |
 | <kbd>↑</kbd>                                 | Volume Up          | Increase volume by 10%                                 |
 | <kbd>↓</kbd>                                 | Volume Down        | Decrease volume by 10%                                 |
-| <kbd>C</kbd>                                 | Captions Menu      | Open captions/subtitles menu                           |
+| <kbd>C</kbd>                                 | Captions           | Toggle captions; opens a menu if there are several     |
 | <kbd>S</kbd>                                 | Speed Menu         | Open playback speed menu                               |
 | <kbd>Q</kbd>                                 | Quality Menu       | Open quality selection menu                            |
 | <kbd>J</kbd>                                 | Chapters Menu      | Open chapters menu                                     |
 | <kbd>A</kbd>                                 | Caption Style Menu | Open caption styling options                           |
 | <kbd>T</kbd>                                 | Transcript         | Toggle transcript panel                                |
+| <kbd>?</kbd>                                 | Help               | Show the keyboard shortcuts help                       |
 | <kbd>D</kbd>                                 | Drag Mode          | Toggle drag mode for transcript/sign language          |
 | <kbd>R</kbd>                                 | Resize Mode        | Toggle resize mode for transcript/sign language        |
 | <kbd>&gt;</kbd> (Shift+.)                    | Speed Up           | Increase playback speed by 0.25x                       |
@@ -80,8 +81,8 @@ keyboard input.
 
 ### Caption Controls
 
-- **Captions Menu** (<kbd>C</kbd>)  
-  Opens the captions/subtitles menu to select or disable caption tracks. The active track is auto-focused.
+- **Captions** (<kbd>C</kbd>)  
+  Turns captions on or off. With more than one caption track, it opens the captions menu instead and focuses the active track.
 
 - **Caption Style Menu** (<kbd>A</kbd>)  
   Opens the caption styling options (font size, color, background, etc.). The first style option is auto-focused.
@@ -129,19 +130,33 @@ All keyboard actions provide visual feedback:
 - All buttons have proper ARIA labels
 - Volume sliders have `aria-valuenow` attributes
 - Menu items are keyboard-navigable with proper focus management
-- State changes are announced through visual updates
+- Changes to playback, volume, captions, speed and fullscreen are announced to screen readers (turn off with `screenReaderAnnouncements: false`)
 
 ## Customization
 
-Keyboard shortcuts can be customized when initializing the player:
+Keyboard shortcuts can be customized when initializing the player. Your object replaces the default shortcuts completely, so list every action you want to keep:
 
 ```javascript
-const player = new VidPly('#player', {
+import { Player } from 'vidply';
+
+const player = new Player('#player', {
   keyboardShortcuts: {
-    'play-pause': [' ', 'p'], // Remove 'k' if desired
+    'play-pause': [' ', 'p'], // Without 'k'
+    'seek-forward': ['ArrowRight'],
+    'seek-backward': ['ArrowLeft'],
+    'volume-up': ['ArrowUp'],
+    'volume-down': ['ArrowDown'],
     mute: ['m'],
-    fullscreen: ['f']
-    // ... customize other shortcuts
+    fullscreen: ['f'],
+    captions: ['c'],
+    'caption-style-menu': ['a'],
+    'speed-up': ['>'],
+    'speed-down': ['<'],
+    'speed-menu': ['s'],
+    'quality-menu': ['q'],
+    'chapters-menu': ['j'],
+    'transcript-toggle': ['t'],
+    help: ['?']
   }
 });
 ```
@@ -149,8 +164,8 @@ const player = new VidPly('#player', {
 To disable keyboard shortcuts entirely:
 
 ```javascript
-const player = new VidPly('#player', {
-  keyboardShortcuts: false
+const player = new Player('#player', {
+  keyboard: false
 });
 ```
 

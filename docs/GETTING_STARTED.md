@@ -168,8 +168,7 @@ YouTube/Vimeo player UI instead.
 ```html
 <video
   data-vidply
-  data-vidply-download-button="true"
-  data-vidply-download-url="/files/lecture.mp4"
+  data-vidply-options='{"downloadButton": true, "downloadUrl": "/files/lecture.mp4"}'
   src="/streams/lecture/manifest.mpd"
 ></video>
 ```
@@ -387,9 +386,11 @@ Once the player is focused:
 ### Override CSS Variables
 
 ```css
-.vidply-player {
-  --vidply-primary-color: #ff0000;
-  --vidply-background: rgba(0, 0, 0, 0.9);
+/* Load after vidply.min.css */
+:root {
+  --vidply-primary: #b91c1c;
+  --vidply-primary-rgb: 185, 28, 28; /* Same color, used for transparent shades */
+  --vidply-primary-light: #fca5a5; /* Focus outlines and highlights */
 }
 ```
 
