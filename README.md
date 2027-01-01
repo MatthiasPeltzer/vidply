@@ -1007,7 +1007,7 @@ See [BUILD.md](docs/BUILD.md) for the exact targets.
 
 GNU General Public License v2.0 or later
 
-Copyright (C) 2026 Matthias Peltzer
+Copyright © 2027 Matthias Peltzer
 
 This program is free software; you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by

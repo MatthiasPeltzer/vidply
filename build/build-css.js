@@ -19,7 +19,7 @@ console.log('🎨 Building CSS...\n');
 
 const banner = `/*!
  * VidPly - Styles
- * (c) ${new Date().getFullYear()} Matthias Peltzer
+ * © ${new Date().getFullYear()} Matthias Peltzer
  * Released under GPL-2.0-or-later License
  */`;
 

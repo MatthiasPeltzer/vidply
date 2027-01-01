@@ -124,7 +124,7 @@ const bannerYear = epoch
   : process.env.VIDPLY_COPYRIGHT_YEAR || new Date().getUTCFullYear();
 const banner = `/*!
  * VidPly v${pkg.version} - Universal, Accessible Video Player
- * (c) ${bannerYear} Matthias Peltzer
+ * © ${bannerYear} Matthias Peltzer
  * Released under GPL-2.0-or-later License
  */`;
 

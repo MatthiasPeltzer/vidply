@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Corrected the SoundCloud demo description to explain that SoundCloud's provider controls are used by default.
 - Corrected documentation examples that had no effect: download button and player data attributes, CSS variables, spinner styling, playlist methods, keyboard shortcut options and console access.
 - Updated the developer guide to the current renderer selection, icon helper and CSS class names.
+- Copyright notices now read © 2027, including the header of the built files.
 
 ### Deprecated
 
