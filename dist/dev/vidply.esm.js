@@ -1,42 +1,42 @@
 /*!
- * VidPly v1.2.34 - Universal, Accessible Video Player
+ * VidPly v1.2.35 - Universal, Accessible Video Player
  * © 2027 Matthias Peltzer
  * Released under GPL-2.0-or-later License
  */
 import {
   TimeUtils
-} from "./vidply.chunk-4FEIZ4LP.js";
+} from "./vidply.chunk-WG5PAMDP.js";
 import {
   createIconElement,
   createPlayOverlay
-} from "./vidply.chunk-DNOKBPFG.js";
+} from "./vidply.chunk-JSIJR23A.js";
 import {
   PosterManager,
   captureVideoFrame,
   cssEscapeUrl,
   sanitizePosterUrl,
   toCssBackgroundImage
-} from "./vidply.chunk-XNY476GO.js";
+} from "./vidply.chunk-LRZAE42Y.js";
 import {
   focusElement,
   setContainerChildrenInert,
   trapFocusInContainer
-} from "./vidply.chunk-NNUZDYCB.js";
+} from "./vidply.chunk-OSX45JHI.js";
 import {
   HTML5Renderer
-} from "./vidply.chunk-LLJUBCEU.js";
+} from "./vidply.chunk-BY6P5EP2.js";
 import {
   CaptionManager,
   numberedRegionLabel
-} from "./vidply.chunk-YT6OVWBJ.js";
+} from "./vidply.chunk-YDSDRJJE.js";
 import {
   StorageManager,
   deepSanitize,
   isForbiddenKey
-} from "./vidply.chunk-EDWP26U2.js";
+} from "./vidply.chunk-OFIJK4FM.js";
 import {
   DOMUtils
-} from "./vidply.chunk-7N7EXVBB.js";
+} from "./vidply.chunk-WD5S5PWG.js";
 import {
   canPlayNativeHls,
   debounce,
@@ -46,7 +46,7 @@ import {
   reducedMotionScrollOptions,
   scrollIntoViewWithinScrollParent,
   throttle
-} from "./vidply.chunk-MSF2W2N2.js";
+} from "./vidply.chunk-LGFYKTPZ.js";
 
 // src/utils/EventEmitter.ts
 var EventEmitter = class {
@@ -2469,7 +2469,7 @@ var ControlBar = class {
     return button;
   }
   showCaptionStyleMenu(button) {
-    import("./vidply.CaptionStyleMenu-XPMBXTQS.js").then(({ showCaptionStyleMenu }) => showCaptionStyleMenu(this, button)).catch(
+    import("./vidply.CaptionStyleMenu-ZVYE2Z5I.js").then(({ showCaptionStyleMenu }) => showCaptionStyleMenu(this, button)).catch(
       (error) => this.player.log("Failed to load caption style menu:", error, "error")
     );
   }
@@ -5170,10 +5170,10 @@ var en = {
 
 // src/i18n/translations.ts
 var builtInLanguageLoaders = {
-  de: () => import("./vidply.de-PHF6MAAM.js"),
-  es: () => import("./vidply.es-QEFNHT26.js"),
-  fr: () => import("./vidply.fr-VEN3QYEV.js"),
-  ja: () => import("./vidply.ja-PE3IJKAC.js")
+  de: () => import("./vidply.de-VBALKAZV.js"),
+  es: () => import("./vidply.es-JUUG5RSJ.js"),
+  fr: () => import("./vidply.fr-7TPITOQ7.js"),
+  ja: () => import("./vidply.ja-76M5CCCP.js")
 };
 function getBaseTranslations() {
   return { en };
@@ -7760,21 +7760,21 @@ var SignLanguageManagerModule = null;
 var FloatingPlayerManagerModule = null;
 async function loadAudioDescriptionManager() {
   if (!AudioDescriptionManagerModule) {
-    const module = await import("./vidply.AudioDescriptionManager-5CHHBZWE.js");
+    const module = await import("./vidply.AudioDescriptionManager-NZBTSHQC.js");
     AudioDescriptionManagerModule = module.AudioDescriptionManager;
   }
   return AudioDescriptionManagerModule;
 }
 async function loadSignLanguageManager() {
   if (!SignLanguageManagerModule) {
-    const module = await import("./vidply.SignLanguageManager-GUXYHA7F.js");
+    const module = await import("./vidply.SignLanguageManager-T3Q22BRT.js");
     SignLanguageManagerModule = module.SignLanguageManager;
   }
   return SignLanguageManagerModule;
 }
 async function loadFloatingPlayerManager() {
   if (!FloatingPlayerManagerModule) {
-    const module = await import("./vidply.FloatingPlayerManager-YH6S3IHB.js");
+    const module = await import("./vidply.FloatingPlayerManager-XQF4EP2S.js");
     FloatingPlayerManagerModule = module.FloatingPlayerManager;
   }
   return FloatingPlayerManagerModule;
@@ -8532,7 +8532,7 @@ var Player = class _Player extends EventEmitter {
     return this._transcriptManagerPromise;
   }
   async createTranscriptManager() {
-    const module = await import("./vidply.TranscriptManager-OZNVRXOD.js");
+    const module = await import("./vidply.TranscriptManager-Q6Y7IWDM.js");
     const fallbackDefault = module.default;
     const Manager = module.TranscriptManager || fallbackDefault;
     if (!Manager || this._destroyed) {
@@ -9362,23 +9362,23 @@ var Player = class _Player extends EventEmitter {
   async _detectRendererClass(src) {
     switch (classifyRendererType(src)) {
       case "youtube": {
-        const module = await import("./vidply.YouTubeRenderer-YLBDS2Q5.js");
+        const module = await import("./vidply.YouTubeRenderer-Q334FY5X.js");
         return module.YouTubeRenderer ?? module.default;
       }
       case "vimeo": {
-        const module = await import("./vidply.VimeoRenderer-35DPD72C.js");
+        const module = await import("./vidply.VimeoRenderer-HM6O5VFZ.js");
         return module.VimeoRenderer ?? module.default;
       }
       case "hls": {
-        const module = await import("./vidply.HLSRenderer-5VKJYOWF.js");
+        const module = await import("./vidply.HLSRenderer-TDTJR7MG.js");
         return module.HLSRenderer ?? module.default;
       }
       case "dash": {
-        const module = await import("./vidply.DASHRenderer-NXQBGC62.js");
+        const module = await import("./vidply.DASHRenderer-7XNIGZ2E.js");
         return module.DASHRenderer ?? module.default;
       }
       case "soundcloud": {
-        const module = await import("./vidply.SoundCloudRenderer-ONBE3L2H.js");
+        const module = await import("./vidply.SoundCloudRenderer-XSWHJG72.js");
         return module.SoundCloudRenderer ?? module.default;
       }
       case "html5":
@@ -12169,7 +12169,7 @@ var PlaylistManager = class _PlaylistManager {
     }
     this.player.controlBar?.updateTrackNavigation();
     if (isIOS() && tracks.some((t) => t.src?.includes(".m3u8"))) {
-      void import("./vidply.HLSRenderer-5VKJYOWF.js");
+      void import("./vidply.HLSRenderer-TDTJR7MG.js");
     }
     if (tracks.length > 0) {
       if (this.options.autoPlayFirst) {
