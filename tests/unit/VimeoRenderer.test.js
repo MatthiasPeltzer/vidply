@@ -394,6 +394,106 @@ describe('VimeoRenderer', () => {
     });
   });
 
+  describe('iframe accessibility', () => {
+    let titles;
+
+    beforeEach(async () => {
+      titles = { 2: 'Second video' };
+      mockPlayer.i18n = { t: (key) => key };
+      mockPlayer.setEmbedChromeReproducing = vi.fn();
+      window.Vimeo = {
+        Player: class {
+          constructor(id) {
+            const iframe = document.createElement('iframe');
+            iframe.title = 'First video';
+            document.getElementById(id).appendChild(iframe);
+            this.on = vi.fn();
+            this.ready = vi.fn().mockResolvedValue(undefined);
+            this.destroy = vi.fn().mockResolvedValue(undefined);
+            this.getDuration = vi.fn().mockResolvedValue(10);
+            this.getVideoWidth = vi.fn().mockResolvedValue(16);
+            this.getVideoHeight = vi.fn().mockResolvedValue(9);
+            this.loadVideo = vi.fn(async (videoId) => {
+              this.videoId = videoId;
+            });
+            this.getVideoTitle = vi.fn(async () => {
+              const title = titles[this.videoId];
+              if (title === undefined) throw new Error('no title');
+              return title;
+            });
+          }
+        }
+      };
+      mockPlayer.currentSource = 'https://vimeo.com/1';
+    });
+
+    const iframe = () => renderer.iframe.querySelector('iframe');
+
+    it('updates the title after an in-place video change', async () => {
+      await renderer.init();
+      await renderer.loadSource('https://vimeo.com/2');
+
+      await vi.waitFor(() => expect(iframe().title).toBe('Second video'));
+    });
+
+    it('uses a generic title when the SDK has none', async () => {
+      await renderer.init();
+      await renderer.loadSource('https://vimeo.com/3');
+
+      await vi.waitFor(() => expect(iframe().title).toBe('player.vimeoPlayer'));
+    });
+
+    it('ignores the title of a video that was replaced again', async () => {
+      await renderer.init();
+      let finish;
+      renderer.vimeo.getVideoTitle.mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            finish = resolve;
+          })
+      );
+      await renderer.loadSource('https://vimeo.com/4');
+      await renderer.loadSource('https://vimeo.com/2');
+      await vi.waitFor(() => expect(iframe().title).toBe('Second video'));
+      finish('Fourth video');
+      await Promise.resolve();
+
+      expect(iframe().title).toBe('Second video');
+    });
+
+    it('keeps the iframe out of the tab order with VidPly controls', async () => {
+      await renderer.init();
+
+      expect(renderer.iframe.hasAttribute('inert')).toBe(true);
+      expect(iframe().getAttribute('tabindex')).toBe('-1');
+      expect(iframe().getAttribute('aria-hidden')).toBe('true');
+    });
+
+    it('keeps the iframe reachable with Vimeo controls', async () => {
+      mockPlayer.options.embedChrome = 'provider';
+      await renderer.init();
+
+      expect(renderer.iframe.hasAttribute('inert')).toBe(false);
+      expect(iframe().hasAttribute('tabindex')).toBe(false);
+      expect(iframe().hasAttribute('aria-hidden')).toBe(false);
+    });
+
+    it('creates no iframe when destroyed while the SDK loads', async () => {
+      let finish;
+      renderer.loadVimeoAPI = () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        });
+      const pending = renderer.init();
+      renderer.destroy();
+      finish();
+      await pending;
+
+      expect(document.querySelector('iframe')).toBeNull();
+      expect(renderer.vimeo).toBeNull();
+    });
+  });
+
   describe('initializePlayer', () => {
     it('requests Do Not Track from the Vimeo embed', async () => {
       const Player = vi.fn(() => {

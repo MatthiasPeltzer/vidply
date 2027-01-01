@@ -35,11 +35,9 @@ vi.mock('../../src/icons/Icons.js', () => ({
   })
 }));
 
-vi.mock('../../src/i18n/i18n.js', () => ({
-  i18n: {
-    t: vi.fn((key) => `translated:${key}`)
-  }
-}));
+const i18n = {
+  t: vi.fn((key) => `translated:${key}`)
+};
 
 vi.mock('../../src/utils/FocusUtils.js', () => ({
   focusElement: vi.fn((el) => el?.focus?.())
@@ -60,6 +58,7 @@ describe('MenuUtils', () => {
   describe('createMenuItem', () => {
     it('should create a button element', () => {
       const item = createMenuItem({
+        i18n,
         classPrefix: 'vidply',
         itemClass: 'menu-item',
         label: 'Test Label'
@@ -70,6 +69,7 @@ describe('MenuUtils', () => {
 
     it('should set button type attribute', () => {
       const item = createMenuItem({
+        i18n,
         classPrefix: 'vidply',
         itemClass: 'menu-item',
         label: 'Test'
@@ -80,6 +80,7 @@ describe('MenuUtils', () => {
 
     it('should set tabindex to -1', () => {
       const item = createMenuItem({
+        i18n,
         classPrefix: 'vidply',
         itemClass: 'menu-item',
         label: 'Test'
@@ -90,6 +91,7 @@ describe('MenuUtils', () => {
 
     it('should apply item class', () => {
       const item = createMenuItem({
+        i18n,
         classPrefix: 'vidply',
         itemClass: 'my-menu-item',
         label: 'Test'
@@ -100,6 +102,7 @@ describe('MenuUtils', () => {
 
     it('should add icon when provided', () => {
       const item = createMenuItem({
+        i18n,
         classPrefix: 'vidply',
         itemClass: 'menu-item',
         icon: 'settings',
@@ -112,6 +115,7 @@ describe('MenuUtils', () => {
 
     it('should not add icon when not provided', () => {
       const item = createMenuItem({
+        i18n,
         classPrefix: 'vidply',
         itemClass: 'menu-item',
         label: 'Test'
@@ -122,6 +126,7 @@ describe('MenuUtils', () => {
 
     it('should add text span with label', () => {
       const item = createMenuItem({
+        i18n,
         classPrefix: 'vidply',
         itemClass: 'menu-item',
         label: 'My Label'
@@ -134,6 +139,7 @@ describe('MenuUtils', () => {
 
     it('should translate i18n keys for label', () => {
       const item = createMenuItem({
+        i18n,
         classPrefix: 'vidply',
         itemClass: 'menu-item',
         label: 'settings.title'
@@ -145,6 +151,7 @@ describe('MenuUtils', () => {
 
     it('should set aria-label from label', () => {
       const item = createMenuItem({
+        i18n,
         classPrefix: 'vidply',
         itemClass: 'menu-item',
         label: 'Test Label'
@@ -155,6 +162,7 @@ describe('MenuUtils', () => {
 
     it('should use custom ariaLabel when provided', () => {
       const item = createMenuItem({
+        i18n,
         classPrefix: 'vidply',
         itemClass: 'menu-item',
         label: 'Label',
@@ -167,6 +175,7 @@ describe('MenuUtils', () => {
     it('should attach click handler', () => {
       const onClick = vi.fn();
       const item = createMenuItem({
+        i18n,
         classPrefix: 'vidply',
         itemClass: 'menu-item',
         label: 'Test',
@@ -179,6 +188,7 @@ describe('MenuUtils', () => {
 
     it('should add text class when hasTextClass is true', () => {
       const item = createMenuItem({
+        i18n,
         classPrefix: 'vidply',
         itemClass: 'menu-item',
         label: 'Test',

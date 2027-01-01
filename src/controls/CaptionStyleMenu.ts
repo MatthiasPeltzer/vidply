@@ -8,7 +8,6 @@
  */
 
 import { DOMUtils } from '../utils/DOMUtils.js';
-import { i18n } from '../i18n/i18n.js';
 import { focusFirstElement, trapFocusInContainer } from '../utils/FocusUtils.js';
 import type { ControlBar } from './ControlBar.js';
 import type { Player } from '../core/Player.js';
@@ -222,7 +221,7 @@ export function showCaptionStyleMenu(controlBar: ControlBar, button: HTMLElement
     }
   });
   const visuallyHiddenLabel = DOMUtils.createElement('h2', {
-    textContent: i18n.t('player.captionStyling'),
+    textContent: player.i18n.t('player.captionStyling'),
     attributes: { id: menuLabelId, class: `${player.options.classPrefix}-sr-only` }
   });
   menu.appendChild(visuallyHiddenLabel);
@@ -237,7 +236,7 @@ export function showCaptionStyleMenu(controlBar: ControlBar, button: HTMLElement
     // Show "No captions available" message
     const noTracksItem = DOMUtils.createElement('div', {
       className: `${player.options.classPrefix}-menu-item`,
-      textContent: i18n.t('player.noCaptions'),
+      textContent: player.i18n.t('player.noCaptions'),
       attributes: {
         role: 'status'
       },
@@ -261,33 +260,37 @@ export function showCaptionStyleMenu(controlBar: ControlBar, button: HTMLElement
 
   // Font Size
   menu.appendChild(
-    createStyleControl(player, i18n.t('styleLabels.fontSize'), 'captionsFontSize', [
-      { label: i18n.t('fontSizes.small'), value: '87.5%' },
-      { label: i18n.t('fontSizes.normal'), value: '100%' },
-      { label: i18n.t('fontSizes.large'), value: '125%' },
-      { label: i18n.t('fontSizes.xlarge'), value: '150%' }
+    createStyleControl(player, player.i18n.t('styleLabels.fontSize'), 'captionsFontSize', [
+      { label: player.i18n.t('fontSizes.small'), value: '87.5%' },
+      { label: player.i18n.t('fontSizes.normal'), value: '100%' },
+      { label: player.i18n.t('fontSizes.large'), value: '125%' },
+      { label: player.i18n.t('fontSizes.xlarge'), value: '150%' }
     ])
   );
 
   // Font Family
   menu.appendChild(
-    createStyleControl(player, i18n.t('styleLabels.font'), 'captionsFontFamily', [
-      { label: i18n.t('fontFamilies.sansSerif'), value: 'sans-serif' },
-      { label: i18n.t('fontFamilies.serif'), value: 'serif' },
-      { label: i18n.t('fontFamilies.monospace'), value: 'monospace' }
+    createStyleControl(player, player.i18n.t('styleLabels.font'), 'captionsFontFamily', [
+      { label: player.i18n.t('fontFamilies.sansSerif'), value: 'sans-serif' },
+      { label: player.i18n.t('fontFamilies.serif'), value: 'serif' },
+      { label: player.i18n.t('fontFamilies.monospace'), value: 'monospace' }
     ])
   );
 
   // Text Color
-  menu.appendChild(createColorControl(player, i18n.t('styleLabels.textColor'), 'captionsColor'));
+  menu.appendChild(
+    createColorControl(player, player.i18n.t('styleLabels.textColor'), 'captionsColor')
+  );
 
   // Background Color
   menu.appendChild(
-    createColorControl(player, i18n.t('styleLabels.background'), 'captionsBackgroundColor')
+    createColorControl(player, player.i18n.t('styleLabels.background'), 'captionsBackgroundColor')
   );
 
   // Opacity
-  menu.appendChild(createOpacityControl(player, i18n.t('styleLabels.opacity'), 'captionsOpacity'));
+  menu.appendChild(
+    createOpacityControl(player, player.i18n.t('styleLabels.opacity'), 'captionsOpacity')
+  );
 
   menu.style.visibility = 'hidden';
   menu.style.display = 'block';

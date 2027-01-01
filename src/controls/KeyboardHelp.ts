@@ -9,7 +9,6 @@
 
 import { DOMUtils } from '../utils/DOMUtils.js';
 import { createIconElement } from '../icons/Icons.js';
-import { i18n } from '../i18n/i18n.js';
 import { setContainerChildrenInert, trapFocusInContainer } from '../utils/FocusUtils.js';
 import type { Player } from '../core/Player.js';
 import type { KeyboardShortcuts } from '../types/options.js';
@@ -83,7 +82,7 @@ export class KeyboardHelp {
   private formatKey(key: string): string {
     switch (key) {
       case ' ':
-        return i18n.t('help.keys.space');
+        return this.player.i18n.t('help.keys.space');
       case 'ArrowUp':
         return '\u2191';
       case 'ArrowDown':
@@ -121,7 +120,7 @@ export class KeyboardHelp {
     });
 
     const title = DOMUtils.createElement('h2', {
-      textContent: i18n.t('help.title'),
+      textContent: this.player.i18n.t('help.title'),
       attributes: { id: titleId }
     });
 
@@ -129,7 +128,7 @@ export class KeyboardHelp {
       className: `${this.prefix}-button ${this.prefix}-settings-close`,
       attributes: {
         type: 'button',
-        'aria-label': i18n.t('help.close')
+        'aria-label': this.player.i18n.t('help.close')
       }
     });
     closeButton.appendChild(createIconElement('close'));
@@ -204,9 +203,9 @@ export class KeyboardHelp {
 
   private getActionLabel(action: keyof KeyboardShortcuts): string {
     if (this.player.state?.isLive && action === 'seek-forward') {
-      return i18n.t('help.actions.seek-forward-live');
+      return this.player.i18n.t('help.actions.seek-forward-live');
     }
-    return i18n.t(`help.actions.${action}`);
+    return this.player.i18n.t(`help.actions.${action}`);
   }
 
   private buildLiveControlsSection(): HTMLElement | null {
@@ -224,7 +223,7 @@ export class KeyboardHelp {
     section.appendChild(
       DOMUtils.createElement('h3', {
         className: `${this.prefix}-help-live-title`,
-        textContent: i18n.t('help.liveSectionTitle')
+        textContent: this.player.i18n.t('help.liveSectionTitle')
       })
     );
 
@@ -234,30 +233,30 @@ export class KeyboardHelp {
 
     const rows: Array<{ term: string; desc: string }> = [
       {
-        term: i18n.t('help.live.skipBack'),
-        desc: i18n.t('help.live.skipBackDesc', { seconds: seekSeconds })
+        term: this.player.i18n.t('help.live.skipBack'),
+        desc: this.player.i18n.t('help.live.skipBackDesc', { seconds: seekSeconds })
       },
       {
-        term: i18n.t('help.live.skipForward'),
-        desc: i18n.t('help.live.skipForwardDesc', { seconds: seekSeconds })
+        term: this.player.i18n.t('help.live.skipForward'),
+        desc: this.player.i18n.t('help.live.skipForwardDesc', { seconds: seekSeconds })
       }
     ];
 
     if (this.player.options.goLiveButton) {
       rows.push({
-        term: i18n.t('help.live.goLive'),
-        desc: i18n.t('help.live.goLiveDesc')
+        term: this.player.i18n.t('help.live.goLive'),
+        desc: this.player.i18n.t('help.live.goLiveDesc')
       });
     }
 
     rows.push(
       {
-        term: i18n.t('help.live.progress'),
-        desc: i18n.t('help.live.progressDesc')
+        term: this.player.i18n.t('help.live.progress'),
+        desc: this.player.i18n.t('help.live.progressDesc')
       },
       {
-        term: i18n.t('help.live.liveBadge'),
-        desc: i18n.t('help.live.liveBadgeDesc')
+        term: this.player.i18n.t('help.live.liveBadge'),
+        desc: this.player.i18n.t('help.live.liveBadgeDesc')
       }
     );
 
@@ -321,7 +320,7 @@ export class KeyboardHelp {
           desc.appendChild(
             DOMUtils.createElement('span', {
               className: `${this.prefix}-help-key-sep`,
-              textContent: i18n.t('help.or')
+              textContent: this.player.i18n.t('help.or')
             })
           );
         }

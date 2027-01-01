@@ -18,6 +18,8 @@ export declare class YouTubeRenderer implements Renderer {
     private embedCaptionBridgeActive;
     private youtubeEmbedCaptionMenu;
     private youtubeEmbedCaptionTracks;
+    /** Set in destroy(); init() may still be waiting for the provider API. */
+    private destroyed;
     constructor(player: Player);
     /** origin + widget_referrer for YouTube's embed client-identity checks (iOS). */
     static embedIdentityPlayerVars(): Record<string, string>;

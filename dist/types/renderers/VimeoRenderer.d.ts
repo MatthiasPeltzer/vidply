@@ -9,11 +9,20 @@ export declare class VimeoRenderer implements Renderer {
     isReady: boolean;
     iframe: HTMLDivElement | null;
     private volumeBeforeMute;
+    /** Set in destroy(); init() may still be waiting for the provider API. */
+    private destroyed;
     constructor(player: Player);
     init(): Promise<void>;
     private clearEmbedChromeClassesOnInitFailure;
     private usesProviderChrome;
     private chromelessEmbedActive;
+    /**
+     * Chromeless mode: VidPly owns keyboard focus. Keep the cross-origin iframe
+     * out of the tab order and assistive-tech traversal.
+     */
+    private applyChromelessEmbedAccessibility;
+    /** The SDK keeps the first video's iframe title after an in-place swap. */
+    private updateIframeTitle;
     private applyChromelessIdlePoster;
     private applyVimeoThumbnailIdlePoster;
     private setVimeoIdleCover;

@@ -35,24 +35,22 @@ vi.mock('../../src/icons/Icons.js', () => ({
   })
 }));
 
-vi.mock('../../src/i18n/i18n.js', () => ({
-  i18n: {
-    t: vi.fn((key, params = {}) => {
-      const templates = {
-        'playlist.title': 'Playlist',
-        'playlist.untitled': 'Untitled',
-        'playlist.trackUntitled': `Track ${params.number || ''}`,
-        'playlist.trackOf': `${params.current || ''} of ${params.total || ''}`,
-        'playlist.by': ' by ',
-        'playlist.nowPlaying': `Now playing ${params.current || ''} of ${params.total || ''}: ${params.title || ''}${params.artist || ''}`,
-        'playlist.keyboardInstructions': 'Use arrow keys to navigate',
-        'trackInfo.descriptionShow': 'Show description',
-        'trackInfo.descriptionHide': 'Hide description'
-      };
-      return templates[key] || key;
-    })
-  }
-}));
+const i18n = {
+  t: vi.fn((key, params = {}) => {
+    const templates = {
+      'playlist.title': 'Playlist',
+      'playlist.untitled': 'Untitled',
+      'playlist.trackUntitled': `Track ${params.number || ''}`,
+      'playlist.trackOf': `${params.current || ''} of ${params.total || ''}`,
+      'playlist.by': ' by ',
+      'playlist.nowPlaying': `Now playing ${params.current || ''} of ${params.total || ''}: ${params.title || ''}${params.artist || ''}`,
+      'playlist.keyboardInstructions': 'Use arrow keys to navigate',
+      'trackInfo.descriptionShow': 'Show description',
+      'trackInfo.descriptionHide': 'Hide description'
+    };
+    return templates[key] || key;
+  })
+};
 
 vi.mock('../../src/utils/TimeUtils.js', () => ({
   TimeUtils: {
@@ -88,6 +86,7 @@ describe('PlaylistManager', () => {
     document.body.appendChild(container);
 
     mockPlayer = {
+      i18n,
       element: document.createElement('video'),
       container,
       videoWrapper: document.createElement('div'),
@@ -639,6 +638,123 @@ describe('PlaylistManager', () => {
     });
   });
 
+  describe('failed load', () => {
+    beforeEach(() => {
+      manager = new PlaylistManager(mockPlayer, { autoPlayFirst: false });
+      manager.tracks = mockTracks;
+      mockPlayer.renderer = { play: vi.fn() };
+      mockPlayer.load.mockResolvedValue(false);
+    });
+
+    const expectUnlockedWithoutPlayback = () => {
+      expect(manager.isChangingTrack).toBe(false);
+      expect(manager._pendingUserPlay).toBe(false);
+      expect(mockPlayer.renderer.play).not.toHaveBeenCalled();
+      expect(mockPlayer.emit).not.toHaveBeenCalledWith('playlisttrackchange', expect.anything());
+    };
+
+    it('play() starts nothing and unlocks the playlist', async () => {
+      await manager.play(1, true);
+
+      expectUnlockedWithoutPlayback();
+    });
+
+    it('loadTrack() starts nothing and unlocks the playlist', async () => {
+      manager._pendingUserPlay = true;
+      await manager.loadTrack(1);
+
+      expectUnlockedWithoutPlayback();
+    });
+
+    it('does not skip to the next track, unlike an error after loading', async () => {
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      const next = vi.spyOn(manager, 'next').mockImplementation(() => {});
+      mockPlayer.load.mockImplementation(async () => {
+        manager.handleTrackError(new Error('load failed'));
+        return false;
+      });
+      await manager.loadTrack(1);
+      vi.advanceTimersByTime(2000);
+      expect(next).not.toHaveBeenCalled();
+
+      manager.handleTrackError(new Error('decode error'));
+      vi.advanceTimersByTime(2000);
+      expect(next).toHaveBeenCalledTimes(1);
+    });
+
+    it('leaves the state of a newer track alone', async () => {
+      let finishFirst;
+      mockPlayer.load.mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            finishFirst = resolve;
+          })
+      );
+      mockPlayer.load.mockImplementationOnce(() => new Promise(() => {}));
+      const first = manager.play(0);
+      void manager.play(1, true);
+      finishFirst(false);
+      await first;
+
+      expect(manager.isChangingTrack).toBe(true);
+      expect(manager._pendingUserPlay).toBe(true);
+      expect(manager.currentIndex).toBe(1);
+    });
+  });
+
+  describe('recreated player', () => {
+    const videoTrack = { src: 'clip.mp4', type: 'video/mp4', title: 'Clip' };
+    const audioTrack = { src: 'song.mp3', type: 'audio/mpeg', title: 'Song' };
+    let created;
+    let loadResult;
+
+    beforeEach(() => {
+      created = [];
+      loadResult = true;
+      const host = document.createElement('div');
+      document.body.appendChild(host);
+      mockPlayer.destroy = vi.fn();
+      manager = new PlaylistManager(mockPlayer, {
+        autoPlayFirst: false,
+        recreatePlayers: true,
+        hostElement: host,
+        PlayerClass: class {
+          constructor(element) {
+            Object.assign(this, mockPlayer, {
+              element,
+              instanceId: 7,
+              state: { ...mockPlayer.state, ready: true },
+              renderer: { play: vi.fn() },
+              emit: vi.fn(),
+              load: vi.fn(async () => loadResult)
+            });
+            created.push(this);
+          }
+        }
+      });
+      manager.tracks = [videoTrack, audioTrack];
+    });
+
+    it('plays the track and renames the playlist region', async () => {
+      await manager.play(1);
+
+      expect(created).toHaveLength(1);
+      expect(created[0].renderer.play).toHaveBeenCalled();
+      expect(manager.playlistPanel.getAttribute('aria-label')).toBe('Playlist 7');
+      expect(manager.playlistPanel.hasAttribute('aria-labelledby')).toBe(false);
+    });
+
+    it('starts nothing when its load fails', async () => {
+      loadResult = false;
+      await manager.play(1, true);
+
+      expect(created[0].renderer.play).not.toHaveBeenCalled();
+      expect(created[0].emit).not.toHaveBeenCalledWith('playlisttrackchange', expect.anything());
+      expect(manager.isChangingTrack).toBe(false);
+      expect(manager._pendingUserPlay).toBe(false);
+    });
+  });
+
   describe('next', () => {
     beforeEach(() => {
       manager = new PlaylistManager(mockPlayer, { autoPlayFirst: false });
@@ -1134,8 +1250,48 @@ describe('PlaylistManager', () => {
       expect(label).toContain('3 minutes, 0 seconds');
     });
 
+    it('should name a row after its visible text, before and after an update', () => {
+      const track = {
+        src: 'track1.mp3',
+        title: 'Episode 11',
+        artist: 'Studio',
+        date: '18. Mai 2021',
+        description: 'About trees',
+        duration: 180
+      };
+      const expected = 'Episode 11. Studio. 18. Mai 2021. About trees. 3 minutes, 0 seconds';
+      const item = manager.createPlaylistItem(track, 0);
+      const button = item.querySelector('.vidply-playlist-item-button');
+      const words = (text) => text.match(/[\p{L}\p{N}]+/gu).join(' ');
+      const visible = [...button.querySelectorAll('*')]
+        .filter((el) => el.children.length === 0 && el.textContent.trim())
+        .map((el) => el.textContent)
+        .join(' ');
+
+      expect(button.getAttribute('aria-label')).toBe(expected);
+      expect(words(expected)).toContain(words(visible));
+      expect(button.querySelector('[data-duration]').dataset.duration).toBe('3:00');
+
+      manager.tracks = [track];
+      manager.playlistPanel = document.createElement('div');
+      manager.playlistPanel.append(item);
+      manager.updatePlaylistUI();
+      expect(button.getAttribute('aria-label')).toBe(expected);
+    });
+
+    it('should not double the punctuation of a description in the row label', () => {
+      const item = manager.createPlaylistItem(
+        { src: 'track1.mp3', title: 'Ready?', description: 'About trees.', duration: 180 },
+        0
+      );
+
+      expect(item.querySelector('button').getAttribute('aria-label')).toBe(
+        'Ready? About trees. 3 minutes, 0 seconds'
+      );
+    });
+
     it('should render the date in the track info panel', () => {
-      manager.trackInfoView = new TrackInfoView('vidply');
+      manager.trackInfoView = new TrackInfoView(i18n, 'vidply');
       manager.currentIndex = 0;
       manager.tracks = [{ src: 'track1.mp3', title: 'Episode 11', date: '18. Mai 2021' }];
 
@@ -1147,7 +1303,7 @@ describe('PlaylistManager', () => {
     });
 
     it('should render a long-description toggle in the track info panel', () => {
-      manager.trackInfoView = new TrackInfoView('vidply');
+      manager.trackInfoView = new TrackInfoView(i18n, 'vidply');
       manager.currentIndex = 0;
       manager.tracks = [
         { src: 'track1.mp3', title: 'Episode 11', longDescription: '<p>Notes</p>' }

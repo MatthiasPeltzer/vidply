@@ -38,11 +38,9 @@ vi.mock('../../src/icons/Icons.js', () => ({
   })
 }));
 
-vi.mock('../../src/i18n/i18n.js', () => ({
-  i18n: {
-    t: vi.fn((key) => `translated:${key}`)
-  }
-}));
+const i18n = {
+  t: vi.fn((key) => `translated:${key}`)
+};
 
 describe('WindowComponents', () => {
   beforeEach(() => {
@@ -57,6 +55,7 @@ describe('WindowComponents', () => {
   describe('createWindowHeader', () => {
     it('should create header element', () => {
       const result = createWindowHeader({
+        i18n,
         classPrefix: 'vidply',
         headerClass: 'test-header',
         titleText: 'Test Title'
@@ -68,6 +67,7 @@ describe('WindowComponents', () => {
 
     it('should set header role and aria-level', () => {
       const result = createWindowHeader({
+        i18n,
         classPrefix: 'vidply',
         headerClass: 'test-header',
         titleText: 'Test Title'
@@ -79,6 +79,7 @@ describe('WindowComponents', () => {
 
     it('should set tabindex on header', () => {
       const result = createWindowHeader({
+        i18n,
         classPrefix: 'vidply',
         headerClass: 'test-header',
         titleText: 'Test Title'
@@ -89,6 +90,7 @@ describe('WindowComponents', () => {
 
     it('should create close button', () => {
       const result = createWindowHeader({
+        i18n,
         classPrefix: 'vidply',
         headerClass: 'test-header',
         titleText: 'Test Title'
@@ -100,6 +102,7 @@ describe('WindowComponents', () => {
 
     it('should add close icon to close button', () => {
       const result = createWindowHeader({
+        i18n,
         classPrefix: 'vidply',
         headerClass: 'test-header',
         titleText: 'Test Title'
@@ -112,6 +115,7 @@ describe('WindowComponents', () => {
     it('should attach onClose handler to close button', () => {
       const onClose = vi.fn();
       const result = createWindowHeader({
+        i18n,
         classPrefix: 'vidply',
         headerClass: 'test-header',
         titleText: 'Test Title',
@@ -125,6 +129,7 @@ describe('WindowComponents', () => {
     it('should create settings button when showSettings is true', () => {
       const onSettingsClick = vi.fn();
       const result = createWindowHeader({
+        i18n,
         classPrefix: 'vidply',
         headerClass: 'test-header',
         titleText: 'Test Title',
@@ -138,6 +143,7 @@ describe('WindowComponents', () => {
 
     it('should not create settings button when showSettings is false', () => {
       const result = createWindowHeader({
+        i18n,
         classPrefix: 'vidply',
         headerClass: 'test-header',
         titleText: 'Test Title',
@@ -150,6 +156,7 @@ describe('WindowComponents', () => {
     it('should add settings icon when settings button created', () => {
       const onSettingsClick = vi.fn();
       const result = createWindowHeader({
+        i18n,
         classPrefix: 'vidply',
         headerClass: 'test-header',
         titleText: 'Test Title',
@@ -164,6 +171,7 @@ describe('WindowComponents', () => {
     it('should attach onSettingsClick handler', () => {
       const onSettingsClick = vi.fn();
       const result = createWindowHeader({
+        i18n,
         classPrefix: 'vidply',
         headerClass: 'test-header',
         titleText: 'Test Title',
@@ -177,6 +185,7 @@ describe('WindowComponents', () => {
 
     it('should create title element with text', () => {
       const result = createWindowHeader({
+        i18n,
         classPrefix: 'vidply',
         headerClass: 'test-header',
         titleText: 'My Title'
@@ -189,6 +198,7 @@ describe('WindowComponents', () => {
 
     it('should return leftSide element', () => {
       const result = createWindowHeader({
+        i18n,
         classPrefix: 'vidply',
         headerClass: 'test-header',
         titleText: 'Test Title'
@@ -203,6 +213,7 @@ describe('WindowComponents', () => {
       customElement.className = 'custom';
 
       const result = createWindowHeader({
+        i18n,
         classPrefix: 'vidply',
         headerClass: 'test-header',
         titleText: 'Test Title',
@@ -218,6 +229,7 @@ describe('WindowComponents', () => {
       customElement.className = 'custom';
 
       const result = createWindowHeader({
+        i18n,
         classPrefix: 'vidply',
         headerClass: 'test-header',
         titleText: 'Test Title',
@@ -231,6 +243,7 @@ describe('WindowComponents', () => {
   describe('createHeaderSelector', () => {
     it('should create label element', () => {
       const result = createHeaderSelector({
+        i18n,
         classPrefix: 'vidply',
         selectClass: 'test-select',
         labelText: 'settings.language',
@@ -244,6 +257,7 @@ describe('WindowComponents', () => {
 
     it('should set label for attribute', () => {
       const result = createHeaderSelector({
+        i18n,
         classPrefix: 'vidply',
         selectClass: 'test-select',
         labelText: 'settings.language',
@@ -256,6 +270,7 @@ describe('WindowComponents', () => {
 
     it('should translate label text', () => {
       const result = createHeaderSelector({
+        i18n,
         classPrefix: 'vidply',
         selectClass: 'test-select',
         labelText: 'settings.language',
@@ -268,6 +283,7 @@ describe('WindowComponents', () => {
 
     it('should create select element', () => {
       const result = createHeaderSelector({
+        i18n,
         classPrefix: 'vidply',
         selectClass: 'test-select',
         labelText: 'settings.language',
@@ -281,6 +297,7 @@ describe('WindowComponents', () => {
 
     it('should set select id', () => {
       const result = createHeaderSelector({
+        i18n,
         classPrefix: 'vidply',
         selectClass: 'test-select',
         labelText: 'settings.language',
@@ -293,6 +310,7 @@ describe('WindowComponents', () => {
 
     it('should create options from array', () => {
       const result = createHeaderSelector({
+        i18n,
         classPrefix: 'vidply',
         selectClass: 'test-select',
         labelText: 'settings.language',
@@ -313,6 +331,7 @@ describe('WindowComponents', () => {
 
     it('should set selected option', () => {
       const result = createHeaderSelector({
+        i18n,
         classPrefix: 'vidply',
         selectClass: 'test-select',
         labelText: 'settings.language',
@@ -330,6 +349,7 @@ describe('WindowComponents', () => {
     it('should attach onChange handler', () => {
       const onChange = vi.fn();
       const result = createHeaderSelector({
+        i18n,
         classPrefix: 'vidply',
         selectClass: 'test-select',
         labelText: 'settings.language',
@@ -346,6 +366,7 @@ describe('WindowComponents', () => {
   describe('createAutoscrollCheckbox', () => {
     it('should create label element', () => {
       const result = createAutoscrollCheckbox({
+        i18n,
         classPrefix: 'vidply',
         labelClass: 'autoscroll-label',
         textClass: 'autoscroll-text',
@@ -358,6 +379,7 @@ describe('WindowComponents', () => {
 
     it('should set label for attribute', () => {
       const result = createAutoscrollCheckbox({
+        i18n,
         classPrefix: 'vidply',
         labelClass: 'autoscroll-label',
         textClass: 'autoscroll-text',
@@ -370,6 +392,7 @@ describe('WindowComponents', () => {
 
     it('should contain checkbox input', () => {
       const result = createAutoscrollCheckbox({
+        i18n,
         classPrefix: 'vidply',
         labelClass: 'autoscroll-label',
         textClass: 'autoscroll-text',
@@ -383,6 +406,7 @@ describe('WindowComponents', () => {
 
     it('should set checkbox id', () => {
       const result = createAutoscrollCheckbox({
+        i18n,
         classPrefix: 'vidply',
         labelClass: 'autoscroll-label',
         textClass: 'autoscroll-text',
@@ -396,6 +420,7 @@ describe('WindowComponents', () => {
 
     it('should set checkbox checked by default', () => {
       const result = createAutoscrollCheckbox({
+        i18n,
         classPrefix: 'vidply',
         labelClass: 'autoscroll-label',
         textClass: 'autoscroll-text',
@@ -410,6 +435,7 @@ describe('WindowComponents', () => {
 
     it('should not set checked when false', () => {
       const result = createAutoscrollCheckbox({
+        i18n,
         classPrefix: 'vidply',
         labelClass: 'autoscroll-label',
         textClass: 'autoscroll-text',
@@ -424,6 +450,7 @@ describe('WindowComponents', () => {
 
     it('should contain translated text span', () => {
       const result = createAutoscrollCheckbox({
+        i18n,
         classPrefix: 'vidply',
         labelClass: 'autoscroll-label',
         textClass: 'autoscroll-text',
@@ -439,6 +466,7 @@ describe('WindowComponents', () => {
     it('should attach onChange handler to checkbox', () => {
       const onChange = vi.fn();
       const result = createAutoscrollCheckbox({
+        i18n,
         classPrefix: 'vidply',
         labelClass: 'autoscroll-label',
         textClass: 'autoscroll-text',

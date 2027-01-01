@@ -4,7 +4,9 @@
 
 import { describe, it, expect, beforeEach } from 'vitest';
 import { TimeUtils } from '../../src/utils/TimeUtils.js';
-import { i18n } from '../../src/i18n/i18n.js';
+import { Translator } from '../../src/i18n/i18n.js';
+
+const i18n = new Translator();
 
 describe('TimeUtils', () => {
   beforeEach(() => {
@@ -87,28 +89,28 @@ describe('TimeUtils', () => {
 
   describe('formatDuration', () => {
     it('should format duration in human-readable form', () => {
-      expect(TimeUtils.formatDuration(0)).toBe('0 seconds');
-      expect(TimeUtils.formatDuration(1)).toBe('1 second');
-      expect(TimeUtils.formatDuration(30)).toBe('30 seconds');
+      expect(TimeUtils.formatDuration(0, i18n)).toBe('0 seconds');
+      expect(TimeUtils.formatDuration(1, i18n)).toBe('1 second');
+      expect(TimeUtils.formatDuration(30, i18n)).toBe('30 seconds');
     });
 
     it('should include minutes when applicable', () => {
-      expect(TimeUtils.formatDuration(60)).toBe('1 minute');
-      expect(TimeUtils.formatDuration(120)).toBe('2 minutes');
-      expect(TimeUtils.formatDuration(90)).toBe('1 minute, 30 seconds');
+      expect(TimeUtils.formatDuration(60, i18n)).toBe('1 minute');
+      expect(TimeUtils.formatDuration(120, i18n)).toBe('2 minutes');
+      expect(TimeUtils.formatDuration(90, i18n)).toBe('1 minute, 30 seconds');
     });
 
     it('should include hours when applicable', () => {
-      expect(TimeUtils.formatDuration(3600)).toBe('1 hour');
-      expect(TimeUtils.formatDuration(7200)).toBe('2 hours');
-      expect(TimeUtils.formatDuration(3660)).toBe('1 hour, 1 minute');
-      expect(TimeUtils.formatDuration(3661)).toBe('1 hour, 1 minute, 1 second');
+      expect(TimeUtils.formatDuration(3600, i18n)).toBe('1 hour');
+      expect(TimeUtils.formatDuration(7200, i18n)).toBe('2 hours');
+      expect(TimeUtils.formatDuration(3660, i18n)).toBe('1 hour, 1 minute');
+      expect(TimeUtils.formatDuration(3661, i18n)).toBe('1 hour, 1 minute, 1 second');
     });
 
     it('should handle invalid values gracefully', () => {
-      expect(TimeUtils.formatDuration(-1)).toBe('0 seconds');
-      expect(TimeUtils.formatDuration(NaN)).toBe('0 seconds');
-      expect(TimeUtils.formatDuration(Infinity)).toBe('0 seconds');
+      expect(TimeUtils.formatDuration(-1, i18n)).toBe('0 seconds');
+      expect(TimeUtils.formatDuration(NaN, i18n)).toBe('0 seconds');
+      expect(TimeUtils.formatDuration(Infinity, i18n)).toBe('0 seconds');
     });
   });
 

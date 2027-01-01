@@ -32,7 +32,7 @@ import type { DraggableResizable } from './DraggableResizable.js';
 /**
  * i18n keys used for the drag-mode and resize-mode toggle items and
  * the "Close" item. All values must be translation keys (passed
- * through `i18n.t()` by `createMenuItem`/`updateToggleMenuItem`).
+ * through the player translator by `createMenuItem`/`updateToggleMenuItem`).
  */
 export interface DraggablePanelI18nKeys {
     enableDrag: string;

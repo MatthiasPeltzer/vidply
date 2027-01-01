@@ -6,9 +6,10 @@
 
 import { DOMUtils } from './DOMUtils.js';
 import { createIconElement } from '../icons/Icons.js';
-import { i18n } from '../i18n/i18n.js';
+import type { Translator } from '../i18n/i18n.js';
 
 interface WindowHeaderOptions {
+  i18n: Translator;
   classPrefix: string;
   headerClass: string;
   titleText: string;
@@ -25,6 +26,7 @@ interface HeaderSelectorOption {
 }
 
 interface HeaderSelectorOptions {
+  i18n: Translator;
   classPrefix: string;
   selectClass: string;
   labelText: string;
@@ -34,6 +36,7 @@ interface HeaderSelectorOptions {
 }
 
 interface AutoscrollCheckboxOptions {
+  i18n: Translator;
   classPrefix: string;
   labelClass: string;
   textClass: string;
@@ -46,6 +49,7 @@ interface AutoscrollCheckboxOptions {
 /**
  * Create a window header element (used as drag handle)
  * @param {Object} options - Header options
+ * @param {Translator} options.i18n - Translator of the owning player
  * @param {string} options.classPrefix - Class prefix
  * @param {string} options.headerClass - Specific header class name
  * @param {string} options.titleText - Title text (will be visually hidden)
@@ -56,6 +60,7 @@ interface AutoscrollCheckboxOptions {
  * @returns {Object} Object containing header element and button references
  */
 export function createWindowHeader({
+  i18n,
   classPrefix,
   headerClass,
   titleText,
@@ -144,6 +149,7 @@ export function createWindowHeader({
 /**
  * Create a language/track selector for header
  * @param {Object} options - Selector options
+ * @param {Translator} options.i18n - Translator of the owning player
  * @param {string} options.classPrefix - Class prefix
  * @param {string} options.selectClass - CSS class for select element
  * @param {string} options.labelText - Label text (i18n key)
@@ -153,6 +159,7 @@ export function createWindowHeader({
  * @returns {Object} Object with label and select elements
  */
 export function createHeaderSelector({
+  i18n,
   classPrefix: _classPrefix,
   selectClass,
   labelText,
@@ -200,6 +207,7 @@ export function createHeaderSelector({
 /**
  * Create an autoscroll checkbox for header
  * @param {Object} options - Checkbox options
+ * @param {Translator} options.i18n - Translator of the owning player
  * @param {string} options.classPrefix - Class prefix
  * @param {string} options.labelClass - CSS class for label
  * @param {string} options.textClass - CSS class for text span
@@ -210,6 +218,7 @@ export function createHeaderSelector({
  * @returns {HTMLElement} Label element containing checkbox
  */
 export function createAutoscrollCheckbox({
+  i18n,
   classPrefix: _classPrefix,
   labelClass,
   textClass,

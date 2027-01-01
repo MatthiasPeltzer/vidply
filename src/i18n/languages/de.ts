@@ -5,6 +5,7 @@
 export const de = {
   player: {
     label: 'Videoplayer',
+    controlsLabel: 'Videoplayer-Steuerung',
     play: 'Abspielen',
     pause: 'Pause',
     stop: 'Stopp',
@@ -45,6 +46,8 @@ export const de = {
     openOnVimeo: 'Auf Vimeo öffnen (neuer Tab)',
     openOnSoundcloud: 'Auf SoundCloud öffnen (neuer Tab)',
     openOnProvider: 'Beim Anbieter öffnen (neuer Tab)',
+    soundcloudPlayer: 'SoundCloud-Audioplayer',
+    vimeoPlayer: 'Vimeo-Videoplayer',
     downloadWithFormat: 'Herunterladen {format}',
     downloadWithSize: 'Herunterladen ({size})',
     downloadWithFormatSize: 'Herunterladen {format} ({size})',

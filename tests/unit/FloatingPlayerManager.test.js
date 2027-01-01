@@ -39,11 +39,9 @@ vi.mock('../../src/icons/Icons.js', () => ({
   })
 }));
 
-vi.mock('../../src/i18n/i18n.js', () => ({
-  i18n: {
-    t: vi.fn((key) => key)
-  }
-}));
+const i18n = {
+  t: vi.fn((key) => key)
+};
 
 vi.mock('../../src/utils/DraggableResizable.js', () => ({
   DraggableResizable: class MockDraggableResizable {
@@ -129,6 +127,7 @@ describe('FloatingPlayerManager', () => {
 
     const listeners = new Map();
     mockPlayer = {
+      i18n,
       instanceId: 1,
       element: videoEl,
       container,
@@ -283,6 +282,66 @@ describe('FloatingPlayerManager', () => {
       mockPlayer.playlistManager = { current: 0 };
       manager.togglePinned();
       expect(mockPlayer.state.floating).toBe(null);
+    });
+  });
+
+  describe('focus', () => {
+    const flush = () => new Promise((resolve) => queueMicrotask(resolve));
+    const fire = (ratio) => {
+      const [observer] = FakeIntersectionObserver.instances;
+      observer.fire(ratio, [...observer.targets][0]);
+    };
+    let inside;
+    let outside;
+
+    beforeEach(() => {
+      inside = document.createElement('button');
+      mockPlayer.container.tabIndex = 0;
+      mockPlayer.container.appendChild(inside);
+      outside = document.createElement('button');
+      document.body.appendChild(outside);
+    });
+
+    it('moves to the close button when the user pins the player', async () => {
+      inside.focus();
+      manager.togglePinned(inside);
+      await flush();
+
+      expect(document.activeElement).toBe(manager.closeButton);
+
+      manager.exit('manual');
+      expect(document.activeElement).toBe(inside);
+    });
+
+    it('stays outside the player through automatic floating and docking', async () => {
+      outside.focus();
+      fire(0.05);
+      await flush();
+
+      expect(mockPlayer.state.floating).toBe('auto');
+      expect(document.activeElement).toBe(outside);
+
+      fire(0.9);
+      expect(mockPlayer.state.floating).toBe(null);
+      expect(document.activeElement).toBe(outside);
+    });
+
+    it('stays on the same control inside the player', async () => {
+      inside.focus();
+      fire(0.05);
+      await flush();
+      expect(document.activeElement).toBe(inside);
+
+      fire(0.9);
+      expect(document.activeElement).toBe(inside);
+    });
+
+    it('moves from the close button to the player on automatic docking', () => {
+      fire(0.05);
+      manager.closeButton.focus();
+      fire(0.9);
+
+      expect(document.activeElement).toBe(mockPlayer.container);
     });
   });
 

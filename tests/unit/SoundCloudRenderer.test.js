@@ -5,6 +5,9 @@
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { SoundCloudRenderer } from '../../src/renderers/SoundCloudRenderer.js';
+import { Translator } from '../../src/i18n/i18n.js';
+
+const i18n = new Translator();
 
 function attachEmbedChromeMocks(mockPlayer) {
   mockPlayer.options.embedChromeSoundcloud = mockPlayer.options.embedChromeSoundcloud ?? 'provider';
@@ -39,6 +42,7 @@ describe('SoundCloudRenderer', () => {
     document.body.appendChild(container);
 
     mockPlayer = {
+      i18n,
       element: mockElement,
       currentSource: 'https://soundcloud.com/artist/track-name',
       container,
@@ -239,6 +243,11 @@ describe('SoundCloudRenderer', () => {
     it('should set iframe src to embed URL', () => {
       renderer.createIframe();
       expect(renderer.iframe.src).toContain('https://w.soundcloud.com/player/');
+    });
+
+    it('should give the iframe an accessible title', () => {
+      renderer.createIframe();
+      expect(renderer.iframe.title).toBe('SoundCloud audio player');
     });
 
     it('should add playlist class for playlist URLs', () => {

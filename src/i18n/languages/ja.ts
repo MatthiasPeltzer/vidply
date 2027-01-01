@@ -5,6 +5,7 @@
 export const ja = {
   player: {
     label: 'ビデオプレーヤー',
+    controlsLabel: 'ビデオプレーヤーのコントロール',
     play: '再生',
     pause: '一時停止',
     stop: '停止',
@@ -45,6 +46,8 @@ export const ja = {
     openOnVimeo: 'Vimeoで開く（新しいタブ）',
     openOnSoundcloud: 'SoundCloudで開く（新しいタブ）',
     openOnProvider: '提供サイトで開く（新しいタブ）',
+    soundcloudPlayer: 'SoundCloudオーディオプレーヤー',
+    vimeoPlayer: 'Vimeoビデオプレーヤー',
     downloadWithFormat: '{format} をダウンロード',
     downloadWithSize: 'ダウンロード ({size})',
     downloadWithFormatSize: '{format} をダウンロード ({size})',

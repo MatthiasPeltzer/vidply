@@ -21,6 +21,8 @@ export class VimeoRenderer implements Renderer {
   isReady: boolean;
   iframe: HTMLDivElement | null;
   private volumeBeforeMute: number | null;
+  /** Set in destroy(); init() may still be waiting for the provider API. */
+  private destroyed = false;
 
   constructor(player: Player) {
     this.player = player;
@@ -46,6 +48,7 @@ export class VimeoRenderer implements Renderer {
     try {
       // Load Vimeo Player API
       await this.loadVimeoAPI();
+      if (this.destroyed) return;
 
       // Create iframe
       this.createIframe();
@@ -53,6 +56,7 @@ export class VimeoRenderer implements Renderer {
       // Initialize player
       await this.initializePlayer();
     } catch (error) {
+      if (this.destroyed) return;
       this.clearEmbedChromeClassesOnInitFailure();
       throw error;
     }
@@ -70,6 +74,40 @@ export class VimeoRenderer implements Renderer {
 
   private chromelessEmbedActive(): boolean {
     return !this.usesProviderChrome();
+  }
+
+  /**
+   * Chromeless mode: VidPly owns keyboard focus. Keep the cross-origin iframe
+   * out of the tab order and assistive-tech traversal.
+   */
+  private applyChromelessEmbedAccessibility(): void {
+    const host = this.iframe;
+    const iframe = host?.querySelector('iframe');
+
+    if (this.usesProviderChrome()) {
+      host?.removeAttribute('inert');
+      iframe?.removeAttribute('tabindex');
+      iframe?.removeAttribute('aria-hidden');
+      return;
+    }
+
+    host?.setAttribute('inert', '');
+    iframe?.setAttribute('tabindex', '-1');
+    iframe?.setAttribute('aria-hidden', 'true');
+  }
+
+  /** The SDK keeps the first video's iframe title after an in-place swap. */
+  private async updateIframeTitle(videoId: string): Promise<void> {
+    let title = '';
+    try {
+      title = (await this.vimeo?.getVideoTitle()) ?? '';
+    } catch {
+      // Use the generic name below.
+    }
+    if (this.destroyed || videoId !== this.videoId) return;
+    this.iframe
+      ?.querySelector('iframe')
+      ?.setAttribute('title', title || this.player.i18n.t('player.vimeoPlayer'));
   }
 
   private applyChromelessIdlePoster(): void {
@@ -182,6 +220,7 @@ export class VimeoRenderer implements Renderer {
 
     // Wait for player to be ready
     await this.vimeo.ready();
+    if (this.destroyed) return;
     this.isReady = true;
 
     // Ensure the iframe has 100% width and height
@@ -194,17 +233,20 @@ export class VimeoRenderer implements Renderer {
     }
 
     this.player.syncEmbedChromeClass('vimeo');
+    this.applyChromelessEmbedAccessibility();
 
     this.attachEvents();
 
     // Get initial duration
     try {
       const duration = await this.vimeo.getDuration();
+      if (this.destroyed) return;
       this.player.state.duration = duration;
       this.player.emit('loadedmetadata');
     } catch (error) {
       this.player.log('Error getting duration:', error, 'warn');
     }
+    if (this.destroyed) return;
 
     void this.player.captionManager?.refreshTracks();
     void syncVimeoEmbedAspectRatio(this.player, this.vimeo);
@@ -332,6 +374,9 @@ export class VimeoRenderer implements Renderer {
 
     if (this.isReady && this.vimeo) {
       await this.vimeo.loadVideo(Number(videoId));
+      if (this.destroyed || videoId !== this.videoId) return;
+      this.applyChromelessEmbedAccessibility();
+      void this.updateIframeTitle(videoId);
       void syncVimeoEmbedAspectRatio(this.player, this.vimeo);
       if (this.chromelessEmbedActive()) {
         this.setVimeoIdleCover(true);
@@ -442,12 +487,15 @@ export class VimeoRenderer implements Renderer {
   }
 
   destroy() {
+    this.destroyed = true;
+
     if (this.vimeo && this.vimeo.destroy) {
       this.vimeo.destroy().catch((error: unknown) => {
         this.player.log('Vimeo destroy error:', error, 'warn');
       });
     }
 
+    this.iframe?.removeAttribute('inert');
     if (this.iframe && this.iframe.parentNode) {
       this.iframe.parentNode.removeChild(this.iframe);
     }

@@ -38,6 +38,8 @@ export class SoundCloudRenderer implements Renderer {
   private _initTimeoutId: ReturnType<typeof setTimeout> | null;
   // Detaches the iframe 'load' listener on destroy.
   private _initController: AbortController | null;
+  /** Set in destroy(); init() may still be waiting for the provider API. */
+  private destroyed = false;
 
   constructor(player: Player) {
     this.player = player;
@@ -69,6 +71,7 @@ export class SoundCloudRenderer implements Renderer {
     try {
       // Load SoundCloud Widget API
       await this.loadSoundCloudAPI();
+      if (this.destroyed) return;
 
       // Create iframe
       this.createIframe();
@@ -76,6 +79,7 @@ export class SoundCloudRenderer implements Renderer {
       // Initialize widget
       await this.initializeWidget();
     } catch (error) {
+      if (this.destroyed) return;
       this.clearEmbedChromeClassesOnInitFailure();
       throw error;
     }
@@ -179,6 +183,7 @@ export class SoundCloudRenderer implements Renderer {
     // Create iframe for SoundCloud widget
     this.iframe = document.createElement('iframe');
     this.iframe.id = this.iframeId;
+    this.iframe.title = this.player.i18n.t('player.soundcloudPlayer');
     this.iframe.setAttribute('scrolling', 'no');
     this.iframe.setAttribute('frameborder', 'no');
     this.iframe.allow = 'autoplay';
@@ -454,6 +459,8 @@ export class SoundCloudRenderer implements Renderer {
   }
 
   destroy() {
+    this.destroyed = true;
+
     // Cancel any pending init timeout and detach the iframe 'load' listener.
     if (this._initTimeoutId !== null) {
       clearTimeout(this._initTimeoutId);

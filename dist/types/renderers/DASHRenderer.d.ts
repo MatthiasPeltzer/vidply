@@ -45,6 +45,8 @@ export declare class DASHRenderer implements Renderer {
     _manifestUrl: string | null;
     private _listenerController;
     private _pendingReadyHandler;
+    /** A stream was set up from the manifest; later manifest errors may be temporary. */
+    private _streamInitialized;
     /** Last quality count announced via dashmanifestparsed (re-emit when reps grow). */
     private _dashLastEmittedQualityCount;
     /** Bumped on destroy / re-init so delayed quality probes no-op. */

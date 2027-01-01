@@ -2,7 +2,6 @@
  * Keyboard Accessibility Manager
  */
 
-import { i18n } from '../i18n/i18n.js';
 import { debounce } from '../utils/PerformanceUtils.js';
 import type { Player } from '../core/Player.js';
 import type { KeyboardShortcuts } from '../types/options.js';
@@ -35,7 +34,7 @@ export class KeyboardManager {
       const percent = Math.round(this.player.state.volume * 100);
       if (percent === this._prevVolumePercent) return;
       this._prevVolumePercent = percent;
-      this.announce(i18n.t('player.volumePercent', { percent }));
+      this.announce(this.player.i18n.t('player.volumePercent', { percent }));
     }, 500);
 
     this.init();
@@ -83,25 +82,31 @@ export class KeyboardManager {
       handler: onReady as (...args: unknown[]) => void
     });
 
-    register('play', () => this.announce(i18n.t('player.playing')));
-    register('pause', () => this.announce(i18n.t('player.paused')));
-    register('captionsenabled', () => this.announce(i18n.t('player.captionsOn')));
-    register('captionsdisabled', () => this.announce(i18n.t('player.captionsOff')));
+    register('play', () => this.announce(this.player.i18n.t('player.playing')));
+    register('pause', () => this.announce(this.player.i18n.t('player.paused')));
+    register('captionsenabled', () => this.announce(this.player.i18n.t('player.captionsOn')));
+    register('captionsdisabled', () => this.announce(this.player.i18n.t('player.captionsOff')));
     register('fullscreenchange', () => {
       this.announce(
-        this.player.state.fullscreen ? i18n.t('player.fullscreen') : i18n.t('player.exitFullscreen')
+        this.player.state.fullscreen
+          ? this.player.i18n.t('player.fullscreen')
+          : this.player.i18n.t('player.exitFullscreen')
       );
     });
     register('ratechange', () => {
       const rate = this.player.state.playbackSpeed;
-      this.announce(i18n.t('player.speedRate', { rate: String(rate) }));
+      this.announce(this.player.i18n.t('player.speedRate', { rate: String(rate) }));
     });
     register('volumechange', () => {
       // Mute toggles are discrete and announced immediately; continuous
       // level changes are debounced via _announceVolume.
       if (this.player.state.muted !== this._prevMuted) {
         this._prevMuted = this.player.state.muted;
-        this.announce(this.player.state.muted ? i18n.t('player.muted') : i18n.t('player.unmuted'));
+        this.announce(
+          this.player.state.muted
+            ? this.player.i18n.t('player.muted')
+            : this.player.i18n.t('player.unmuted')
+        );
         return;
       }
       if (!this.player.state.muted) {
@@ -320,12 +325,13 @@ export class KeyboardManager {
         return false;
 
       case 'transcript-toggle':
-        // Toggle transcript
-        if (this.player.transcriptManager) {
-          this.player.transcriptManager.toggleTranscript();
-          return true;
+        // Same path as the transcript button: creates the manager on first use
+        // and keeps the button state in sync.
+        if (!this.canToggleTranscript()) {
+          return false;
         }
-        return false;
+        void this.player.toggleTranscript();
+        return true;
 
       case 'help':
         this.player.toggleKeyboardHelp();
@@ -334,6 +340,14 @@ export class KeyboardManager {
       default:
         return false;
     }
+  }
+
+  private canToggleTranscript(): boolean {
+    const { player } = this;
+    // An open transcript can always be closed.
+    if (player.transcriptManager?.isVisible) return true;
+    if (!player.options.transcript && !player.options.transcriptButton) return false;
+    return player.controlBar ? player.controlBar.hasTranscriptSource() : true;
   }
 
   announceAction(action: string): void {
@@ -347,31 +361,35 @@ export class KeyboardManager {
 
     switch (action) {
       case 'play-pause':
-        message = this.player.state.playing ? i18n.t('player.playing') : i18n.t('player.paused');
+        message = this.player.state.playing
+          ? this.player.i18n.t('player.playing')
+          : this.player.i18n.t('player.paused');
         break;
       case 'volume-up':
       case 'volume-down': {
         const percent = Math.round(this.player.state.volume * 100);
-        message = i18n.t('player.volumePercent', { percent });
+        message = this.player.i18n.t('player.volumePercent', { percent });
         break;
       }
       case 'mute':
-        message = this.player.state.muted ? i18n.t('player.muted') : i18n.t('player.unmuted');
+        message = this.player.state.muted
+          ? this.player.i18n.t('player.muted')
+          : this.player.i18n.t('player.unmuted');
         break;
       case 'fullscreen':
         message = this.player.state.fullscreen
-          ? i18n.t('player.fullscreen')
-          : i18n.t('player.exitFullscreen');
+          ? this.player.i18n.t('player.fullscreen')
+          : this.player.i18n.t('player.exitFullscreen');
         break;
       case 'captions':
         message = this.player.state.captionsEnabled
-          ? i18n.t('player.captionsOn')
-          : i18n.t('player.captionsOff');
+          ? this.player.i18n.t('player.captionsOn')
+          : this.player.i18n.t('player.captionsOff');
         break;
       case 'speed-up':
       case 'speed-down': {
         const rate = this.player.state.playbackSpeed;
-        message = i18n.t('player.speedRate', { rate: String(rate) });
+        message = this.player.i18n.t('player.speedRate', { rate: String(rate) });
         break;
       }
     }

@@ -40,11 +40,9 @@ vi.mock('../../src/icons/Icons.js', () => ({
   })
 }));
 
-vi.mock('../../src/i18n/i18n.js', () => ({
-  i18n: {
-    t: vi.fn((key) => `translated:${key}`)
-  }
-}));
+const i18n = {
+  t: vi.fn((key) => `translated:${key}`)
+};
 
 describe('SettingsMenuFactory', () => {
   beforeEach(() => {
@@ -61,6 +59,7 @@ describe('SettingsMenuFactory', () => {
   describe('createSettingsMenu', () => {
     it('should create a div element', () => {
       const menu = createSettingsMenu({
+        i18n,
         classPrefix: 'vidply',
         menuClass: 'test-menu',
         menuId: 'test-menu-id',
@@ -72,6 +71,7 @@ describe('SettingsMenuFactory', () => {
 
     it('should set menu role attribute', () => {
       const menu = createSettingsMenu({
+        i18n,
         classPrefix: 'vidply',
         menuClass: 'test-menu',
         menuId: 'test-menu-id',
@@ -83,6 +83,7 @@ describe('SettingsMenuFactory', () => {
 
     it('should set menu id', () => {
       const menu = createSettingsMenu({
+        i18n,
         classPrefix: 'vidply',
         menuClass: 'test-menu',
         menuId: 'my-menu-id',
@@ -94,6 +95,7 @@ describe('SettingsMenuFactory', () => {
 
     it('should apply class names', () => {
       const menu = createSettingsMenu({
+        i18n,
         classPrefix: 'vidply',
         menuClass: 'custom-menu',
         menuId: 'test-id',
@@ -106,6 +108,7 @@ describe('SettingsMenuFactory', () => {
 
     it('should create menu items from items array', () => {
       const menu = createSettingsMenu({
+        i18n,
         classPrefix: 'vidply',
         menuClass: 'test-menu',
         menuId: 'test-id',
@@ -123,6 +126,7 @@ describe('SettingsMenuFactory', () => {
   describe('createSettingsMenuItem', () => {
     it('should create a button element', () => {
       const item = createSettingsMenuItem({
+        i18n,
         classPrefix: 'vidply',
         itemClass: 'menu-item',
         label: 'Test'
@@ -133,6 +137,7 @@ describe('SettingsMenuFactory', () => {
 
     it('should set button type', () => {
       const item = createSettingsMenuItem({
+        i18n,
         classPrefix: 'vidply',
         itemClass: 'menu-item',
         label: 'Test'
@@ -143,6 +148,7 @@ describe('SettingsMenuFactory', () => {
 
     it('should set role to menuitem', () => {
       const item = createSettingsMenuItem({
+        i18n,
         classPrefix: 'vidply',
         itemClass: 'menu-item',
         label: 'Test'
@@ -153,6 +159,7 @@ describe('SettingsMenuFactory', () => {
 
     it('should set tabindex to -1', () => {
       const item = createSettingsMenuItem({
+        i18n,
         classPrefix: 'vidply',
         itemClass: 'menu-item',
         label: 'Test'
@@ -163,6 +170,7 @@ describe('SettingsMenuFactory', () => {
 
     it('should add icon when provided', () => {
       const item = createSettingsMenuItem({
+        i18n,
         classPrefix: 'vidply',
         itemClass: 'menu-item',
         icon: 'settings',
@@ -174,6 +182,7 @@ describe('SettingsMenuFactory', () => {
 
     it('should translate i18n keys', () => {
       const item = createSettingsMenuItem({
+        i18n,
         classPrefix: 'vidply',
         itemClass: 'menu-item',
         label: 'settings.title'
@@ -186,6 +195,7 @@ describe('SettingsMenuFactory', () => {
     it('should attach click handler', () => {
       const onClick = vi.fn();
       const item = createSettingsMenuItem({
+        i18n,
         classPrefix: 'vidply',
         itemClass: 'menu-item',
         label: 'Test',

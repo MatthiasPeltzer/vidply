@@ -6,7 +6,7 @@
 import { DOMUtils } from '../utils/DOMUtils.js';
 import { setSanitizedRichText } from '../utils/RichText.js';
 import { createIconElement } from '../icons/Icons.js';
-import { i18n } from '../i18n/i18n.js';
+import type { Translator } from '../i18n/i18n.js';
 import { TimeUtils } from '../utils/TimeUtils.js';
 
 export interface TrackInfoData {
@@ -25,21 +25,26 @@ export interface TrackInfoData {
 
 export class TrackInfoView {
   readonly element: HTMLElement;
+  /** Replaced when a playlist moves this view to a recreated player. */
+  i18n: Translator;
   private readonly classPrefix: string;
   private readonly titleElementId: string;
   private readonly longDescPanelId: string;
   private readonly handleClick: (event: Event) => void;
   private static instanceCounter = 0;
 
-  constructor(classPrefix = 'vidply') {
+  constructor(i18n: Translator, classPrefix = 'vidply') {
     TrackInfoView.instanceCounter += 1;
+    this.i18n = i18n;
     this.classPrefix = classPrefix;
     this.titleElementId = `${classPrefix}-track-info-title-${TrackInfoView.instanceCounter}`;
     this.longDescPanelId = `${classPrefix}-track-longdesc-panel-${TrackInfoView.instanceCounter}`;
     this.element = DOMUtils.createElement('div', {
       className: `${classPrefix}-track-info`,
       attributes: {
-        role: 'region',
+        // The name is the track title, which can repeat on a page, so this must
+        // not be a landmark (landmark names have to be unique).
+        role: 'group',
         'aria-labelledby': this.titleElementId
       }
     });
@@ -73,7 +78,7 @@ export class TrackInfoView {
     }
 
     const prefix = this.classPrefix;
-    const trackTitle = (data.title ?? '').trim() || i18n.t('playlist.untitled');
+    const trackTitle = (data.title ?? '').trim() || this.i18n.t('playlist.untitled');
     const trackArtist = (data.artist ?? '').trim();
     const trackDescription = (data.description ?? '').trim();
     const trackDate = (data.date ?? '').trim();
@@ -90,17 +95,17 @@ export class TrackInfoView {
         : 0;
     const trackDuration = effectiveDuration ? TimeUtils.formatTime(effectiveDuration) : '';
     const trackDurationReadable = effectiveDuration
-      ? TimeUtils.formatDuration(effectiveDuration)
+      ? TimeUtils.formatDuration(effectiveDuration, this.i18n)
       : '';
 
-    const artistPart = trackArtist ? i18n.t('playlist.by') + trackArtist : '';
+    const artistPart = trackArtist ? this.i18n.t('playlist.by') + trackArtist : '';
     const datePart = trackDate ? `. ${trackDate}` : '';
     const durationPart = trackDurationReadable ? `. ${trackDurationReadable}` : '';
 
     let playlistAnnouncement = trackTitle + artistPart + datePart + durationPart;
     if (showTrackHeader) {
       playlistAnnouncement =
-        i18n.t('playlist.nowPlaying', {
+        this.i18n.t('playlist.nowPlaying', {
           current: trackNumber,
           total: totalTracks,
           title: trackTitle,
@@ -129,7 +134,7 @@ export class TrackInfoView {
       header.appendChild(
         DOMUtils.createElement('span', {
           className: `${prefix}-track-number`,
-          textContent: i18n.t('playlist.trackOf', { current: trackNumber, total: totalTracks })
+          textContent: this.i18n.t('playlist.trackOf', { current: trackNumber, total: totalTracks })
         })
       );
       if (trackDuration) {
@@ -179,7 +184,7 @@ export class TrackInfoView {
     }
 
     if (longDescription) {
-      const showLabel = i18n.t('trackInfo.descriptionShow');
+      const showLabel = this.i18n.t('trackInfo.descriptionShow');
       const toggle = DOMUtils.createElement('button', {
         className: `${prefix}-track-longdesc-toggle`,
         attributes: {
@@ -197,7 +202,7 @@ export class TrackInfoView {
         ]
       });
       toggle.dataset.labelShow = showLabel;
-      toggle.dataset.labelHide = i18n.t('trackInfo.descriptionHide');
+      toggle.dataset.labelHide = this.i18n.t('trackInfo.descriptionHide');
       toggle.dataset.trackTitle = trackTitle;
 
       const actions = DOMUtils.createElement('div', {
@@ -255,8 +260,8 @@ export class TrackInfoView {
     panel.toggleAttribute('hidden', !expanded);
 
     const label = expanded
-      ? (button.dataset.labelHide ?? i18n.t('trackInfo.descriptionHide'))
-      : (button.dataset.labelShow ?? i18n.t('trackInfo.descriptionShow'));
+      ? (button.dataset.labelHide ?? this.i18n.t('trackInfo.descriptionHide'))
+      : (button.dataset.labelShow ?? this.i18n.t('trackInfo.descriptionShow'));
     const text = button.querySelector(`.${this.classPrefix}-track-longdesc-toggle-text`);
     if (text instanceof HTMLElement) {
       text.textContent = label;

@@ -1,4 +1,4 @@
-import { i18n } from '../i18n/i18n.js';
+import type { Translator } from '../i18n/i18n.js';
 
 /**
  * Derive a human-readable label for a TextTrack when the source manifest
@@ -16,6 +16,7 @@ import { i18n } from '../i18n/i18n.js';
 export function deriveTrackLabel(
   rawLabel: string | null | undefined,
   language: string | null | undefined,
+  i18n: Translator,
   fallbackKey = 'player.captions'
 ): string {
   const cleanLabel = (rawLabel ?? '').trim();

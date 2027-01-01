@@ -90,6 +90,8 @@ export declare class PlaylistManager {
     private _pendingUserPlay;
     /** Supersedes in-flight {@link loadTrack} / {@link play} when the user picks another track. */
     private _trackLoadGeneration;
+    /** Running {@link Player.load} calls; their errors are handled by the caller. */
+    private _playerLoadsInFlight;
     /** Prefetch track 0 (src + renderer) before the first user tap. */
     private _trackPreparePromise;
     /** iOS: caption/chapter <track> nodes are attached after the media resource loads. */
@@ -105,8 +107,14 @@ export declare class PlaylistManager {
      * Recreate the player with the appropriate element type for the track
      * @param {Object} track - Track to load
      * @param {boolean} autoPlay - Whether to auto-play after creation
+     * @returns {Promise<boolean>} `false` when the track could not be loaded or
+     *   another track replaced it in the meantime
      */
     recreatePlayerForTrack(track: PlaylistTrack, autoPlay?: boolean): Promise<boolean>;
+    /** Run {@link Player.load} on the current player; `false` when it did not succeed. */
+    private loadIntoPlayer;
+    /** The current track could not be loaded: unlock the playlist, start nothing. */
+    private handleTrackLoadFailure;
     init(): void;
     /**
      * Load playlist from data-playlist attribute if present
@@ -356,6 +364,11 @@ export declare class PlaylistManager {
      */
     updateTrackArtwork(track: PlaylistTrack): void;
     /**
+     * The panel is a landmark, so its name must be unique on the page: the heading
+     * names it for the first player, a numbered label for every further one.
+     */
+    private labelPlaylistPanel;
+    /**
      * Render playlist
      */
     renderPlaylist(): void;
@@ -363,6 +376,12 @@ export declare class PlaylistManager {
      * Create playlist item element
      */
     createPlaylistItem(track: PlaylistTrack, index: number): HTMLLIElement;
+    /**
+     * Accessible name of a playlist row: its visible texts unchanged and in visual
+     * order, so speech input can use them (WCAG 2.5.3), then the spoken duration.
+     * Not taken from the content, because small fullscreen players hide the text.
+     */
+    private getPlaylistItemLabel;
     /**
      * Handle keyboard navigation in playlist items
      */

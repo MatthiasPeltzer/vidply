@@ -29,7 +29,6 @@
  */
 
 import { DOMUtils } from './DOMUtils.js';
-import { i18n } from '../i18n/i18n.js';
 import { attachMenuKeyboardNavigation, createMenuItem, focusFirstMenuItem } from './MenuUtils.js';
 import {
   positionSettingsMenu,
@@ -43,7 +42,7 @@ import type { DraggableResizable } from './DraggableResizable.js';
 /**
  * i18n keys used for the drag-mode and resize-mode toggle items and
  * the "Close" item. All values must be translation keys (passed
- * through `i18n.t()` by `createMenuItem`/`updateToggleMenuItem`).
+ * through the player translator by `createMenuItem`/`updateToggleMenuItem`).
  */
 export interface DraggablePanelI18nKeys {
   enableDrag: string;
@@ -243,10 +242,10 @@ export class DraggablePanel {
     const draggable = this.opts.getDraggable();
     updateToggleMenuItem(this.dragOptionButton, this.dragOptionText, {
       enabled: Boolean(draggable?.keyboardDragMode),
-      enabledText: i18n.t(this.opts.i18nKeys.disableDrag),
-      disabledText: i18n.t(this.opts.i18nKeys.enableDrag),
-      enabledAria: i18n.t(this.opts.i18nKeys.disableDragAria),
-      disabledAria: i18n.t(this.opts.i18nKeys.enableDragAria)
+      enabledText: this.opts.player.i18n.t(this.opts.i18nKeys.disableDrag),
+      disabledText: this.opts.player.i18n.t(this.opts.i18nKeys.enableDrag),
+      enabledAria: this.opts.player.i18n.t(this.opts.i18nKeys.disableDragAria),
+      disabledAria: this.opts.player.i18n.t(this.opts.i18nKeys.enableDragAria)
     });
   }
 
@@ -254,10 +253,10 @@ export class DraggablePanel {
     const draggable = this.opts.getDraggable();
     updateToggleMenuItem(this.resizeOptionButton, this.resizeOptionText, {
       enabled: Boolean(draggable?.pointerResizeMode),
-      enabledText: i18n.t(this.opts.i18nKeys.disableResize),
-      disabledText: i18n.t(this.opts.i18nKeys.enableResize),
-      enabledAria: i18n.t(this.opts.i18nKeys.disableResizeAria),
-      disabledAria: i18n.t(this.opts.i18nKeys.enableResizeAria)
+      enabledText: this.opts.player.i18n.t(this.opts.i18nKeys.disableResize),
+      disabledText: this.opts.player.i18n.t(this.opts.i18nKeys.enableResize),
+      enabledAria: this.opts.player.i18n.t(this.opts.i18nKeys.disableResizeAria),
+      disabledAria: this.opts.player.i18n.t(this.opts.i18nKeys.enableResizeAria)
     });
   }
 
@@ -351,6 +350,7 @@ export class DraggablePanel {
     this.settingsMenu = menu;
 
     const dragOption = createMenuItem({
+      i18n: this.opts.player.i18n,
       classPrefix: this.classPrefix,
       itemClass: this.itemClass,
       icon: 'move',
@@ -371,6 +371,7 @@ export class DraggablePanel {
     this.dragOptionText = dragOption.querySelector(`.${this.classPrefix}-settings-text`);
 
     const resizeOption = createMenuItem({
+      i18n: this.opts.player.i18n,
       classPrefix: this.classPrefix,
       itemClass: this.itemClass,
       icon: 'resize',
@@ -402,6 +403,7 @@ export class DraggablePanel {
     }
 
     const closeOption = createMenuItem({
+      i18n: this.opts.player.i18n,
       classPrefix: this.classPrefix,
       itemClass: this.itemClass,
       icon: 'close',

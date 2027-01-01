@@ -4,8 +4,8 @@
 
 import { DOMUtils } from '../utils/DOMUtils.js';
 import { TimeUtils } from '../utils/TimeUtils.js';
+import { numberedRegionLabel } from '../utils/RegionLabel.js';
 import { createIconElement } from '../icons/Icons.js';
-import { i18n } from '../i18n/i18n.js';
 import { focusElement } from '../utils/FocusUtils.js';
 import { isMobile, reducedMotionScrollOptions } from '../utils/PerformanceUtils.js';
 import { captureVideoFrame } from '../utils/VideoFrameCapture.js';
@@ -902,7 +902,7 @@ export class ControlBar {
       className: `${this.player.options.classPrefix}-controls`,
       attributes: {
         role: 'region',
-        'aria-label': i18n.t('player.label') + ' controls'
+        'aria-label': numberedRegionLabel(this.player, this.player.i18n.t('player.controlsLabel'))
       }
     });
   }
@@ -982,10 +982,10 @@ export class ControlBar {
     if (this.player.options.volumeControl) {
       // On touch devices: simple mute button (hardware buttons control volume)
       // On desktop: full volume control with slider
-      if (this.isTouchDevice()) {
-        leftButtons.appendChild(this.createMuteButton());
-      } else {
+      if (!this.isTouchDevice()) {
         leftButtons.appendChild(this.createVolumeControl());
+      } else if (this.player.options.muteButton !== false) {
+        leftButtons.appendChild(this.createMuteButton());
       }
     }
 
@@ -1390,6 +1390,10 @@ export class ControlBar {
   }
 
   hasAudioDescription() {
+    if (this.player.options.audioDescription === false) {
+      return false;
+    }
+
     // Check for audio-described video source OR description tracks
     if (this.player.audioDescriptionSrc && this.player.audioDescriptionSrc.length > 0) {
       return true;
@@ -1401,6 +1405,10 @@ export class ControlBar {
   }
 
   hasSignLanguage() {
+    if (this.player.options.signLanguage === false) {
+      return false;
+    }
+
     // Check for single source or multiple sources
     const hasSingleSource = this.player.signLanguageSrc && this.player.signLanguageSrc.length > 0;
     const hasMultipleSources =
@@ -1413,7 +1421,7 @@ export class ControlBar {
       className: `${this.player.options.classPrefix}-progress-container`,
       attributes: {
         role: 'slider',
-        'aria-label': i18n.t('player.progress'),
+        'aria-label': this.player.i18n.t('player.progress'),
         'aria-orientation': 'horizontal',
         'aria-valuemin': '0',
         'aria-valuemax': '100',
@@ -1838,7 +1846,7 @@ export class ControlBar {
         : 5;
 
     if (behindSeconds <= threshold) {
-      return i18n.t('player.live');
+      return this.player.i18n.t('player.live');
     }
 
     return TimeUtils.formatBehindLive(behindSeconds);
@@ -1995,7 +2003,7 @@ export class ControlBar {
       className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-play-pause`,
       attributes: {
         type: 'button',
-        'aria-label': i18n.t('player.play')
+        'aria-label': this.player.i18n.t('player.play')
       }
     });
 
@@ -2016,7 +2024,7 @@ export class ControlBar {
       className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-restart`,
       attributes: {
         type: 'button',
-        'aria-label': i18n.t('player.restart'),
+        'aria-label': this.player.i18n.t('player.restart'),
         hidden: 'true'
       }
     });
@@ -2038,7 +2046,7 @@ export class ControlBar {
       className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-previous`,
       attributes: {
         type: 'button',
-        'aria-label': i18n.t('player.previous')
+        'aria-label': this.player.i18n.t('player.previous')
       }
     });
 
@@ -2064,7 +2072,7 @@ export class ControlBar {
       className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-next`,
       attributes: {
         type: 'button',
-        'aria-label': i18n.t('player.next')
+        'aria-label': this.player.i18n.t('player.next')
       }
     });
 
@@ -2127,7 +2135,7 @@ export class ControlBar {
       className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-playlist-toggle`,
       attributes: {
         type: 'button',
-        'aria-label': i18n.t('player.playlist'),
+        'aria-label': this.player.i18n.t('player.playlist'),
         'aria-expanded': 'false',
         'aria-pressed': 'false',
         'aria-controls': panelId
@@ -2154,7 +2162,7 @@ export class ControlBar {
       className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-rewind`,
       attributes: {
         type: 'button',
-        'aria-label': i18n.t('player.rewindSeconds', { seconds })
+        'aria-label': this.player.i18n.t('player.rewindSeconds', { seconds })
       }
     });
 
@@ -2175,7 +2183,7 @@ export class ControlBar {
       className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-forward`,
       attributes: {
         type: 'button',
-        'aria-label': i18n.t('player.forwardSeconds', { seconds }),
+        'aria-label': this.player.i18n.t('player.forwardSeconds', { seconds }),
         hidden: 'true'
       }
     });
@@ -2197,10 +2205,10 @@ export class ControlBar {
       className: `${prefix}-button ${prefix}-go-live`,
       attributes: {
         type: 'button',
-        'aria-label': i18n.t('player.goLive'),
+        'aria-label': this.player.i18n.t('player.goLive'),
         hidden: 'true'
       },
-      textContent: i18n.t('player.goLiveShort')
+      textContent: this.player.i18n.t('player.goLiveShort')
     });
 
     button.addEventListener('click', () => {
@@ -2216,7 +2224,7 @@ export class ControlBar {
       className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-mute`,
       attributes: {
         type: 'button',
-        'aria-label': i18n.t('player.mute')
+        'aria-label': this.player.i18n.t('player.mute')
       }
     });
 
@@ -2240,7 +2248,7 @@ export class ControlBar {
       className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-mute`,
       attributes: {
         type: 'button',
-        'aria-label': i18n.t('player.volume'),
+        'aria-label': this.player.i18n.t('player.volume'),
         'aria-expanded': 'false'
       }
     });
@@ -2248,10 +2256,12 @@ export class ControlBar {
     muteButton.appendChild(createIconElement('volumeHigh'));
 
     // Toggle mute on right click, show volume slider on left click
-    muteButton.addEventListener('contextmenu', (e) => {
-      e.preventDefault();
-      this.player.toggleMute();
-    });
+    if (this.player.options.muteButton !== false) {
+      muteButton.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        this.player.toggleMute();
+      });
+    }
 
     muteButton.addEventListener('click', () => {
       this.showVolumeSlider(muteButton);
@@ -2285,14 +2295,14 @@ export class ControlBar {
       className: `${this.player.options.classPrefix}-volume-slider`,
       attributes: {
         role: 'slider',
-        'aria-label': i18n.t('player.volume'),
+        'aria-label': this.player.i18n.t('player.volume'),
         'aria-orientation': 'vertical',
         'aria-valuemin': '0',
         'aria-valuemax': '100',
         'aria-valuenow': String(initialPercent),
         'aria-valuetext': this.player.state.muted
-          ? i18n.t('player.muted')
-          : i18n.t('player.volumePercent', { percent: initialPercent }),
+          ? this.player.i18n.t('player.muted')
+          : this.player.i18n.t('player.volumePercent', { percent: initialPercent }),
         tabindex: '0'
       }
     });
@@ -2431,7 +2441,7 @@ export class ControlBar {
       className: `${this.player.options.classPrefix}-time`,
       attributes: {
         role: 'group',
-        'aria-label': i18n.t('time.display')
+        'aria-label': this.player.i18n.t('time.display')
       }
     });
 
@@ -2449,7 +2459,7 @@ export class ControlBar {
     });
     const currentTimeAccessible = DOMUtils.createElement('span', {
       className: 'vidply-sr-only',
-      textContent: i18n.t('time.seconds', { count: 0 })
+      textContent: this.player.i18n.t('time.seconds', { count: 0 })
     });
 
     this.controls.currentTimeDisplay.appendChild(currentTimeVisual);
@@ -2480,7 +2490,8 @@ export class ControlBar {
     });
     const durationAccessible = DOMUtils.createElement('span', {
       className: 'vidply-sr-only',
-      textContent: i18n.t('time.durationPrefix') + i18n.t('time.seconds', { count: 0 })
+      textContent:
+        this.player.i18n.t('time.durationPrefix') + this.player.i18n.t('time.seconds', { count: 0 })
     });
 
     this.controls.durationDisplay.appendChild(durationVisual);
@@ -2555,14 +2566,14 @@ export class ControlBar {
 
     const liveBadgeAccessible = DOMUtils.createElement('span', {
       className: 'vidply-sr-only',
-      textContent: i18n.t('player.live')
+      textContent: this.player.i18n.t('player.live')
     });
     const liveBadgeVisual = DOMUtils.createElement('span', {
       className: `${this.player.options.classPrefix}-live-badge`,
       attributes: {
         'aria-hidden': 'true'
       },
-      textContent: i18n.t('player.live')
+      textContent: this.player.i18n.t('player.live')
     });
     this.controls.liveBadge = DOMUtils.createElement('span', {
       className: `${this.player.options.classPrefix}-live-indicator`
@@ -2610,7 +2621,7 @@ export class ControlBar {
       className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-chapters`,
       attributes: {
         type: 'button',
-        'aria-label': i18n.t('player.chapters'),
+        'aria-label': this.player.i18n.t('player.chapters'),
         'aria-expanded': 'false'
       }
     });
@@ -2634,7 +2645,7 @@ export class ControlBar {
       className: `${this.player.options.classPrefix}-chapters-menu ${this.player.options.classPrefix}-menu`,
       attributes: {
         role: 'menu',
-        'aria-label': i18n.t('player.chapters')
+        'aria-label': this.player.i18n.t('player.chapters')
       }
     });
 
@@ -2648,7 +2659,7 @@ export class ControlBar {
       // roving navigation via aria-disabled (WCAG 2.1.1, 4.1.2).
       const noChaptersItem = DOMUtils.createElement('div', {
         className: `${this.player.options.classPrefix}-menu-item ${this.player.options.classPrefix}-menu-item-disabled`,
-        textContent: i18n.t('player.noChapters'),
+        textContent: this.player.i18n.t('player.noChapters'),
         attributes: {
           role: 'menuitem',
           'aria-disabled': 'true',
@@ -2670,7 +2681,7 @@ export class ControlBar {
         // placeholder, kept out of roving navigation via aria-disabled.
         const loadingItem = DOMUtils.createElement('div', {
           className: `${this.player.options.classPrefix}-menu-item ${this.player.options.classPrefix}-menu-item-disabled`,
-          textContent: i18n.t('player.loadingChapters'),
+          textContent: this.player.i18n.t('player.loadingChapters'),
           attributes: {
             role: 'menuitem',
             'aria-disabled': 'true',
@@ -2714,7 +2725,7 @@ export class ControlBar {
             className: `${this.player.options.classPrefix}-chapter-time`,
             textContent: TimeUtils.formatTime(cue.startTime),
             attributes: {
-              'aria-label': TimeUtils.formatDuration(cue.startTime)
+              'aria-label': TimeUtils.formatDuration(cue.startTime, this.player.i18n)
             }
           });
 
@@ -2757,7 +2768,7 @@ export class ControlBar {
   }
 
   createQualityButton() {
-    const ariaLabel = i18n.t('player.quality');
+    const ariaLabel = this.player.i18n.t('player.quality');
     const button = DOMUtils.createElement('button', {
       className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-quality`,
       attributes: {
@@ -2799,7 +2810,7 @@ export class ControlBar {
       className: `${this.player.options.classPrefix}-quality-menu ${this.player.options.classPrefix}-menu`,
       attributes: {
         role: 'menu',
-        'aria-label': i18n.t('player.quality')
+        'aria-label': this.player.i18n.t('player.quality')
       }
     });
 
@@ -2817,7 +2828,7 @@ export class ControlBar {
         // No qualities available
         const noQualityItem = DOMUtils.createElement('div', {
           className: `${this.player.options.classPrefix}-menu-item`,
-          textContent: i18n.t('player.autoQuality'),
+          textContent: this.player.i18n.t('player.autoQuality'),
           attributes: {
             role: 'menuitem'
           },
@@ -2831,7 +2842,7 @@ export class ControlBar {
         if (hasAutoQuality) {
           const autoItem = DOMUtils.createElement('button', {
             className: `${this.player.options.classPrefix}-menu-item`,
-            textContent: i18n.t('player.auto'),
+            textContent: this.player.i18n.t('player.auto'),
             attributes: {
               type: 'button',
               role: 'menuitem',
@@ -2904,7 +2915,7 @@ export class ControlBar {
       // No quality support
       const noSupportItem = DOMUtils.createElement('div', {
         className: `${this.player.options.classPrefix}-menu-item`,
-        textContent: i18n.t('player.noQuality'),
+        textContent: this.player.i18n.t('player.noQuality'),
         style: { opacity: '0.5', cursor: 'default' }
       });
       menu.appendChild(noSupportItem);
@@ -2917,7 +2928,7 @@ export class ControlBar {
   }
 
   createCaptionStyleButton() {
-    const ariaLabel = i18n.t('player.captionStyling');
+    const ariaLabel = this.player.i18n.t('player.captionStyling');
     const button = DOMUtils.createElement('button', {
       className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-caption-style`,
       attributes: {
@@ -2962,7 +2973,7 @@ export class ControlBar {
       className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-speed`,
       attributes: {
         type: 'button',
-        'aria-label': i18n.t('player.speed'),
+        'aria-label': this.player.i18n.t('player.speed'),
         'aria-expanded': 'false'
       }
     });
@@ -2987,11 +2998,11 @@ export class ControlBar {
   formatSpeedLabel(speed: number) {
     // Special case: 1x is "Normal" (translated)
     if (speed === 1) {
-      return i18n.t('speeds.normal');
+      return this.player.i18n.t('speeds.normal');
     }
 
     // For other speeds, format with locale-specific decimal separator
-    const speedStr = speed.toLocaleString(i18n.getLanguage(), {
+    const speedStr = speed.toLocaleString(this.player.i18n.getLanguage(), {
       minimumFractionDigits: 0,
       maximumFractionDigits: 2
     });
@@ -3062,7 +3073,7 @@ export class ControlBar {
       className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-captions-button`,
       attributes: {
         type: 'button',
-        'aria-label': i18n.t('player.captions'),
+        'aria-label': this.player.i18n.t('player.captions'),
         'aria-expanded': 'false'
       }
     });
@@ -3098,7 +3109,7 @@ export class ControlBar {
       className: `${this.player.options.classPrefix}-captions-menu ${this.player.options.classPrefix}-menu`,
       attributes: {
         role: 'menu',
-        'aria-label': i18n.t('captions.select')
+        'aria-label': this.player.i18n.t('captions.select')
       }
     });
 
@@ -3107,7 +3118,7 @@ export class ControlBar {
       // Show "No captions available" message
       const noTracksItem = DOMUtils.createElement('div', {
         className: `${this.player.options.classPrefix}-menu-item`,
-        textContent: i18n.t('player.noCaptions'),
+        textContent: this.player.i18n.t('player.noCaptions'),
         attributes: {
           role: 'menuitem'
         },
@@ -3128,7 +3139,7 @@ export class ControlBar {
     // Off option
     const offItem = DOMUtils.createElement('button', {
       className: `${this.player.options.classPrefix}-menu-item`,
-      textContent: i18n.t('captions.off'),
+      textContent: this.player.i18n.t('captions.off'),
       attributes: {
         type: 'button',
         role: 'menuitem',
@@ -3221,7 +3232,7 @@ export class ControlBar {
       className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-transcript`,
       attributes: {
         type: 'button',
-        'aria-label': i18n.t('player.transcript'),
+        'aria-label': this.player.i18n.t('player.transcript'),
         'aria-expanded': 'false'
       }
     });
@@ -3244,7 +3255,7 @@ export class ControlBar {
   }
 
   createHelpButton() {
-    const ariaLabel = i18n.t('help.button');
+    const ariaLabel = this.player.i18n.t('help.button');
     const button = DOMUtils.createElement('button', {
       className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-help`,
       attributes: {
@@ -3266,7 +3277,7 @@ export class ControlBar {
   }
 
   createAudioDescriptionButton() {
-    const ariaLabel = i18n.t('player.audioDescription');
+    const ariaLabel = this.player.i18n.t('player.audioDescription');
     const button = DOMUtils.createElement('button', {
       className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-audio-description`,
       attributes: {
@@ -3304,7 +3315,7 @@ export class ControlBar {
   }
 
   createSignLanguageButton() {
-    const ariaLabel = i18n.t('player.signLanguage');
+    const ariaLabel = this.player.i18n.t('player.signLanguage');
     const button = DOMUtils.createElement('button', {
       className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-sign-language`,
       attributes: {
@@ -3339,7 +3350,7 @@ export class ControlBar {
     this.controls.signLanguage.setAttribute('aria-expanded', isEnabled ? 'true' : 'false');
     this.controls.signLanguage.setAttribute(
       'aria-label',
-      isEnabled ? i18n.t('signLanguage.hide') : i18n.t('signLanguage.show')
+      isEnabled ? this.player.i18n.t('signLanguage.hide') : this.player.i18n.t('signLanguage.show')
     );
   }
 
@@ -3347,7 +3358,7 @@ export class ControlBar {
    * Create sign language in main view button (src swap, like audio description)
    */
   createSignLanguageInMainViewButton() {
-    const ariaLabel = i18n.t('signLanguage.showInMainView');
+    const ariaLabel = this.player.i18n.t('signLanguage.showInMainView');
     const button = DOMUtils.createElement('button', {
       className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-sign-language-main-view`,
       attributes: {
@@ -3378,8 +3389,8 @@ export class ControlBar {
 
     const isEnabled = this.player.state.signLanguageInMainView;
     const newLabel = isEnabled
-      ? i18n.t('signLanguage.hideInMainView')
-      : i18n.t('signLanguage.showInMainView');
+      ? this.player.i18n.t('signLanguage.hideInMainView')
+      : this.player.i18n.t('signLanguage.showInMainView');
     const iconName = isEnabled ? 'signLanguageOn' : 'signLanguage';
 
     const icon = btn.querySelector('.vidply-icon');
@@ -3512,7 +3523,7 @@ export class ControlBar {
       className,
       attributes: {
         type: 'button',
-        'aria-label': i18n.t(labelKey),
+        'aria-label': this.player.i18n.t(labelKey),
         'aria-pressed': 'false'
       }
     }) as HTMLButtonElement;
@@ -3579,13 +3590,13 @@ export class ControlBar {
   private embedProviderLinkLabel(provider: EmbedProvider): string {
     switch (provider) {
       case 'youtube':
-        return i18n.t('player.openOnYoutube');
+        return this.player.i18n.t('player.openOnYoutube');
       case 'vimeo':
-        return i18n.t('player.openOnVimeo');
+        return this.player.i18n.t('player.openOnVimeo');
       case 'soundcloud':
-        return i18n.t('player.openOnSoundcloud');
+        return this.player.i18n.t('player.openOnSoundcloud');
       default:
-        return i18n.t('player.openOnProvider');
+        return this.player.i18n.t('player.openOnProvider');
     }
   }
 
@@ -3681,7 +3692,7 @@ export class ControlBar {
       className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-download`,
       attributes: {
         type: 'button',
-        'aria-label': i18n.t('player.download')
+        'aria-label': this.player.i18n.t('player.download')
       }
     }) as HTMLButtonElement;
 
@@ -3907,13 +3918,13 @@ export class ControlBar {
   /** Localized download label for a format/size pair. */
   composeDownloadLabel(format: string | null, sizeBytes: number | null): string {
     return buildDownloadLabel({
-      baseLabel: i18n.t('player.download'),
+      baseLabel: this.player.i18n.t('player.download'),
       format,
       sizeBytes,
-      locale: i18n.getLanguage(),
-      withFormatSizeTemplate: i18n.t('player.downloadWithFormatSize'),
-      withFormatTemplate: i18n.t('player.downloadWithFormat'),
-      withSizeTemplate: i18n.t('player.downloadWithSize')
+      locale: this.player.i18n.getLanguage(),
+      withFormatSizeTemplate: this.player.i18n.t('player.downloadWithFormatSize'),
+      withFormatTemplate: this.player.i18n.t('player.downloadWithFormat'),
+      withSizeTemplate: this.player.i18n.t('player.downloadWithSize')
     });
   }
 
@@ -3970,7 +3981,7 @@ export class ControlBar {
       className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-fullscreen`,
       attributes: {
         type: 'button',
-        'aria-label': i18n.t('player.fullscreen')
+        'aria-label': this.player.i18n.t('player.fullscreen')
       }
     });
 
@@ -4070,7 +4081,9 @@ export class ControlBar {
       icon.replaceWith(createIconElement(isPlaying ? 'pause' : 'play'));
     }
 
-    const newAriaLabel = isPlaying ? i18n.t('player.pause') : i18n.t('player.play');
+    const newAriaLabel = isPlaying
+      ? this.player.i18n.t('player.pause')
+      : this.player.i18n.t('player.play');
     this.controls.playPause.setAttribute('aria-label', newAriaLabel);
     // Update tooltip to match aria-label
     DOMUtils.attachTooltip(this.controls.playPause, newAriaLabel, this.player.options.classPrefix);
@@ -4092,23 +4105,29 @@ export class ControlBar {
 
       if (this.player.state.isLive) {
         if (this.player.state.behindLive) {
-          const behindText = TimeUtils.formatDuration(this.player.getSecondsBehindLive());
+          const behindText = TimeUtils.formatDuration(
+            this.player.getSecondsBehindLive(),
+            this.player.i18n
+          );
           this.controls.progress.setAttribute(
             'aria-valuetext',
-            `${Math.round(percent)}%, ${i18n.t('time.behindLive', { time: behindText })}, ${i18n.t('player.live')}`
+            `${Math.round(percent)}%, ${this.player.i18n.t('time.behindLive', { time: behindText })}, ${this.player.i18n.t('player.live')}`
           );
         } else {
           this.controls.progress.setAttribute(
             'aria-valuetext',
-            `${Math.round(percent)}%, ${i18n.t('player.live')}`
+            `${Math.round(percent)}%, ${this.player.i18n.t('player.live')}`
           );
         }
       } else {
-        const currentTimeText = TimeUtils.formatDuration(this.player.state.currentTime);
-        const durationText = TimeUtils.formatDuration(this.player.state.duration);
+        const currentTimeText = TimeUtils.formatDuration(
+          this.player.state.currentTime,
+          this.player.i18n
+        );
+        const durationText = TimeUtils.formatDuration(this.player.state.duration, this.player.i18n);
         this.controls.progress.setAttribute(
           'aria-valuetext',
-          `${Math.round(percent)}%, ${currentTimeText} ${i18n.t('time.of')} ${durationText}`
+          `${Math.round(percent)}%, ${currentTimeText} ${this.player.i18n.t('time.of')} ${durationText}`
         );
       }
     }
@@ -4118,15 +4137,18 @@ export class ControlBar {
         const behindSeconds = this.player.getSecondsBehindLive();
         this.controls.currentTimeVisual.textContent = TimeUtils.formatBehindLive(behindSeconds);
         if (this.controls.currentTimeAccessible) {
-          this.controls.currentTimeAccessible.textContent = i18n.t('time.behindLive', {
-            time: TimeUtils.formatDuration(behindSeconds)
+          this.controls.currentTimeAccessible.textContent = this.player.i18n.t('time.behindLive', {
+            time: TimeUtils.formatDuration(behindSeconds, this.player.i18n)
           });
         }
       } else if (!this.player.state.isLive) {
         const currentTime = this.player.state.currentTime;
         this.controls.currentTimeVisual.textContent = TimeUtils.formatTime(currentTime);
         if (this.controls.currentTimeAccessible) {
-          this.controls.currentTimeAccessible.textContent = TimeUtils.formatDuration(currentTime);
+          this.controls.currentTimeAccessible.textContent = TimeUtils.formatDuration(
+            currentTime,
+            this.player.i18n
+          );
         }
       }
     }
@@ -4149,7 +4171,8 @@ export class ControlBar {
       this.controls.durationVisual.textContent = TimeUtils.formatTime(duration);
       if (this.controls.durationAccessible) {
         this.controls.durationAccessible.textContent =
-          i18n.t('time.durationPrefix') + TimeUtils.formatDuration(duration);
+          this.player.i18n.t('time.durationPrefix') +
+          TimeUtils.formatDuration(duration, this.player.i18n);
       }
     }
   }
@@ -4201,8 +4224,8 @@ export class ControlBar {
       this.controls.volumeSlider.setAttribute(
         'aria-valuetext',
         this.player.state.muted
-          ? i18n.t('player.muted')
-          : i18n.t('player.volumePercent', { percent: rounded })
+          ? this.player.i18n.t('player.muted')
+          : this.player.i18n.t('player.volumePercent', { percent: rounded })
       );
     }
 
@@ -4230,9 +4253,9 @@ export class ControlBar {
         const volumePercent = this.player.state.muted ? 0 : Math.round(percent);
         const newMuteAriaLabel = this.isTouchDevice()
           ? this.player.state.muted
-            ? i18n.t('player.unmute')
-            : i18n.t('player.mute')
-          : `${i18n.t('player.volume')} ${volumePercent}%`;
+            ? this.player.i18n.t('player.unmute')
+            : this.player.i18n.t('player.mute')
+          : `${this.player.i18n.t('player.volume')} ${volumePercent}%`;
         this.controls.mute.setAttribute('aria-label', newMuteAriaLabel);
         // Update tooltip to match aria-label
         DOMUtils.attachTooltip(
@@ -4277,7 +4300,9 @@ export class ControlBar {
 
     this.controls.fullscreen.setAttribute(
       'aria-label',
-      isFullscreen ? i18n.t('player.exitFullscreen') : i18n.t('player.fullscreen')
+      isFullscreen
+        ? this.player.i18n.t('player.exitFullscreen')
+        : this.player.i18n.t('player.fullscreen')
     );
   }
 
@@ -4586,7 +4611,7 @@ export class ControlBar {
     this.controls.qualityText.textContent = currentQualityText;
 
     if (this.controls.quality) {
-      const baseLabel = i18n.t('player.quality');
+      const baseLabel = this.player.i18n.t('player.quality');
       const compositeLabel = currentQualityText ? `${baseLabel}: ${currentQualityText}` : baseLabel;
       this.controls.quality.setAttribute('aria-label', compositeLabel);
     }
@@ -4671,7 +4696,7 @@ export class ControlBar {
   }
 
   createOverflowMenuButton() {
-    const ariaLabel = i18n.t('player.moreOptions');
+    const ariaLabel = this.player.i18n.t('player.moreOptions');
     const button = DOMUtils.createElement('button', {
       className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-overflow-menu`,
       attributes: {
@@ -4701,7 +4726,7 @@ export class ControlBar {
       className: `${this.player.options.classPrefix}-overflow-menu-list ${this.player.options.classPrefix}-menu`,
       attributes: {
         role: 'menu',
-        'aria-label': i18n.t('player.moreOptions')
+        'aria-label': this.player.i18n.t('player.moreOptions')
       }
     });
 
@@ -4720,7 +4745,7 @@ export class ControlBar {
       // via aria-disabled (WCAG 2.1.1, 4.1.2).
       const noItemsText = DOMUtils.createElement('div', {
         className: `${this.player.options.classPrefix}-menu-item ${this.player.options.classPrefix}-menu-item-disabled`,
-        textContent: i18n.t('player.noMoreOptions'),
+        textContent: this.player.i18n.t('player.noMoreOptions'),
         attributes: {
           role: 'menuitem',
           'aria-disabled': 'true',

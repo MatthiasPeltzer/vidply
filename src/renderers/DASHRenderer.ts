@@ -35,6 +35,12 @@ interface CaptionTrackSelection {
 type CaptionEnabledHandler = (track: CaptionTrackSelection) => void;
 type CaptionDisabledHandler = () => void;
 
+/**
+ * dash.js errors that leave it without a playable manifest: parsing (10, 31),
+ * loading (11, 25) and no supported streams (32).
+ */
+const MANIFEST_ERROR_CODES = new Set([10, 11, 25, 31, 32]);
+
 export class DASHRenderer implements Renderer {
   readonly rendererType = 'dash' as const;
   player: Player;
@@ -59,6 +65,8 @@ export class DASHRenderer implements Renderer {
   // Deferred 'ready' handler from updateCaptionButtonsForStreaming, removed on
   // destroy if it never fired.
   private _pendingReadyHandler: (() => void) | null;
+  /** A stream was set up from the manifest; later manifest errors may be temporary. */
+  private _streamInitialized = false;
   /** Last quality count announced via dashmanifestparsed (re-emit when reps grow). */
   private _dashLastEmittedQualityCount = -1;
   /** Bumped on destroy / re-init so delayed quality probes no-op. */
@@ -97,6 +105,8 @@ export class DASHRenderer implements Renderer {
     if (!window.dashjs) {
       await this.loadDashJs();
     }
+    // Destroyed while the library was loading.
+    if (this._listenerController.signal.aborted) return;
 
     // Remove <source> children — dash.js manages the src via MSE
     const sourceElements = Array.from(this.media.querySelectorAll('source'));
@@ -361,6 +371,7 @@ export class DASHRenderer implements Renderer {
     });
 
     dash.on(dashEvents.STREAM_INITIALIZED, () => {
+      this._streamInitialized = true;
       this.player.log('DASH stream initialized');
       this.player.emit('dashstreaminitialized');
       this.player.liveStreamManager?.evaluateDash(this.dash);
@@ -643,9 +654,10 @@ export class DASHRenderer implements Renderer {
     const message = error.message || '';
     this.player.log(`DASH Error - Code: ${code}, Message: ${message}`, 'warn');
 
-    if (typeof code === 'number' && code >= 100) {
+    const manifestFailed = !this._streamInitialized && MANIFEST_ERROR_CODES.has(Number(code));
+    if (manifestFailed || (typeof code === 'number' && code >= 100)) {
       this.player.log('Fatal DASH error', 'error');
-      this.player.handleError(new Error(`DASH Error: ${code} - ${message}`));
+      this.player.handleError(new Error(`DASH Error: ${code} - ${message}`), this);
     } else {
       this.player.log('Non-fatal DASH error: ' + (message || String(error)), 'warn');
     }

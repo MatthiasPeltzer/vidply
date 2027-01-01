@@ -303,6 +303,19 @@ describe('DASHRenderer', () => {
       expect(mockPlayer.handleError).toHaveBeenCalled();
     });
 
+    it('should report a manifest that fails before a stream exists', () => {
+      renderer.handleDashError({ error: { code: 10, message: 'parsing failed' } });
+
+      expect(mockPlayer.handleError).toHaveBeenCalledWith(expect.any(Error), renderer);
+    });
+
+    it('should only log a failed manifest refresh during playback', () => {
+      renderer._streamInitialized = true;
+      renderer.handleDashError({ error: { code: 25, message: 'refresh failed' } });
+
+      expect(mockPlayer.handleError).not.toHaveBeenCalled();
+    });
+
     it('should log non-fatal errors', () => {
       renderer.handleDashError({
         error: { message: 'Minor issue' }

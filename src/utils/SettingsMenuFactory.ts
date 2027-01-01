@@ -5,7 +5,7 @@
 
 import { DOMUtils } from './DOMUtils.js';
 import { createIconElement } from '../icons/Icons.js';
-import { i18n } from '../i18n/i18n.js';
+import type { Translator } from '../i18n/i18n.js';
 import { reducedMotionScrollOptions } from './PerformanceUtils.js';
 
 interface SettingsMenuItemConfig {
@@ -16,6 +16,7 @@ interface SettingsMenuItemConfig {
 }
 
 interface CreateSettingsMenuOptions {
+  i18n: Translator;
   classPrefix: string;
   menuClass: string;
   menuId: string;
@@ -23,6 +24,7 @@ interface CreateSettingsMenuOptions {
 }
 
 interface CreateSettingsMenuItemOptions {
+  i18n: Translator;
   classPrefix: string;
   itemClass: string;
   icon?: string;
@@ -34,6 +36,7 @@ interface CreateSettingsMenuItemOptions {
 /**
  * Create a popup settings menu
  * @param {Object} options - Menu options
+ * @param {Translator} options.i18n - Translator of the owning player
  * @param {string} options.classPrefix - Class prefix
  * @param {string} options.menuClass - Specific menu class name
  * @param {string} options.menuId - Menu element ID
@@ -41,6 +44,7 @@ interface CreateSettingsMenuItemOptions {
  * @returns {HTMLElement} Menu element
  */
 export function createSettingsMenu({
+  i18n,
   classPrefix,
   menuClass,
   menuId,
@@ -58,6 +62,7 @@ export function createSettingsMenu({
   // Add menu items
   items.forEach((item: SettingsMenuItemConfig) => {
     const menuItem = createSettingsMenuItem({
+      i18n,
       classPrefix,
       itemClass: `${menuClass}-item`,
       ...item
@@ -71,6 +76,7 @@ export function createSettingsMenu({
 /**
  * Create a settings menu item
  * @param {Object} options - Item options
+ * @param {Translator} options.i18n - Translator of the owning player
  * @param {string} options.classPrefix - Class prefix
  * @param {string} options.itemClass - Item class name
  * @param {string} options.icon - Icon name
@@ -80,6 +86,7 @@ export function createSettingsMenu({
  * @returns {HTMLElement} Menu item button
  */
 export function createSettingsMenuItem({
+  i18n,
   classPrefix,
   itemClass,
   icon,

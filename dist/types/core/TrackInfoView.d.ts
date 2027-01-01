@@ -2,6 +2,7 @@
  * Renders the track metadata header above the media element (title, artist,
  * short description, and an optional collapsible long description).
  */
+import type { Translator } from '../i18n/i18n.js';
 export interface TrackInfoData {
     title?: string;
     artist?: string;
@@ -17,12 +18,14 @@ export interface TrackInfoData {
 }
 export declare class TrackInfoView {
     readonly element: HTMLElement;
+    /** Replaced when a playlist moves this view to a recreated player. */
+    i18n: Translator;
     private readonly classPrefix;
     private readonly titleElementId;
     private readonly longDescPanelId;
     private readonly handleClick;
     private static instanceCounter;
-    constructor(classPrefix?: string);
+    constructor(i18n: Translator, classPrefix?: string);
     mount(container: HTMLElement, before?: Node | null): void;
     render(data: TrackInfoData): void;
     hide(): void;

@@ -6,7 +6,6 @@
 import { DOMUtils } from '../utils/DOMUtils.js';
 import { TimeUtils } from '../utils/TimeUtils.js';
 import { createIconElement } from '../icons/Icons.js';
-import { i18n } from '../i18n/i18n.js';
 import { StorageManager } from '../utils/StorageManager.js';
 import { focusElement, setContainerChildrenInert } from '../utils/FocusUtils.js';
 import { createMenuItem } from '../utils/MenuUtils.js';
@@ -503,7 +502,7 @@ export class TranscriptManager {
       className: `${this.player.options.classPrefix}-transcript-window`,
       attributes: {
         role: 'dialog',
-        'aria-label': i18n.t('transcript.ariaLabel'),
+        'aria-label': this.player.i18n.t('transcript.ariaLabel'),
         'aria-modal': 'false',
         tabindex: '-1'
       }
@@ -523,7 +522,7 @@ export class TranscriptManager {
     });
 
     // Settings button
-    const settingsAriaLabel = i18n.t('transcript.settingsMenu');
+    const settingsAriaLabel = this.player.i18n.t('transcript.settingsMenu');
     this.settingsButton = DOMUtils.createElement('button', {
       className: `${this.player.options.classPrefix}-transcript-settings`,
       attributes: {
@@ -581,6 +580,7 @@ export class TranscriptManager {
       },
       buildExtraItems: ({ menu, itemClass, classPrefix, stripInlineTooltip }) => {
         const styleOption = createMenuItem({
+          i18n: this.player.i18n,
           classPrefix,
           itemClass,
           icon: 'settings',
@@ -598,6 +598,7 @@ export class TranscriptManager {
         menu.appendChild(styleOption);
 
         const timestampsOption = createMenuItem({
+          i18n: this.player.i18n,
           classPrefix,
           itemClass,
           icon: 'clock',
@@ -649,7 +650,7 @@ export class TranscriptManager {
     this.settingsButton.addEventListener('keydown', this.handlers.settingsKeydown);
 
     const title = DOMUtils.createElement('h3', {
-      textContent: `${i18n.t('transcript.title')}. ${i18n.t('transcript.dragResizePrompt')}`
+      textContent: `${this.player.i18n.t('transcript.title')}. ${this.player.i18n.t('transcript.dragResizePrompt')}`
     });
 
     // Autoscroll checkbox
@@ -674,7 +675,7 @@ export class TranscriptManager {
     }
 
     const autoscrollText = DOMUtils.createElement('span', {
-      textContent: i18n.t('transcript.autoscroll'),
+      textContent: this.player.i18n.t('transcript.autoscroll'),
       className: `${this.player.options.classPrefix}-transcript-autoscroll-text`
     });
 
@@ -696,6 +697,7 @@ export class TranscriptManager {
     // Language selector (will be populated after tracks are loaded)
     const selectId = `${this.player.options.classPrefix}-transcript-language-select-${Date.now()}`;
     const { label: languageLabel, select: languageSelector } = createLabeledSelect({
+      i18n: this.player.i18n,
       classPrefix: this.player.options.classPrefix,
       labelClass: `${this.player.options.classPrefix}-transcript-language-label`,
       selectClass: `${this.player.options.classPrefix}-transcript-language-select`,
@@ -723,7 +725,7 @@ export class TranscriptManager {
       this.headerLeft.appendChild(languageSelectorWrapper);
     }
 
-    const closeAriaLabel = i18n.t('transcript.close');
+    const closeAriaLabel = this.player.i18n.t('transcript.close');
     const closeButton = DOMUtils.createElement('button', {
       className: `${this.player.options.classPrefix}-transcript-close`,
       attributes: {
@@ -828,7 +830,7 @@ export class TranscriptManager {
         attributes: {
           'data-direction': direction,
           'data-vidply-managed-resize': 'true',
-          'aria-label': i18n.t('player.resizeHandle', { direction }),
+          'aria-label': this.player.i18n.t('player.resizeHandle', { direction }),
           'aria-hidden': 'true'
         }
       });
@@ -1072,7 +1074,7 @@ export class TranscriptManager {
     textTracks.forEach((track: TranscriptTrack) => {
       if ((track.kind === 'captions' || track.kind === 'subtitles') && !track._vidplyStale) {
         const lang = (track.language ?? '').trim();
-        const label = deriveTrackLabel(track.label, track.language, 'player.captions');
+        const label = deriveTrackLabel(track.label, track.language, this.player.i18n);
         const key = lang || label;
         if (key && !languages.has(key)) {
           languages.set(key, {
@@ -1316,18 +1318,19 @@ export class TranscriptManager {
     }
 
     // Find description track matching the selected language
+    const descriptionTracks =
+      this.player.options.audioDescription === false
+        ? []
+        : textTracks.filter((track) => track.kind === 'descriptions');
     let descriptionTrack: TranscriptTrack | null = null;
     if (this.currentTranscriptLanguage) {
       descriptionTrack =
-        textTracks.find(
-          (track: TranscriptTrack) =>
-            track.kind === 'descriptions' && track.language === this.currentTranscriptLanguage
-        ) || null;
+        descriptionTracks.find((track) => track.language === this.currentTranscriptLanguage) ||
+        null;
     }
     // Fallback to first available description track if no match found
     if (!descriptionTrack) {
-      descriptionTrack =
-        textTracks.find((track: TranscriptTrack) => track.kind === 'descriptions') || null;
+      descriptionTrack = descriptionTracks[0] || null;
     }
 
     const metadataTrack = textTracks.find((track: TranscriptTrack) => track.kind === 'metadata');
@@ -1361,7 +1364,7 @@ export class TranscriptManager {
     if (isStreaming && lang && !isLiveStream) {
       const loadingMessage = DOMUtils.createElement('div', {
         className: `${this.player.options.classPrefix}-transcript-loading`,
-        textContent: i18n.t('transcript.loading')
+        textContent: this.player.i18n.t('transcript.loading')
       });
       this.transcriptContent?.appendChild(loadingMessage);
 
@@ -1382,7 +1385,7 @@ export class TranscriptManager {
       if (!captionTrack?.cues?.length) {
         const loadingMessage = DOMUtils.createElement('div', {
           className: `${this.player.options.classPrefix}-transcript-loading`,
-          textContent: i18n.t('transcript.loading')
+          textContent: this.player.i18n.t('transcript.loading')
         });
         this.transcriptContent?.appendChild(loadingMessage);
         return;
@@ -1399,7 +1402,7 @@ export class TranscriptManager {
     if (primaryNeedsCues) {
       const loadingMessage = DOMUtils.createElement('div', {
         className: `${this.player.options.classPrefix}-transcript-loading`,
-        textContent: i18n.t('transcript.loading')
+        textContent: this.player.i18n.t('transcript.loading')
       });
       this.transcriptContent?.appendChild(loadingMessage);
 
@@ -1517,7 +1520,7 @@ export class TranscriptManager {
 
     // Use a real <button> so screen readers/AT report "button", Enter and
     // Space activate it natively, and forms-mode users can find it.
-    const seekLabelTemplate = i18n.t('transcript.seekTo') || 'Seek to {time}';
+    const seekLabelTemplate = this.player.i18n.t('transcript.seekTo') || 'Seek to {time}';
     const ariaLabel = seekLabelTemplate
       .replace('{time}', TimeUtils.formatTime(cue.startTime))
       .replace('{text}', entryText);
@@ -1881,7 +1884,7 @@ export class TranscriptManager {
   showNoTranscriptMessage() {
     const message = DOMUtils.createElement('div', {
       className: `${this.player.options.classPrefix}-transcript-empty`,
-      textContent: i18n.t('transcript.noTranscript')
+      textContent: this.player.i18n.t('transcript.noTranscript')
     });
     this.transcriptContent?.appendChild(message);
   }
@@ -2015,7 +2018,7 @@ export class TranscriptManager {
       minHeight: 200,
       maxWidth: () => Math.max(320, window.innerWidth - 40),
       maxHeight: () => Math.max(200, window.innerHeight - 120),
-      pointerResizeIndicatorText: i18n.t('transcript.resizeModeHint'),
+      pointerResizeIndicatorText: this.player.i18n.t('transcript.resizeModeHint'),
       onPointerResizeToggle: (enabled) => {
         // Update resize handles visibility
         this.transcriptResizeHandles.forEach((handle: HTMLElement) => {
@@ -2065,7 +2068,7 @@ export class TranscriptManager {
           this.draggableResizable.manuallyPositioned = false;
           this.positionTranscript();
           this.updateResizeOptionState();
-          this.announceLive(i18n.t('transcript.positionReset'));
+          this.announceLive(this.player.i18n.t('transcript.positionReset'));
         }
         return;
       }
@@ -2096,7 +2099,7 @@ export class TranscriptManager {
           e.preventDefault();
           e.stopPropagation();
           this.draggableResizable.disableKeyboardDragMode();
-          this.announceLive(i18n.t('transcript.dragModeDisabled'));
+          this.announceLive(this.player.i18n.t('transcript.dragModeDisabled'));
           return;
         }
         // Only close transcript if nothing else is open
@@ -2128,11 +2131,11 @@ export class TranscriptManager {
       const isEnabled = this.draggableResizable.keyboardDragMode;
       if (!wasEnabled && isEnabled) {
         this.enableMoveMode();
-        this._panel?.showBadge(i18n.t('transcript.dragModeBadge'));
-        this.announceLive(i18n.t('transcript.dragModeEnabled'));
+        this._panel?.showBadge(this.player.i18n.t('transcript.dragModeBadge'));
+        this.announceLive(this.player.i18n.t('transcript.dragModeEnabled'));
       } else if (wasEnabled && !isEnabled) {
         this._panel?.hideBadge();
-        this.announceLive(i18n.t('transcript.dragModeDisabled'));
+        this.announceLive(this.player.i18n.t('transcript.dragModeDisabled'));
       }
 
       this.updateDragOptionState();
@@ -2237,11 +2240,11 @@ export class TranscriptManager {
     }
 
     const text = this.showTimestamps
-      ? i18n.t('transcript.hideTimestamps')
-      : i18n.t('transcript.showTimestamps');
+      ? this.player.i18n.t('transcript.hideTimestamps')
+      : this.player.i18n.t('transcript.showTimestamps');
     const ariaLabel = this.showTimestamps
-      ? i18n.t('transcript.hideTimestampsAria')
-      : i18n.t('transcript.showTimestampsAria');
+      ? this.player.i18n.t('transcript.hideTimestampsAria')
+      : this.player.i18n.t('transcript.showTimestampsAria');
 
     this.showTimestampsButton.setAttribute('aria-checked', this.showTimestamps ? 'true' : 'false');
     this.showTimestampsButton.setAttribute('aria-label', ariaLabel);
@@ -2274,7 +2277,7 @@ export class TranscriptManager {
   // these simply forward to the panel. Safe to remove once the next
   // consumer sweep confirms no external references.
   showResizeModeIndicator() {
-    this._panel?.showBadge(i18n.t('transcript.resizeModeBadge'));
+    this._panel?.showBadge(this.player.i18n.t('transcript.resizeModeBadge'));
   }
 
   hideResizeModeIndicator() {
@@ -2285,11 +2288,11 @@ export class TranscriptManager {
     this.updateResizeOptionState();
 
     if (enabled) {
-      this._panel?.showBadge(i18n.t('transcript.resizeModeBadge'));
-      this.announceLive(i18n.t('transcript.resizeModeEnabled'));
+      this._panel?.showBadge(this.player.i18n.t('transcript.resizeModeBadge'));
+      this.announceLive(this.player.i18n.t('transcript.resizeModeEnabled'));
     } else {
       this._panel?.hideBadge();
-      this.announceLive(i18n.t('transcript.resizeModeDisabled'));
+      this.announceLive(this.player.i18n.t('transcript.resizeModeDisabled'));
     }
   }
 
@@ -2350,45 +2353,55 @@ export class TranscriptManager {
     this.styleDialog = styleDialog;
 
     const title = DOMUtils.createElement('h4', {
-      textContent: i18n.t('transcript.styleTitle'),
+      textContent: this.player.i18n.t('transcript.styleTitle'),
       className: `${this.player.options.classPrefix}-transcript-style-title`
     });
     styleDialog.appendChild(title);
 
-    const fontSizeControl = this.createStyleSelectControl(i18n.t('captions.fontSize'), 'fontSize', [
-      { label: i18n.t('fontSizes.small'), value: '90%' },
-      { label: i18n.t('fontSizes.normal'), value: '100%' },
-      { label: i18n.t('fontSizes.large'), value: '110%' },
-      { label: i18n.t('fontSizes.xlarge'), value: '120%' }
-    ]);
+    const fontSizeControl = this.createStyleSelectControl(
+      this.player.i18n.t('captions.fontSize'),
+      'fontSize',
+      [
+        { label: this.player.i18n.t('fontSizes.small'), value: '90%' },
+        { label: this.player.i18n.t('fontSizes.normal'), value: '100%' },
+        { label: this.player.i18n.t('fontSizes.large'), value: '110%' },
+        { label: this.player.i18n.t('fontSizes.xlarge'), value: '120%' }
+      ]
+    );
     styleDialog.appendChild(fontSizeControl);
 
     const fontFamilyControl = this.createStyleSelectControl(
-      i18n.t('captions.fontFamily'),
+      this.player.i18n.t('captions.fontFamily'),
       'fontFamily',
       [
-        { label: i18n.t('fontFamilies.sansSerif'), value: 'sans-serif' },
-        { label: i18n.t('fontFamilies.serif'), value: 'serif' },
-        { label: i18n.t('fontFamilies.monospace'), value: 'monospace' }
+        { label: this.player.i18n.t('fontFamilies.sansSerif'), value: 'sans-serif' },
+        { label: this.player.i18n.t('fontFamilies.serif'), value: 'serif' },
+        { label: this.player.i18n.t('fontFamilies.monospace'), value: 'monospace' }
       ]
     );
     styleDialog.appendChild(fontFamilyControl);
 
-    const colorControl = this.createStyleColorControl(i18n.t('captions.color'), 'color');
+    const colorControl = this.createStyleColorControl(
+      this.player.i18n.t('captions.color'),
+      'color'
+    );
     styleDialog.appendChild(colorControl);
 
     const bgColorControl = this.createStyleColorControl(
-      i18n.t('captions.backgroundColor'),
+      this.player.i18n.t('captions.backgroundColor'),
       'backgroundColor'
     );
     styleDialog.appendChild(bgColorControl);
 
-    const opacityControl = this.createStyleOpacityControl(i18n.t('captions.opacity'), 'opacity');
+    const opacityControl = this.createStyleOpacityControl(
+      this.player.i18n.t('captions.opacity'),
+      'opacity'
+    );
     styleDialog.appendChild(opacityControl);
 
     const closeBtn = DOMUtils.createElement('button', {
       className: `${this.player.options.classPrefix}-transcript-style-close`,
-      textContent: i18n.t('settings.close'),
+      textContent: this.player.i18n.t('settings.close'),
       attributes: {
         type: 'button'
       }

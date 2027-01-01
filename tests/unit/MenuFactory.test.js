@@ -14,24 +14,22 @@ vi.mock('../../src/icons/Icons.js', () => ({
   })
 }));
 
-vi.mock('../../src/i18n/i18n.js', () => ({
-  i18n: {
-    t: vi.fn((key) => {
-      const translations = {
-        'player.speed': 'Playback Speed',
-        'player.captions': 'Captions',
-        'player.chapters': 'Chapters',
-        'player.quality': 'Quality',
-        'player.normalSpeed': 'Normal',
-        'player.captionsOff': 'Off',
-        'player.noChapters': 'No chapters available',
-        'player.auto': 'Auto',
-        'player.autoQuality': 'Auto (no quality selection)'
-      };
-      return translations[key] || key;
-    })
-  }
-}));
+const i18n = {
+  t: vi.fn((key) => {
+    const translations = {
+      'player.speed': 'Playback Speed',
+      'player.captions': 'Captions',
+      'player.chapters': 'Chapters',
+      'player.quality': 'Quality',
+      'player.normalSpeed': 'Normal',
+      'player.captionsOff': 'Off',
+      'player.noChapters': 'No chapters available',
+      'player.auto': 'Auto',
+      'player.autoQuality': 'Auto (no quality selection)'
+    };
+    return translations[key] || key;
+  })
+};
 
 vi.mock('../../src/utils/MenuUtils.js', () => ({
   attachMenuKeyboardNavigation: vi.fn(),
@@ -49,6 +47,7 @@ describe('MenuFactory', () => {
 
     // Create mock player and button
     mockPlayer = {
+      i18n,
       options: {
         classPrefix: 'vidply'
       },

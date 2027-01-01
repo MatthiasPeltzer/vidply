@@ -140,6 +140,9 @@ when captions are needed.
 SoundCloud keeps its widget UI by default (`embedChromeSoundcloud: 'provider'`); set
 `data-embed-chrome-soundcloud="vidply"` to show the VidPly bar below the widget.
 
+The content of the SoundCloud widget has accessibility problems that VidPly cannot fix, in both modes. The same
+applies to YouTube's own controls (`embedChrome: 'provider'`).
+
 The SoundCloud Widget API is auto-detected for any URL containing `soundcloud.com`. The widget is loaded on demand and integrates with the standard VidPly play / pause / seek / volume controls.
 
 When using `mpc-vidply` in TYPO3, the **Privacy Layer** displays a GDPR consent overlay before the SoundCloud iframe is loaded — visitors must accept loading external content first.
@@ -303,14 +306,13 @@ const player = new Player('#my-video', {
   floatingMinViewportWidth: 768, // Floating feature is hidden below this viewport width (px)
 
   // Language
-  language: 'en',
+  language: '', // Empty: language of the page (<html lang>), otherwise English
 
   // Keyboard
   keyboard: true,
 
   // Accessibility
-  screenReaderAnnouncements: true,
-  focusHighlight: true
+  screenReaderAnnouncements: true
 });
 ```
 
@@ -330,14 +332,19 @@ const player = new Player('#my-video', {
 | `controls`                               | bool   | true       | Show controls                                                                       |
 | `hideControlsDelay`                      | number | 3000       | Auto-hide delay (ms)                                                                |
 | `keyboard`                               | bool   | true       | Enable keyboard shortcuts                                                           |
-| `language`                               | string | 'en'       | UI language                                                                         |
+| `language`                               | string | ''         | UI language; empty uses the language of the page, otherwise English                 |
 | `captions`                               | bool   | true       | Enable captions support                                                             |
 | `captionsDefault`                        | bool   | false      | Show captions by default                                                            |
 | `transcript`                             | bool   | false      | Show transcript panel                                                               |
 | `debug`                                  | bool   | false      | Debug logging                                                                       |
 | `preload`                                | string | 'metadata' | `'none'`, `'metadata'`, `'auto'`                                                    |
 | `deferLoad`                              | bool   | false      | Avoid starting network loading during init; load on user play / explicit load       |
-| `fillContainer`                          | bool   | false      | Fill the player container                                                           |
+| `fillContainer`                          | bool   | false      | Video fills the height of its parent (not with playlists)                           |
+| `audioDescription`                       | bool   | true       | `false` turns audio description off, even with a source                             |
+| `signLanguage`                           | bool   | true       | `false` turns sign language off, even with a source                                 |
+| `muteButton`                             | bool   | true       | `false`: no touch mute button, no right-click mute; `M` still works                 |
+| `highContrast`                           | bool   | false      | Start with the `high-contrast` theme                                                |
+| `ariaLabels`                             | object | {}         | Custom labels by translation key, e.g. `{ play: 'Start' }`                          |
 | `showTrackInfo`                          | bool   | true       | Render `.vidply-track-info` for standalone players (playlists use their own header) |
 | `initialDuration`                        | number | 0          | Initial duration in seconds (UI only, before media metadata is loaded)              |
 | `requirePlaybackForAccessibilityToggles` | bool   | false      | If true: AD/SL before playback shows a notice instead of implicitly loading/playing |
@@ -606,9 +613,7 @@ Position options (PiP): `bottom-right`, `bottom-left`, `top-right`, `top-left`. 
 
 ```javascript
 const player = new Player('#my-video', {
-  transcript: true,
-  transcriptPosition: 'external',
-  transcriptContainer: '#transcript-panel'
+  transcript: true
 });
 ```
 
@@ -739,6 +744,8 @@ const player = new Player('#my-video', {
 ```
 
 ### Auto-detect from HTML
+
+Used when `language` is not set. An explicit `language`, including `'en'`, takes precedence.
 
 ```html
 <html lang="de">

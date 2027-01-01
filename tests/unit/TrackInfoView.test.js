@@ -1,6 +1,9 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createSanitizedRichTextFragment } from '../../src/utils/RichText.js';
 import { TrackInfoView } from '../../src/core/TrackInfoView.js';
+import { Translator } from '../../src/i18n/i18n.js';
+
+const i18n = new Translator();
 
 describe('RichText', () => {
   it('strips scripts and keeps basic formatting', () => {
@@ -20,7 +23,7 @@ describe('TrackInfoView', () => {
 
   beforeEach(() => {
     document.body.innerHTML = '';
-    view = new TrackInfoView('vidply');
+    view = new TrackInfoView(i18n, 'vidply');
     document.body.appendChild(view.element);
   });
 
@@ -104,7 +107,7 @@ describe('TrackInfoView', () => {
       longDescription: '<p>Extended notes.</p>'
     });
 
-    expect(view.element.getAttribute('role')).toBe('region');
+    expect(view.element.getAttribute('role')).toBe('group');
     const titleId = view.element.getAttribute('aria-labelledby');
     expect(titleId).toBeTruthy();
     expect(view.element.querySelector(`#${titleId}`)?.textContent).toBe('Episode 11');

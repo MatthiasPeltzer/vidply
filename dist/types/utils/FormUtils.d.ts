@@ -1,9 +1,11 @@
+import type { Translator } from '../i18n/i18n.js';
 export interface SelectOption {
     value: string;
     text: string;
     selected?: boolean;
 }
 export interface LabeledSelectOptions {
+    i18n: Translator;
     classPrefix: string;
     labelClass: string;
     selectClass: string;
@@ -13,7 +15,7 @@ export interface LabeledSelectOptions {
     onChange?: (e: Event) => void;
     options?: SelectOption[];
 }
-export declare function createLabeledSelect({ classPrefix: _classPrefix, labelClass, selectClass, labelText, selectId, hidden, onChange, options }: LabeledSelectOptions): {
+export declare function createLabeledSelect({ i18n, classPrefix: _classPrefix, labelClass, selectClass, labelText, selectId, hidden, onChange, options }: LabeledSelectOptions): {
     label: HTMLLabelElement;
     select: HTMLSelectElement;
 };

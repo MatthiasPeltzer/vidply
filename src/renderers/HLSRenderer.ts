@@ -151,8 +151,13 @@ export class HLSRenderer implements Renderer {
     // and this.media already references the same player.element the delegate
     // drives, so quality/caption inspection keeps working.
     const { HTML5Renderer } = await import('./HTML5Renderer.js');
+    if (this._listenerController.signal.aborted) return;
     const native = new HTML5Renderer(this.player);
     await native.init();
+    if (this._listenerController.signal.aborted) {
+      native.destroy();
+      return;
+    }
 
     // Forward the externally-invoked Renderer surface to the delegate. The
     // delegate's own internal helpers (attachEvents, pauseOtherPlayers, …)
@@ -232,6 +237,8 @@ export class HLSRenderer implements Renderer {
     if (!window.Hls) {
       await this.loadHlsJs();
     }
+    // Destroyed while the library was loading.
+    if (this._listenerController.signal.aborted) return;
 
     const HlsCtor = window.Hls;
     if (!HlsCtor?.isSupported()) {
@@ -714,6 +721,13 @@ export class HLSRenderer implements Renderer {
       this.player.log(`Response code: ${data.response.code}, URL: ${data.response.url}`, 'warn');
     }
 
+    // Without a usable manifest there is nothing to recover; hls.js has already
+    // retried. startLoad() and recoverMediaError() only help after it was parsed.
+    if (data.fatal && /^manifest/.test(data.details)) {
+      this.player.handleError(new Error(`HLS Error: ${data.type} - ${data.details}`), this);
+      return;
+    }
+
     if (data.fatal) {
       const ErrorTypes = window.Hls?.ErrorTypes;
       switch (data.type) {
@@ -732,7 +746,7 @@ export class HLSRenderer implements Renderer {
 
         default:
           this.player.log('Fatal error, cannot recover', 'error');
-          this.player.handleError(new Error(`HLS Error: ${data.type} - ${data.details}`));
+          this.player.handleError(new Error(`HLS Error: ${data.type} - ${data.details}`), this);
           this.hls?.destroy();
           break;
       }
@@ -782,10 +796,14 @@ export class HLSRenderer implements Renderer {
       this._didDeferredLoad = true;
     }
 
+    this.player._playRequested = true;
     const promise = this.media.play();
 
     if (promise !== undefined) {
       promise.catch((error) => {
+        if ((error as { name?: string }).name === 'NotAllowedError') {
+          this.player._playRequested = false;
+        }
         this.player.state.buffering = false;
         this.player.emit('canplay');
         this.player.log('Play failed:', error, 'warn');

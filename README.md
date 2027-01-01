@@ -327,6 +327,12 @@ Set it to `'vidply'` (or `data-embed-chrome-soundcloud="vidply"`) to show the Vi
 <audio data-vidply src="https://soundcloud.com/artist/track"></audio>
 ```
 
+### Accessibility Limits of Embeds
+
+VidPly names the embed iframes and keeps hidden ones out of the tab order, but it cannot change what is inside them.
+SoundCloud's widget and YouTube's own controls (`embedChrome: 'provider'`) contain accessibility problems that automated
+tools report on your page. Use a self-hosted file when the content must fully meet WCAG 2.2 AA.
+
 ### Download Button
 
 Enable the download button and (optionally) provide a custom URL:
@@ -437,7 +443,7 @@ const player = new Player('#video', {
   currentTime: true,
   duration: true,
   volumeControl: true,
-  muteButton: true,
+  muteButton: true, // false = no touch mute button and no right-click mute; the M key still works
   chaptersButton: true,
   qualityButton: true,
   captionStyleButton: true,
@@ -475,11 +481,11 @@ const player = new Player('#video', {
   captionsOpacity: 0.8,
 
   // Audio Description
-  audioDescription: true,
+  audioDescription: true, // false = feature off, even when a described source or track exists
   audioDescriptionSrc: null, // URL to audio-described version
 
   // Sign Language
-  signLanguage: true,
+  signLanguage: true, // false = feature off, even when a sign language source exists
   signLanguageSrc: null, // Primary sign URL (download / canonical)
   signLanguageMediaSources: undefined, // [{ src, type }, …] MP4 + WebM for one sign track
   signLanguageMediaSourcesByLang: undefined, // { en: [{ src, type }, …], de: […] } with signLanguageSources
@@ -489,8 +495,6 @@ const player = new Player('#video', {
 
   // Transcripts
   transcript: false,
-  transcriptPosition: 'external',
-  transcriptContainer: null,
 
   // Keyboard (defaults; do not assign the same key to two actions)
   keyboard: true,
@@ -515,14 +519,13 @@ const player = new Player('#video', {
 
   // Accessibility
   screenReaderAnnouncements: true,
-  focusHighlight: true,
-  highContrast: false,
-  ariaLabels: {}, // Override individual ARIA labels by i18n key
+  highContrast: false, // true = start with the 'high-contrast' theme
+  ariaLabels: {}, // Custom labels by i18n key: { 'player.play': '…' } or short { play: '…' }
   metadataAlerts: {}, // Map of metadata-cue keys to alert handlers (opt-in)
   metadataHashtags: {}, // Map of metadata-cue hashtags to handler config (opt-in)
 
   // Internationalization
-  language: 'en',
+  language: '', // empty: language of the page (<html lang>), otherwise English
   languages: ['en'],
   languageFiles: undefined, // { pt: '/i18n/pt.json', it: '/i18n/it.json' }
   languageFile: undefined, // Single language code to load
@@ -577,7 +580,7 @@ const player = new Player('#video', {
   iconType: 'svg',
   initialDuration: 0, // Optional duration shown before metadata is loaded
   requirePlaybackForAccessibilityToggles: false, // If true, AD/SL toggles before play show a notice instead of starting playback
-  fillContainer: false,
+  fillContainer: false, // true = video players fill the height of their parent (not with playlists)
   playsInline: true, // Inline playback on iOS
 
   // Performance

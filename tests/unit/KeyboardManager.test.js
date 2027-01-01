@@ -5,6 +5,9 @@
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { KeyboardManager } from '../../src/controls/KeyboardManager.js';
+import { Translator } from '../../src/i18n/i18n.js';
+
+const i18n = new Translator();
 
 describe('KeyboardManager', () => {
   let manager;
@@ -19,6 +22,7 @@ describe('KeyboardManager', () => {
     document.body.appendChild(container);
 
     mockPlayer = {
+      i18n,
       container,
       options: {
         keyboardShortcuts: {
@@ -344,23 +348,46 @@ describe('KeyboardManager', () => {
       expect(mockPlayer.setPlaybackSpeed).toHaveBeenCalledWith(0.25);
     });
 
-    it('should toggle transcript on transcript-toggle action', () => {
-      mockPlayer.transcriptManager = {
-        toggleTranscript: vi.fn()
-      };
+    describe('transcript-toggle', () => {
+      beforeEach(() => {
+        mockPlayer.transcriptManager = null;
+        mockPlayer.toggleTranscript = vi.fn().mockResolvedValue(undefined);
+        mockPlayer.options.transcriptButton = true;
+        mockPlayer.controlBar = { hasTranscriptSource: vi.fn(() => true) };
+      });
 
-      const result = manager.executeAction('transcript-toggle');
+      it('opens the transcript before its manager exists', () => {
+        expect(manager.executeAction('transcript-toggle')).toBe(true);
+        expect(mockPlayer.toggleTranscript).toHaveBeenCalledTimes(1);
+      });
 
-      expect(mockPlayer.transcriptManager.toggleTranscript).toHaveBeenCalled();
-      expect(result).toBe(true);
-    });
+      it('works without a control bar', () => {
+        mockPlayer.controlBar = null;
 
-    it('should return false for transcript-toggle when no transcript manager', () => {
-      mockPlayer.transcriptManager = null;
+        expect(manager.executeAction('transcript-toggle')).toBe(true);
+      });
 
-      const result = manager.executeAction('transcript-toggle');
+      it('does nothing without a transcript source', () => {
+        mockPlayer.controlBar.hasTranscriptSource.mockReturnValue(false);
 
-      expect(result).toBe(false);
+        expect(manager.executeAction('transcript-toggle')).toBe(false);
+        expect(mockPlayer.toggleTranscript).not.toHaveBeenCalled();
+      });
+
+      it('does nothing when the transcript options are off', () => {
+        mockPlayer.options.transcriptButton = false;
+
+        expect(manager.executeAction('transcript-toggle')).toBe(false);
+        expect(mockPlayer.toggleTranscript).not.toHaveBeenCalled();
+      });
+
+      it('always closes an open transcript', () => {
+        mockPlayer.transcriptManager = { isVisible: true };
+        mockPlayer.controlBar.hasTranscriptSource.mockReturnValue(false);
+
+        expect(manager.executeAction('transcript-toggle')).toBe(true);
+        expect(mockPlayer.toggleTranscript).toHaveBeenCalledTimes(1);
+      });
     });
 
     it('should return false for unknown action', () => {
@@ -535,6 +562,7 @@ describe('KeyboardManager', () => {
       document.body.appendChild(emittingContainer);
 
       return {
+        i18n,
         container: emittingContainer,
         options: {
           keyboardShortcuts: {},

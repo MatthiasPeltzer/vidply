@@ -4,6 +4,7 @@
 export declare const de: {
     player: {
         label: string;
+        controlsLabel: string;
         play: string;
         pause: string;
         stop: string;
@@ -43,6 +44,8 @@ export declare const de: {
         openOnVimeo: string;
         openOnSoundcloud: string;
         openOnProvider: string;
+        soundcloudPlayer: string;
+        vimeoPlayer: string;
         downloadWithFormat: string;
         downloadWithSize: string;
         downloadWithFormatSize: string;

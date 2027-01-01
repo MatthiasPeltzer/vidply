@@ -35,6 +35,7 @@ export declare class KeyboardManager {
     attachPointerFocus(): void;
     handleKeydown(e: KeyboardEvent): void;
     executeAction(action: string, _event: KeyboardEvent): boolean;
+    private canToggleTranscript;
     announceAction(action: string): void;
     /**
      * Live-region announcer scoped to *this* player instance so multi-player

@@ -1,6 +1,6 @@
 /*!
  * VidPly - Styles
- * (c) 2026 Matthias Peltzer
+ * (c) 2027 Matthias Peltzer
  * Released under GPL-2.0-or-later License
  */
 
@@ -975,7 +975,9 @@
   color: #1a1a1a;
 }
 
-.vidply-theme-light [class*='vidply-'] span:not(.vidply-tooltip, [class*='icon']) {
+.vidply-theme-light
+  [class*='vidply-']
+  span:not(.vidply-tooltip, .vidply-playlist-duration-badge, [class*='icon']) {
   color: inherit;
 }
 
@@ -1507,6 +1509,67 @@ video[data-vidply]:not(.vidply-initialized) {
    We keep fullscreen behavior untouched (fullscreen rules already size the wrapper explicitly). */
 .vidply-player.vidply-video:not(.vidply-fullscreen, :fullscreen) .vidply-video-wrapper {
   height: auto;
+}
+
+/* fillContainer: the video area takes the height of the parent element. Playlists
+   keep their own height, because the track list needs room as well. */
+.vidply-player.vidply-video.vidply-fill-container:not(
+    .vidply-fullscreen,
+    :fullscreen,
+    .vidply-has-playlist
+  ) {
+  height: 100%;
+}
+
+.vidply-player.vidply-video.vidply-fill-container:not(
+    .vidply-fullscreen,
+    :fullscreen,
+    .vidply-has-playlist
+  )
+  > .vidply-video-wrapper {
+  aspect-ratio: unset;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  height: auto;
+  min-height: 0;
+}
+
+.vidply-player.vidply-video.vidply-fill-container:not(
+    .vidply-fullscreen,
+    :fullscreen,
+    .vidply-has-playlist
+  )
+  > .vidply-video-wrapper
+  > video {
+  flex: 1 1 0;
+  height: 100% !important;
+  min-height: 0;
+  object-fit: contain;
+}
+
+.vidply-player.vidply-video.vidply-fill-container:not(
+    .vidply-fullscreen,
+    :fullscreen,
+    .vidply-has-playlist
+  )
+  > .vidply-video-wrapper
+  > :is([id^='youtube-player-'], [id^='vimeo-player-']) {
+  aspect-ratio: unset;
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.vidply-player.vidply-video.vidply-fill-container:not(
+    .vidply-fullscreen,
+    :fullscreen,
+    .vidply-has-playlist
+  )
+  > .vidply-video-wrapper
+  > :is([id^='youtube-player-'], [id^='vimeo-player-'])
+  iframe {
+  aspect-ratio: unset;
+  height: 100% !important;
 }
 
 /* Allow controls and menus to overflow in fullscreen landscape mode */
@@ -4541,6 +4604,12 @@ body:has(.vidply-player.vidply-fullscreen) .vidply-player:not(.vidply-fullscreen
 
 .vidply-playlist-item-active .vidply-playlist-item-title {
   color: var(--vidply-primary-light);
+}
+
+/* The row's accessible name contains the spoken duration, so the digits are decoration */
+.vidply-playlist-duration-badge::before,
+.vidply-playlist-item-duration::before {
+  content: attr(data-duration);
 }
 
 /* Inline duration (shown when no thumbnail) */

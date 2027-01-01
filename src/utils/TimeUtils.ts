@@ -1,4 +1,4 @@
-import { i18n } from '../i18n/i18n.js';
+import type { Translator } from '../i18n/i18n.js';
 
 export const TimeUtils = {
   formatTime(seconds: number, alwaysShowHours = false): string {
@@ -33,7 +33,7 @@ export const TimeUtils = {
     return 0;
   },
 
-  formatDuration(seconds: number): string {
+  formatDuration(seconds: number, i18n: Translator): string {
     if (!isFinite(seconds) || seconds < 0) {
       return i18n.t('time.seconds', { count: 0 });
     }

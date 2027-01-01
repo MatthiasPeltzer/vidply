@@ -11,7 +11,8 @@ import { KeyboardManager } from '../controls/KeyboardManager.js';
 import { MediaSessionManager } from './MediaSessionManager.js';
 import { HTML5Renderer } from '../renderers/HTML5Renderer.js';
 import { createPlayOverlay } from '../icons/Icons.js';
-import { i18n } from '../i18n/i18n.js';
+import { numberedRegionLabel } from '../utils/RegionLabel.js';
+import { i18n as sharedI18n, Translator } from '../i18n/i18n.js';
 import { StorageManager } from '../utils/StorageManager.js';
 import { DraggableResizable } from '../utils/DraggableResizable.js';
 import {
@@ -259,8 +260,18 @@ export class Player extends EventEmitter<PlayerEventMap> {
   liveStreamManager: LiveStreamManager | null = null;
   storage: StorageManager;
   instanceId: number;
+  /** Translations in this player's language, including its `ariaLabels`. */
+  i18n: Translator;
   _audioDescriptionDesiredState: boolean | undefined;
   _fallbackSources: Array<{ src: string; type?: string; [key: string]: unknown }> | null = null;
+  /** Source that `_fallbackSources` belongs to; other sources must not use them. */
+  _fallbackSourcesFor: string | null = null;
+  /** First error of the fallback source that is currently starting. */
+  private _fallbackError: unknown = null;
+  /** play() was called on the media element and not taken back or refused since. */
+  _playRequested = false;
+  /** Playback was requested before the source failed. */
+  private _resumeAfterFallback = false;
   _isAudioContent: boolean | undefined;
   _isFallingBack: boolean | undefined;
   _managersLoading: Promise<unknown> | null = null;
@@ -354,6 +365,17 @@ export class Player extends EventEmitter<PlayerEventMap> {
   /** While `initializeRenderer()` is running, defer `play()` until init finishes. */
   private _rendererInitInFlight: Promise<void> | null = null;
   private _playRequestedDuringRendererInit = false;
+  /** Set first in {@link destroy}; async work that resumes later must stop. */
+  private _destroyed = false;
+  /** Identifies the newest {@link initializeRenderer} run. */
+  private _rendererInitToken = 0;
+  /** Releases an older renderer init that waits for a torn-down embed. */
+  private _supersedeRendererInit: (() => void) | null = null;
+  /** Identifies the newest {@link load} call. */
+  private _loadGeneration = 0;
+  /** Releases an older {@link load} that waits for an in-place source swap. */
+  private _supersedeLoad: (() => void) | null = null;
+  private _transcriptManagerPromise: Promise<TranscriptManager | null> | null = null;
   /** Set during {@link load} when iOS primed playback must survive {@link initializeRenderer}. */
   private _preservePlaybackDuringRendererInit = false;
 
@@ -528,8 +550,6 @@ export class Player extends EventEmitter<PlayerEventMap> {
 
       // Transcripts
       transcript: false,
-      transcriptPosition: 'external',
-      transcriptContainer: null,
 
       // Keyboard
       keyboard: true,
@@ -556,12 +576,11 @@ export class Player extends EventEmitter<PlayerEventMap> {
       ariaLabels: {},
       screenReaderAnnouncements: true,
       highContrast: false,
-      focusHighlight: true,
       metadataAlerts: {},
       metadataHashtags: {},
 
       // Languages
-      language: 'en',
+      language: '', // empty: language of the page, otherwise English
       languages: ['en'],
 
       // Resume Playback
@@ -607,6 +626,13 @@ export class Player extends EventEmitter<PlayerEventMap> {
 
     this.options.metadataAlerts = this.options.metadataAlerts || {};
     this.options.metadataHashtags = this.options.metadataHashtags || {};
+
+    // Starting theme only: setTheme() can still change it later.
+    if (this.options.highContrast === true) {
+      this.options.theme = 'high-contrast';
+    }
+
+    this.i18n = new Translator(this.options.ariaLabels);
 
     // Notice UI
     this.noticeElement = null;
@@ -782,6 +808,11 @@ export class Player extends EventEmitter<PlayerEventMap> {
     return this._lifecycleController.signal;
   }
 
+  /** True once {@link destroy} has run. */
+  get isDestroyed(): boolean {
+    return this._destroyed;
+  }
+
   /**
    * Get cached text tracks array
    * @returns {Array} Array of text tracks
@@ -880,23 +911,28 @@ export class Player extends EventEmitter<PlayerEventMap> {
       // Load custom language files if specified
       if (this.options.languageFiles) {
         try {
-          await i18n.loadLanguagesFromUrls(this.options.languageFiles);
+          await sharedI18n.loadLanguagesFromUrls(this.options.languageFiles);
         } catch (error: unknown) {
           console.warn('Failed to load some language files:', error);
         }
+        if (this._destroyed) return;
       }
 
       if (this.options.languageFile && this.options.languageFileUrl) {
         try {
-          await i18n.loadLanguageFromUrl(this.options.languageFile, this.options.languageFileUrl);
+          await sharedI18n.loadLanguageFromUrl(
+            this.options.languageFile,
+            this.options.languageFileUrl
+          );
           this.log(`Custom language file loaded for ${this.options.languageFile}`);
         } catch (error: unknown) {
           console.warn(`Failed to load language file for ${this.options.languageFile}:`, error);
         }
+        if (this._destroyed) return;
       }
 
       // Auto-detect language from HTML lang attribute if not explicitly set
-      if (!this.options.language || this.options.language === 'en') {
+      if (!this.options.language) {
         const htmlLang = this.detectHtmlLanguage();
         if (htmlLang) {
           this.options.language = htmlLang;
@@ -910,10 +946,11 @@ export class Player extends EventEmitter<PlayerEventMap> {
       }
 
       // Ensure requested language is available (loads built-ins on demand)
-      await i18n.ensureLanguage(this.options.language);
+      await sharedI18n.ensureLanguage(this.options.language);
+      if (this._destroyed) return;
 
-      // Set language
-      i18n.setLanguage(this.options.language);
+      // Set language for this player only
+      this.i18n.setLanguage(this.options.language);
 
       // Create container
       this.createContainer();
@@ -940,13 +977,17 @@ export class Player extends EventEmitter<PlayerEventMap> {
 
       const src: string | undefined = this.element.src || this.element.querySelector('source')?.src;
       if (src) {
-        await this.initializeRenderer();
+        // `false` (replaced by a newer source) is fine here: the player itself
+        // still has to finish initializing.
+        await this.initializeRendererWithFallbacks();
+        if (this._destroyed) return;
       } else {
         this.log('No initial source - waiting for playlist or manual load');
       }
 
       // Initialize feature managers (lazy-loaded based on options)
       await this.initFeatureManagers();
+      if (this._destroyed) return;
 
       // Create controls
       if (this.options.controls) {
@@ -962,6 +1003,7 @@ export class Player extends EventEmitter<PlayerEventMap> {
       // Initialize transcript lazily unless explicitly requested
       if (this.options.transcript) {
         await this.ensureTranscriptManager();
+        if (this._destroyed) return;
       }
 
       // Always set up metadata track handling (independent of transcript)
@@ -988,6 +1030,7 @@ export class Player extends EventEmitter<PlayerEventMap> {
       // Apply volume and mute after the renderer is ready. Chrome may emit a
       // late `volumechange` during `load()`; renderers ignore sync while this runs.
       requestAnimationFrame(() => {
+        if (this._destroyed) return;
         this.applyVolumeAndMuteSettings();
       });
 
@@ -1005,10 +1048,12 @@ export class Player extends EventEmitter<PlayerEventMap> {
       this.state.ready = true;
       this._originalElement.classList.add('vidply-initialized');
       this.emit('ready');
+      if (this._destroyed) return;
 
       if (this.options.onReady) {
         this.options.onReady.call(this);
       }
+      if (this._destroyed) return;
 
       // Autoplay if enabled
       if (this.options.autoplay) {
@@ -1025,7 +1070,10 @@ export class Player extends EventEmitter<PlayerEventMap> {
    * Ensure the transcript manager is available, creating it on demand.
    * This keeps the initial load fast when transcripts are not needed.
    */
-  async ensureTranscriptManager() {
+  async ensureTranscriptManager(): Promise<TranscriptManager | null> {
+    if (this._destroyed) {
+      return null;
+    }
     if (this.transcriptManager) {
       return this.transcriptManager;
     }
@@ -1034,15 +1082,24 @@ export class Player extends EventEmitter<PlayerEventMap> {
       return null;
     }
 
+    // Share one import between parallel callers, otherwise each of them would
+    // create its own manager.
+    this._transcriptManagerPromise ??= this.createTranscriptManager().finally(() => {
+      this._transcriptManagerPromise = null;
+    });
+    return this._transcriptManagerPromise;
+  }
+
+  private async createTranscriptManager(): Promise<TranscriptManager | null> {
     const module = await import('../controls/TranscriptManager.js');
     const fallbackDefault = (module as { default?: typeof TranscriptManager }).default;
     const Manager = module.TranscriptManager || fallbackDefault;
 
-    if (!Manager) {
+    if (!Manager || this._destroyed) {
       return null;
     }
 
-    this.transcriptManager = new Manager(this);
+    this.transcriptManager ??= new Manager(this);
     return this.transcriptManager;
   }
 
@@ -1051,7 +1108,7 @@ export class Player extends EventEmitter<PlayerEventMap> {
    */
   async toggleTranscript() {
     const manager = await this.ensureTranscriptManager();
-    if (!manager) return;
+    if (!manager || this._destroyed) return;
 
     manager.toggleTranscript();
     if (this.controlBar) {
@@ -1064,6 +1121,9 @@ export class Player extends EventEmitter<PlayerEventMap> {
    * This keeps the initial load fast when an audio description is not needed.
    */
   async ensureAudioDescriptionManager() {
+    if (this._destroyed) {
+      return null;
+    }
     if (this.audioDescriptionManager) {
       return this.audioDescriptionManager;
     }
@@ -1077,7 +1137,10 @@ export class Player extends EventEmitter<PlayerEventMap> {
     }
 
     const AudioDescManager = await loadAudioDescriptionManager();
-    this.audioDescriptionManager = new AudioDescManager(this);
+    if (this._destroyed) {
+      return null;
+    }
+    this.audioDescriptionManager ??= new AudioDescManager(this);
     return this.audioDescriptionManager;
   }
 
@@ -1089,6 +1152,10 @@ export class Player extends EventEmitter<PlayerEventMap> {
    * button visibility stay in lock-step.
    */
   hasAudioDescriptionContent(): boolean {
+    if (this.options.audioDescription === false) {
+      return false;
+    }
+
     if (this.options.audioDescriptionSrc || this.audioDescriptionSrc) {
       return true;
     }
@@ -1114,6 +1181,9 @@ export class Player extends EventEmitter<PlayerEventMap> {
    * This keeps the initial load fast when sign language is not needed.
    */
   async ensureSignLanguageManager() {
+    if (this._destroyed) {
+      return null;
+    }
     if (this.signLanguageManager) {
       this.signLanguageManager.src = this.resolveSignLanguageSrc();
       this.signLanguageManager.sources = this.resolveSignLanguageSources();
@@ -1128,7 +1198,10 @@ export class Player extends EventEmitter<PlayerEventMap> {
     }
 
     const SignLangManager = await loadSignLanguageManager();
-    this.signLanguageManager = new SignLangManager(this);
+    if (this._destroyed) {
+      return null;
+    }
+    this.signLanguageManager ??= new SignLangManager(this);
     return this.signLanguageManager;
   }
 
@@ -1138,6 +1211,10 @@ export class Player extends EventEmitter<PlayerEventMap> {
    * `ControlBar.hasSignLanguage()`.
    */
   hasSignLanguageContent(): boolean {
+    if (this.options.signLanguage === false) {
+      return false;
+    }
+
     const src = this.signLanguageSrc ?? this.options.signLanguageSrc ?? null;
     if (src && src.length > 0) {
       return true;
@@ -1167,6 +1244,9 @@ export class Player extends EventEmitter<PlayerEventMap> {
    * <video>. Audio-only players never float.
    */
   async ensureFloatingPlayerManager() {
+    if (this._destroyed) {
+      return null;
+    }
     if (this.floatingPlayerManager) {
       return this.floatingPlayerManager;
     }
@@ -1177,7 +1257,10 @@ export class Player extends EventEmitter<PlayerEventMap> {
       return null;
     }
     const FloatingManager = await loadFloatingPlayerManager();
-    this.floatingPlayerManager = new FloatingManager(this);
+    if (this._destroyed) {
+      return null;
+    }
+    this.floatingPlayerManager ??= new FloatingManager(this);
     return this.floatingPlayerManager;
   }
 
@@ -1210,6 +1293,7 @@ export class Player extends EventEmitter<PlayerEventMap> {
     if (promises.length > 0) {
       await Promise.all(promises);
     }
+    if (this._destroyed) return;
 
     if (this.audioDescriptionManager) {
       this.audioDescriptionManager.initFromSourceElements(this.sourceElements, this.trackElements);
@@ -1235,12 +1319,14 @@ export class Player extends EventEmitter<PlayerEventMap> {
     }
 
     // Check if this language is available in our translations (already loaded)
-    if (i18n.translations[normalizedLang]) {
+    if (sharedI18n.translations[normalizedLang]) {
       return normalizedLang;
     }
 
     // Check if this language is available as a built-in that can be loaded on demand
-    const i18nWithLoaders = i18n as unknown as { builtInLanguageLoaders?: Record<string, unknown> };
+    const i18nWithLoaders = sharedI18n as unknown as {
+      builtInLanguageLoaders?: Record<string, unknown>;
+    };
     if (
       i18nWithLoaders.builtInLanguageLoaders &&
       i18nWithLoaders.builtInLanguageLoaders[normalizedLang]
@@ -1280,7 +1366,7 @@ export class Player extends EventEmitter<PlayerEventMap> {
       return;
     }
 
-    this.trackInfoView = new TrackInfoView(this.options.classPrefix);
+    this.trackInfoView = new TrackInfoView(this.i18n, this.options.classPrefix);
     this.trackInfoView.mount(this.container);
     this.trackInfoView.render(data);
   }
@@ -1394,8 +1480,7 @@ export class Player extends EventEmitter<PlayerEventMap> {
 
   createContainer() {
     // Create main container with unique label for multiple players on same page
-    const playerLabel =
-      this.instanceId > 1 ? `${i18n.t('player.label')} ${this.instanceId}` : i18n.t('player.label');
+    const playerLabel = numberedRegionLabel(this, this.i18n.t('player.label'));
 
     // Use role="region" (a labelled perceivable section) rather than
     // role="application". role="application" forces most screen readers into
@@ -1423,6 +1508,10 @@ export class Player extends EventEmitter<PlayerEventMap> {
     // Add responsive class
     if (this.options.responsive) {
       this.container.classList.add(`${this.options.classPrefix}-responsive`);
+    }
+
+    if (this.options.fillContainer) {
+      this.container.classList.add(`${this.options.classPrefix}-fill-container`);
     }
 
     // Create video wrapper (for proper positioning of controls)
@@ -1668,7 +1757,7 @@ export class Player extends EventEmitter<PlayerEventMap> {
         className: `${this.options.classPrefix}-play-overlay-button`,
         attributes: {
           type: 'button',
-          'aria-label': i18n.t('player.play')
+          'aria-label': this.i18n.t('player.play')
         }
       }) as HTMLButtonElement;
       button.appendChild(overlay);
@@ -1688,20 +1777,20 @@ export class Player extends EventEmitter<PlayerEventMap> {
     this.on('play', () => {
       node.style.opacity = '0';
       node.style.pointerEvents = 'none';
-      this.playButtonOverlayButton?.setAttribute('aria-label', i18n.t('player.pause'));
+      this.playButtonOverlayButton?.setAttribute('aria-label', this.i18n.t('player.pause'));
     });
 
     this.on('pause', () => {
       node.style.opacity = '1';
       node.style.pointerEvents = 'auto';
-      this.playButtonOverlayButton?.setAttribute('aria-label', i18n.t('player.play'));
+      this.playButtonOverlayButton?.setAttribute('aria-label', this.i18n.t('player.play'));
       this.positionPlayOverlayOnMobile();
     });
 
     this.on('ended', () => {
       node.style.opacity = '1';
       node.style.pointerEvents = 'auto';
-      this.playButtonOverlayButton?.setAttribute('aria-label', i18n.t('player.play'));
+      this.playButtonOverlayButton?.setAttribute('aria-label', this.i18n.t('player.play'));
       this.positionPlayOverlayOnMobile();
     });
 
@@ -1737,7 +1826,7 @@ export class Player extends EventEmitter<PlayerEventMap> {
     }
 
     const prefix = this.options.classPrefix as string;
-    const bufferingLabel = i18n.t('player.buffering');
+    const bufferingLabel = this.i18n.t('player.buffering');
 
     const loading = DOMUtils.createElement('div', {
       className: `${prefix}-loading`,
@@ -1936,7 +2025,26 @@ export class Player extends EventEmitter<PlayerEventMap> {
     );
   }
 
-  async initializeRenderer() {
+  /**
+   * Create and initialize the renderer for the current source.
+   *
+   * @returns `false` when the player was destroyed or a newer call replaced this
+   *   one in the meantime. Rejects when the source itself cannot be used.
+   */
+  async initializeRenderer(): Promise<boolean> {
+    if (this._destroyed) {
+      return false;
+    }
+
+    const token = ++this._rendererInitToken;
+    const isCurrent = () => !this._destroyed && token === this._rendererInitToken;
+    this._supersedeRendererInit?.();
+    const superseded = new Promise<void>((resolve) => {
+      this._supersedeRendererInit = resolve;
+    });
+    // An older run no longer counts as "in flight".
+    this._rendererInitInFlight = null;
+
     this.liveStreamManager?.resetForSourceChange();
     if (!this._preservePlaybackDuringRendererInit) {
       this.resetPlaybackStateForSourceChange();
@@ -1957,11 +2065,12 @@ export class Player extends EventEmitter<PlayerEventMap> {
         const negotiated = this._selectBestSource(sourceElements);
         src = negotiated.src;
         this._fallbackSources = negotiated.fallbacks;
+        this._fallbackSourcesFor = src;
       } else {
         src = this.element.src || sourceElements[0]?.src;
         this._fallbackSources = [];
       }
-    } else {
+    } else if (!this._hasFallbackFor(src)) {
       this._fallbackSources = [];
     }
 
@@ -1980,6 +2089,7 @@ export class Player extends EventEmitter<PlayerEventMap> {
     // players). Then (re)scan the current source/track elements.
     if (this.hasAudioDescriptionContent()) {
       await this.ensureAudioDescriptionManager();
+      if (!isCurrent()) return false;
     }
     this.audioDescriptionManager?.initFromSourceElements(this.sourceElements, this.trackElements);
 
@@ -1987,17 +2097,27 @@ export class Player extends EventEmitter<PlayerEventMap> {
       this.originalSrc = src;
     }
 
-    rendererClass = await this._detectRendererClass(src);
+    try {
+      rendererClass = await this._detectRendererClass(src);
+    } catch (error) {
+      if (!isCurrent()) return false;
+      throw error;
+    }
+    if (!isCurrent()) return false;
 
     this.log(`Using ${rendererClass?.name || 'HTML5Renderer'} renderer`);
     const runInit = async () => {
-      this.renderer = new rendererClass(this);
+      const renderer = new rendererClass(this);
+      this.renderer = renderer;
+      // A torn-down embed may never settle its init, so a newer source or
+      // destroy() has to release this call.
+      const ready = Promise.race([renderer.init(), superseded]);
 
       const initTimeout = (this._fallbackSources?.length ?? 0) > 0 ? 10000 : 0;
       if (initTimeout > 0) {
         let timer: ReturnType<typeof setTimeout> | undefined;
         await Promise.race([
-          this.renderer.init(),
+          ready,
           new Promise<never>((_, reject) => {
             timer = setTimeout(
               () => reject(new Error(`Renderer init timed out after ${initTimeout}ms`)),
@@ -2008,10 +2128,11 @@ export class Player extends EventEmitter<PlayerEventMap> {
           if (timer !== undefined) clearTimeout(timer);
         });
       } else {
-        await this.renderer.init();
+        await ready;
       }
+      if (!isCurrent()) return;
 
-      this.syncEmbedChromeClass(this.renderer.rendererType);
+      this.syncEmbedChromeClass(renderer.rendererType);
       this.invalidateTrackCache();
       rafWithTimeout(() => this.positionPlayOverlayOnMobile(), 100);
     };
@@ -2019,10 +2140,24 @@ export class Player extends EventEmitter<PlayerEventMap> {
     this._rendererInitInFlight = runInit();
     try {
       await this._rendererInitInFlight;
+    } catch (error: unknown) {
+      // The renderer of an outdated run is already destroyed by its successor.
+      if (!isCurrent()) return false;
+      this._teardownFailedRenderer();
+      if (this._playRequestedDuringRendererInit && this._hasFallbackFor(src)) {
+        this._playRequestedDuringRendererInit = false;
+        this._resumeAfterFallback = true;
+      }
+      throw error;
     } finally {
-      this._rendererInitInFlight = null;
-      this._preservePlaybackDuringRendererInit = false;
-      if (this._playRequestedDuringRendererInit) {
+      if (this._destroyed) {
+        this._playRequestedDuringRendererInit = false;
+      }
+      if (isCurrent()) {
+        this._rendererInitInFlight = null;
+        this._preservePlaybackDuringRendererInit = false;
+      }
+      if (isCurrent() && this._playRequestedDuringRendererInit) {
         this._playRequestedDuringRendererInit = false;
         // iOS: follow-up play() here is outside the user gesture and is rejected.
         if (isIOS()) {
@@ -2030,10 +2165,47 @@ export class Player extends EventEmitter<PlayerEventMap> {
           if (!this.element.paused) {
             this.hidePosterOverlay?.();
           }
+        } else if (this._isFallingBack) {
+          // play() would make a playlist load the failed source again.
+          this._resumeAfterFallback = true;
         } else {
           this.play();
         }
       }
+    }
+    return isCurrent();
+  }
+
+  /** Like {@link initializeRenderer}, but tries the remaining sources before rejecting. */
+  private async initializeRendererWithFallbacks(): Promise<boolean> {
+    try {
+      return await this.initializeRenderer();
+    } catch (error: unknown) {
+      if (!(await this._fallbackToNextSource())) {
+        throw error;
+      }
+      return !this._destroyed;
+    }
+  }
+
+  /** Whether untried alternatives exist for exactly this source. */
+  _hasFallbackFor(src: string | null | undefined): boolean {
+    return Boolean(
+      src &&
+      this._fallbackSources?.length &&
+      this._fallbackSourcesFor &&
+      this.resolveMediaSourceUrl(src) === this.resolveMediaSourceUrl(this._fallbackSourcesFor)
+    );
+  }
+
+  /** A renderer whose source failed must not stay behind half-initialized. */
+  private _teardownFailedRenderer(): void {
+    const failed = this.renderer;
+    this.renderer = null;
+    try {
+      failed?.destroy();
+    } catch (error: unknown) {
+      this.log('Failed to destroy renderer:', error, 'warn');
     }
   }
 
@@ -2098,15 +2270,25 @@ export class Player extends EventEmitter<PlayerEventMap> {
   }
 
   async _fallbackToNextSource(): Promise<boolean> {
-    if (!this._fallbackSources || this._fallbackSources.length === 0) {
+    if (this._destroyed) {
+      return true;
+    }
+    const next = this._hasFallbackFor(this.currentSource) ? this._fallbackSources?.shift() : null;
+    if (!next) {
+      this._resumeAfterFallback = false;
       return false;
     }
 
-    const next = this._fallbackSources.shift();
-    if (!next) return false;
+    const generation = this._loadGeneration;
+    // Starting the next source pauses the element, so remember it first. Browsers
+    // may already report `paused` when play() failed before any data arrived.
+    this._resumeAfterFallback ||=
+      !this.element.paused || (this._playRequested && this.element.readyState === 0);
+    this._playRequested = false;
     this.log(`Falling back to next source: ${next.src}`);
 
     try {
+      const failedRendererType = this.renderer?.rendererType;
       if (this.renderer && typeof this.renderer.destroy === 'function') {
         this.renderer.destroy();
         this.renderer = null;
@@ -2114,14 +2296,53 @@ export class Player extends EventEmitter<PlayerEventMap> {
 
       this.currentSource = next.src;
       this._pendingSource = next.src;
+      this._fallbackSourcesFor = next.src;
       this._isFallingBack = true;
-      await this.initializeRenderer();
+      this._fallbackError = null;
+      // The failed source is gone, so nothing is left to suppress errors for.
+      this._switchingRenderer = false;
+      this._bindFallbackSource(next.src, failedRendererType === 'html5');
+
+      const initialized = await this.initializeRenderer();
+      if (this._destroyed || generation !== this._loadGeneration || !initialized) {
+        return true;
+      }
       this._isFallingBack = false;
+      if (this._fallbackError) {
+        this.log(`Fallback source failed: ${next.src}`, 'warn');
+        return await this._fallbackToNextSource();
+      }
+      if (this._resumeAfterFallback) {
+        this._resumeAfterFallback = false;
+        void this.renderer?.play();
+      }
       return true;
     } catch {
+      // Replaced by a newer load(), or destroyed: not an error to report.
+      if (this._destroyed || generation !== this._loadGeneration) {
+        return true;
+      }
       this.log(`Fallback source failed: ${next.src}`, 'warn');
       this._isFallingBack = false;
       return this._fallbackToNextSource();
+    }
+  }
+
+  /** Point the media element at a fallback that it plays itself (not through MSE). */
+  private _bindFallbackSource(src: string, failedNatively: boolean): void {
+    if (classifyRendererType(src) !== 'html5') {
+      return;
+    }
+    const url = this.resolveMediaSourceUrl(src);
+    const listed = Array.from(this.element.querySelectorAll('source')).some(
+      (source) => source.src === url
+    );
+    // Keep authored <source> children in charge: they carry data-desc-src. If the
+    // browser already went through them, only a direct src makes it try again.
+    if (listed && !failedNatively) {
+      this.element.removeAttribute('src');
+    } else {
+      this.element.src = url;
     }
   }
 
@@ -2212,7 +2433,7 @@ export class Player extends EventEmitter<PlayerEventMap> {
       loading.setAttribute('aria-busy', 'true');
       const srAnnouncer = loading.querySelector(`.${prefix}-sr-only`);
       if (srAnnouncer) {
-        srAnnouncer.textContent = i18n.t('player.buffering');
+        srAnnouncer.textContent = this.i18n.t('player.buffering');
       }
     }
     this.positionPlayOverlayOnMobile();
@@ -2281,6 +2502,7 @@ export class Player extends EventEmitter<PlayerEventMap> {
   setManagedTimeout(callback: () => void, delay: number): ReturnType<typeof setTimeout> {
     const timeoutId: ReturnType<typeof setTimeout> = setTimeout(() => {
       this.timeouts.delete(timeoutId);
+      if (this._destroyed) return;
       callback();
     }, delay);
     this.timeouts.add(timeoutId);
@@ -2299,16 +2521,6 @@ export class Player extends EventEmitter<PlayerEventMap> {
   }
 
   /**
-   * Load new media source (for playlists)
-   * @param {Object} config - Media configuration
-   * @param {string} config.src - Media source URL
-   * @param {string} config.type - Media MIME type
-   * @param {string} [config.poster] - Poster image URL
-   * @param {Array} [config.tracks] - Text tracks (captions, chapters, etc.)
-   * @param {string} [config.audioDescriptionSrc] - Audio description video URL
-   * @param {string} [config.signLanguageSrc] - Sign language video URL
-   */
-  /**
    * Check if a source URL requires an external renderer (YouTube, Vimeo, SoundCloud, HLS, DASH)
    * @param {string} src - Source URL
    * @returns {boolean}
@@ -2318,10 +2530,45 @@ export class Player extends EventEmitter<PlayerEventMap> {
     return classifyRendererType(src) !== 'html5';
   }
 
-  async load(config: PlayerLoadConfig) {
+  /**
+   * Load new media source (for playlists). Errors are reported through the
+   * `error` event and `onError`; the promise never rejects.
+   * @param {Object} config - Media configuration
+   * @param {string} config.src - Media source URL
+   * @param {string} config.type - Media MIME type
+   * @param {string} [config.poster] - Poster image URL
+   * @param {Array} [config.tracks] - Text tracks (captions, chapters, etc.)
+   * @param {string} [config.audioDescriptionSrc] - Audio description video URL
+   * @param {string} [config.signLanguageSrc] - Sign language video URL
+   * @returns {Promise<boolean>} `true` when this source was loaded, `false` when
+   *   it failed, was replaced by a newer call, or the player was destroyed
+   */
+  async load(config: PlayerLoadConfig): Promise<boolean> {
+    if (this._destroyed) {
+      return false;
+    }
+
+    const generation = ++this._loadGeneration;
+    const isCurrent = () => !this._destroyed && generation === this._loadGeneration;
+    this._supersedeLoad?.();
+    const superseded = new Promise<void>((resolve) => {
+      this._supersedeLoad = resolve;
+    });
+
     const retainMediaPlayback = Boolean(config.retainMediaPlayback);
     const preserveElementPlayback = retainMediaPlayback && !this.element.paused;
     this._preservePlaybackDuringRendererInit = preserveElementPlayback;
+
+    // A renderer that is still starting (embed, hls.js, dash.js) or that belongs
+    // to a source fallback cannot take over a new source in place.
+    const forceReinit =
+      this._isFallingBack === true ||
+      (this._rendererInitInFlight !== null &&
+        !preserveElementPlayback &&
+        this.renderer?.rendererType !== 'html5');
+    this._isFallingBack = false;
+    this._resumeAfterFallback = false;
+    this._playRequested = false;
 
     try {
       this.log('Loading new media:', config.src);
@@ -2516,7 +2763,7 @@ export class Player extends EventEmitter<PlayerEventMap> {
       );
 
       // Destroy old renderer if changing types or if MSE-based renderer needs reinit
-      if ((shouldChangeRenderer || needsFullReinit) && this.renderer) {
+      if ((shouldChangeRenderer || needsFullReinit || forceReinit) && this.renderer) {
         this.renderer.destroy();
         this.renderer = null;
 
@@ -2532,8 +2779,9 @@ export class Player extends EventEmitter<PlayerEventMap> {
       }
 
       // Initialize or reinitialize renderer
-      if (!this.renderer || shouldChangeRenderer || needsFullReinit) {
-        await this.initializeRenderer();
+      let initialized: boolean | void = true;
+      if (!this.renderer || shouldChangeRenderer || needsFullReinit || forceReinit) {
+        initialized = await this.initializeRendererWithFallbacks();
       } else {
         // Just reload the current renderer with the updated element
         this.renderer.media = this.element; // Update media reference
@@ -2543,7 +2791,7 @@ export class Player extends EventEmitter<PlayerEventMap> {
           // Same embed renderer (YouTube→YouTube, Vimeo→Vimeo): swap the video
           // in-place instead of calling element.load(), which is a no-op here.
           this.currentSource = config.src;
-          await this.renderer.loadSource(config.src);
+          await Promise.race([this.renderer.loadSource(config.src), superseded]);
         } else if (this.options.deferLoad) {
           try {
             this.element.preload = this.options.preload || 'metadata';
@@ -2593,15 +2841,22 @@ export class Player extends EventEmitter<PlayerEventMap> {
           this._pendingSource = config.src;
           this.renderer.destroy();
           this.renderer = null;
-          await this.initializeRenderer();
+          initialized = await this.initializeRendererWithFallbacks();
         }
+      }
+
+      if (!isCurrent()) return false;
+      if (initialized === false) {
+        // Another initializeRenderer() call took over while this one waited.
+        this._switchingRenderer = false;
+        return false;
       }
 
       // Clear the renderer switching flag after a delay to catch async errors
       // This prevents errors from the old renderer's event queue from causing issues
       if (isExternalRenderer) {
-        setTimeout(() => {
-          this._switchingRenderer = false;
+        this.setManagedTimeout(() => {
+          if (isCurrent()) this._switchingRenderer = false;
         }, 500);
       } else {
         this._switchingRenderer = false;
@@ -2633,6 +2888,7 @@ export class Player extends EventEmitter<PlayerEventMap> {
           this.transcriptManager = null;
 
           const newManager = await this.ensureTranscriptManager();
+          if (!isCurrent()) return false;
 
           if (wasTranscriptVisible && this.controlBar && this.controlBar.hasCaptionTracks()) {
             newManager?.showTranscript();
@@ -2647,26 +2903,38 @@ export class Player extends EventEmitter<PlayerEventMap> {
       // Restore accessibility features if they were enabled and available in new track
       if (wasSignLanguageEnabled && this.signLanguageSrc) {
         // Small delay to ensure player and control bar are ready
-        setTimeout(() => {
-          void this.enableSignLanguage();
+        this.setManagedTimeout(() => {
+          if (isCurrent()) void this.enableSignLanguage();
         }, 150);
       }
 
       if (wasAudioDescriptionEnabled && this.audioDescriptionSrc) {
         // Small delay to ensure player is ready
-        setTimeout(() => {
-          void this.enableAudioDescription();
+        this.setManagedTimeout(() => {
+          if (isCurrent()) void this.enableAudioDescription();
         }, 150);
       }
 
       this.emit('sourcechange', config);
+      if (!isCurrent()) return false;
       this.syncPlaybackUiFromMediaElement();
       this.log('Media loaded successfully');
-    } catch (error: unknown) {
-      this.handleError(error);
-    } finally {
       this._preservePlaybackDuringRendererInit = false;
       this.playlistManager?.tryConsumePendingUserPlay?.();
+      return isCurrent();
+    } catch (error: unknown) {
+      if (!isCurrent()) return false;
+      this._teardownFailedRenderer();
+      // These flags suppress errors while sources are swapped. The swap is over,
+      // so this error has to be reported.
+      this._switchingRenderer = false;
+      this._preservePlaybackDuringRendererInit = false;
+      this.handleError(error);
+      return false;
+    } finally {
+      if (isCurrent()) {
+        this._preservePlaybackDuringRendererInit = false;
+      }
     }
   }
 
@@ -2752,11 +3020,11 @@ export class Player extends EventEmitter<PlayerEventMap> {
     if (playing) {
       overlayNode.style.opacity = '0';
       overlayNode.style.pointerEvents = 'none';
-      this.playButtonOverlayButton?.setAttribute('aria-label', i18n.t('player.pause'));
+      this.playButtonOverlayButton?.setAttribute('aria-label', this.i18n.t('player.pause'));
     } else if (!ended) {
       overlayNode.style.opacity = '1';
       overlayNode.style.pointerEvents = 'auto';
-      this.playButtonOverlayButton?.setAttribute('aria-label', i18n.t('player.play'));
+      this.playButtonOverlayButton?.setAttribute('aria-label', this.i18n.t('player.play'));
     }
   }
 
@@ -3217,6 +3485,8 @@ export class Player extends EventEmitter<PlayerEventMap> {
   }
 
   pause() {
+    this._resumeAfterFallback = false;
+    this._playRequested = false;
     if (this.renderer) {
       this.renderer.pause();
     }
@@ -3798,7 +4068,7 @@ export class Player extends EventEmitter<PlayerEventMap> {
       !this.renderer &&
       this.playlistManager?.tracks?.length
     ) {
-      this.showNotice(i18n.t('player.startPlaybackForAudioDescription'));
+      this.showNotice(this.i18n.t('player.startPlaybackForAudioDescription'));
       return;
     }
 
@@ -3836,7 +4106,7 @@ export class Player extends EventEmitter<PlayerEventMap> {
       !this.renderer &&
       this.playlistManager?.tracks?.length
     ) {
-      this.showNotice(i18n.t('player.startPlaybackForSignLanguage'));
+      this.showNotice(this.i18n.t('player.startPlaybackForSignLanguage'));
       return;
     }
 
@@ -3956,7 +4226,15 @@ export class Player extends EventEmitter<PlayerEventMap> {
     return this.state.fullscreen;
   }
 
-  handleError(error: unknown) {
+  /**
+   * @param source Renderer whose own source failed. Such an error is certain to
+   *   belong to the current source, so it is handled during a source switch too.
+   */
+  handleError(error: unknown, source?: Renderer) {
+    if (this._destroyed || (source && source !== this.renderer)) {
+      return;
+    }
+
     const mediaEl = this.element instanceof HTMLMediaElement ? this.element : null;
     const detail = formatUnknownForLog(error, mediaEl);
     const MediaErrorCtor =
@@ -3973,19 +4251,22 @@ export class Player extends EventEmitter<PlayerEventMap> {
       return;
     }
 
-    if (
-      this._switchingRenderer ||
-      this._isFallingBack ||
-      this._preservePlaybackDuringRendererInit
-    ) {
+    if (this._isFallingBack) {
+      // Checked by _fallbackToNextSource() once this source has started.
+      this._fallbackError ??= error;
+      this.log(`Error while a fallback source starts: ${detail}`, 'debug');
+      return;
+    }
+
+    if (!source && (this._switchingRenderer || this._preservePlaybackDuringRendererInit)) {
       this.log(`Suppressing error during renderer switch: ${detail}`, 'debug');
       return;
     }
 
-    if (this._fallbackSources && this._fallbackSources.length > 0) {
+    if (this._hasFallbackFor(this.currentSource)) {
       this.log(`Renderer error, attempting fallback: ${detail}`, 'warn');
       void this._fallbackToNextSource().then((success: boolean) => {
-        if (!success) {
+        if (!success && !this._destroyed) {
           this.log('All fallback sources exhausted', 'error');
           this.emit('error', error);
           if (this.options.onError) {
@@ -4071,7 +4352,13 @@ export class Player extends EventEmitter<PlayerEventMap> {
   // every manager we own, and finally removes this instance from the
   // global `Player.instances` registry.
   destroy(): void {
+    if (this._destroyed) {
+      return;
+    }
     this.log('Destroying player');
+    this._destroyed = true;
+    this._supersedeRendererInit?.();
+    this._supersedeLoad?.();
 
     if (this.debugOverlay) {
       this.debugOverlay.destroy();
@@ -4088,6 +4375,7 @@ export class Player extends EventEmitter<PlayerEventMap> {
 
     if (this.renderer) {
       this.renderer.destroy();
+      this.renderer = null;
     }
 
     if (this.controlBar) {

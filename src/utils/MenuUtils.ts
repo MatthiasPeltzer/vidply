@@ -1,10 +1,11 @@
 import { DOMUtils } from './DOMUtils.js';
 import { createIconElement } from '../icons/Icons.js';
-import { i18n } from '../i18n/i18n.js';
+import type { Translator } from '../i18n/i18n.js';
 import { focusElement } from './FocusUtils.js';
 import { reducedMotionScrollOptions } from './PerformanceUtils.js';
 
 export interface MenuItemOptions {
+  i18n: Translator;
   classPrefix: string;
   itemClass: string;
   icon?: string;
@@ -15,6 +16,7 @@ export interface MenuItemOptions {
 }
 
 export function createMenuItem({
+  i18n,
   classPrefix,
   itemClass,
   icon,

@@ -39,8 +39,7 @@ That's it! The transcript button will appear in the control bar.
 ```javascript
 const player = new Player('#video', {
   transcript: true, // Enable transcript feature
-  transcriptButton: true, // Show transcript button in controls
-  transcriptPosition: 'external' // Position mode (currently only 'external')
+  transcriptButton: true // Show transcript button in controls
 });
 ```
 
@@ -462,24 +461,6 @@ The transcript feature works in all modern browsers:
 **Cause:** JavaScript error or caption track not in `hidden` mode
 
 **Solution:** Check browser console for errors. The transcript manager automatically sets track mode to `hidden`.
-
-## Advanced: External Transcript Container
-
-You can render the transcript in a custom container (future feature):
-
-```javascript
-const player = new Player('#video', {
-  transcript: true,
-  transcriptPosition: 'external',
-  transcriptContainer: '#my-transcript-container'
-});
-```
-
-```html
-<div id="my-transcript-container"></div>
-```
-
-**Note:** This feature is partially implemented. Currently, transcript always appears next to or below the video.
 
 ## Performance Notes
 

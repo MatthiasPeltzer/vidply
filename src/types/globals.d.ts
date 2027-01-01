@@ -288,6 +288,7 @@ interface VimeoPlayer {
   setVolume(volume: number): Promise<number>;
   setPlaybackRate(rate: number): Promise<number>;
   getDuration(): Promise<number>;
+  getVideoTitle(): Promise<string>;
   getVideoWidth(): Promise<number>;
   getVideoHeight(): Promise<number>;
   getCurrentTime(): Promise<number>;

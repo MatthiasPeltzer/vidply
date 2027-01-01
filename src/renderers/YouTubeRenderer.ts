@@ -40,6 +40,8 @@ export class YouTubeRenderer implements Renderer {
   private embedCaptionBridgeActive = false;
   private youtubeEmbedCaptionMenu: EmbedCaptionTrack[] = [];
   private youtubeEmbedCaptionTracks = new Map<string, YoutubeCaptionTrackRaw>();
+  /** Set in destroy(); init() may still be waiting for the provider API. */
+  private destroyed = false;
 
   constructor(player: Player) {
     this.player = player;
@@ -200,6 +202,7 @@ export class YouTubeRenderer implements Renderer {
     try {
       // Load YouTube IFrame API
       await this.loadYouTubeAPI();
+      if (this.destroyed) return;
 
       // Create iframe
       this.createIframe();
@@ -207,6 +210,7 @@ export class YouTubeRenderer implements Renderer {
       // Initialize player
       await this.initializePlayer();
     } catch (error) {
+      if (this.destroyed) return;
       this.clearEmbedChromeClassesOnInitFailure();
       throw error;
     }
@@ -506,6 +510,7 @@ export class YouTubeRenderer implements Renderer {
         },
         events: {
           onReady: (_event: unknown) => {
+            if (this.destroyed) return;
             this.isReady = true;
             YouTubeRenderer.applyEmbedReferrerPolicy(this.youtube);
             this.applyChromelessEmbedAccessibility();
@@ -783,6 +788,8 @@ export class YouTubeRenderer implements Renderer {
   }
 
   destroy() {
+    this.destroyed = true;
+
     if (this.timeUpdateInterval) {
       clearInterval(this.timeUpdateInterval);
     }

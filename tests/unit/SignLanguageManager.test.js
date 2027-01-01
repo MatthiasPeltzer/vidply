@@ -27,11 +27,9 @@ vi.mock('../../src/icons/Icons.js', () => ({
   createIconElement: vi.fn(() => document.createElement('span'))
 }));
 
-vi.mock('../../src/i18n/i18n.js', () => ({
-  i18n: {
-    t: vi.fn((key) => key)
-  }
-}));
+const i18n = {
+  t: vi.fn((key) => key)
+};
 
 vi.mock('../../src/utils/DraggableResizable.js', () => ({
   DraggableResizable: class MockDraggableResizable {
@@ -71,6 +69,7 @@ describe('SignLanguageManager', () => {
 
     // Create mock player
     mockPlayer = {
+      i18n,
       options: {
         signLanguageSrc: null,
         signLanguageSources: {},

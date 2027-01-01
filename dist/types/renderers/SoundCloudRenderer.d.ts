@@ -12,6 +12,8 @@ export declare class SoundCloudRenderer implements Renderer {
     _previousVolume: number;
     private _initTimeoutId;
     private _initController;
+    /** Set in destroy(); init() may still be waiting for the provider API. */
+    private destroyed;
     constructor(player: Player);
     init(): Promise<void>;
     private clearEmbedChromeClassesOnInitFailure;

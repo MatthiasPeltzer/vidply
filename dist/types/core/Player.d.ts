@@ -7,6 +7,7 @@ import { ControlBar } from '../controls/ControlBar.js';
 import { CaptionManager } from '../controls/CaptionManager.js';
 import { KeyboardManager } from '../controls/KeyboardManager.js';
 import { MediaSessionManager } from './MediaSessionManager.js';
+import { Translator } from '../i18n/i18n.js';
 import { StorageManager } from '../utils/StorageManager.js';
 import { DraggableResizable } from '../utils/DraggableResizable.js';
 import { type NegotiatedMediaSource } from '../utils/MediaSourceNegotiation.js';
@@ -103,12 +104,22 @@ export declare class Player extends EventEmitter<PlayerEventMap> {
     liveStreamManager: LiveStreamManager | null;
     storage: StorageManager;
     instanceId: number;
+    /** Translations in this player's language, including its `ariaLabels`. */
+    i18n: Translator;
     _audioDescriptionDesiredState: boolean | undefined;
     _fallbackSources: Array<{
         src: string;
         type?: string;
         [key: string]: unknown;
     }> | null;
+    /** Source that `_fallbackSources` belongs to; other sources must not use them. */
+    _fallbackSourcesFor: string | null;
+    /** First error of the fallback source that is currently starting. */
+    private _fallbackError;
+    /** play() was called on the media element and not taken back or refused since. */
+    _playRequested: boolean;
+    /** Playback was requested before the source failed. */
+    private _resumeAfterFallback;
     _isAudioContent: boolean | undefined;
     _isFallingBack: boolean | undefined;
     _managersLoading: Promise<unknown> | null;
@@ -199,11 +210,24 @@ export declare class Player extends EventEmitter<PlayerEventMap> {
     /** While `initializeRenderer()` is running, defer `play()` until init finishes. */
     private _rendererInitInFlight;
     private _playRequestedDuringRendererInit;
+    /** Set first in {@link destroy}; async work that resumes later must stop. */
+    private _destroyed;
+    /** Identifies the newest {@link initializeRenderer} run. */
+    private _rendererInitToken;
+    /** Releases an older renderer init that waits for a torn-down embed. */
+    private _supersedeRendererInit;
+    /** Identifies the newest {@link load} call. */
+    private _loadGeneration;
+    /** Releases an older {@link load} that waits for an in-place source swap. */
+    private _supersedeLoad;
+    private _transcriptManagerPromise;
     /** Set during {@link load} when iOS primed playback must survive {@link initializeRenderer}. */
     private _preservePlaybackDuringRendererInit;
     constructor(element: string | HTMLElement, options?: Record<string, unknown>);
     /** Convenience getter for subsystems that take an AbortSignal. */
     get lifecycleSignal(): AbortSignal;
+    /** True once {@link destroy} has run. */
+    get isDestroyed(): boolean;
     /**
      * Get cached text tracks array
      * @returns {Array} Array of text tracks
@@ -232,6 +256,7 @@ export declare class Player extends EventEmitter<PlayerEventMap> {
      * This keeps the initial load fast when transcripts are not needed.
      */
     ensureTranscriptManager(): Promise<TranscriptManager | null>;
+    private createTranscriptManager;
     /**
      * Toggle transcript visibility, lazily creating the manager if necessary.
      */
@@ -349,7 +374,19 @@ export declare class Player extends EventEmitter<PlayerEventMap> {
      */
     private getPlayOverlayMediaElement;
     private isPlaylistPanelRightDesktop;
-    initializeRenderer(): Promise<void>;
+    /**
+     * Create and initialize the renderer for the current source.
+     *
+     * @returns `false` when the player was destroyed or a newer call replaced this
+     *   one in the meantime. Rejects when the source itself cannot be used.
+     */
+    initializeRenderer(): Promise<boolean>;
+    /** Like {@link initializeRenderer}, but tries the remaining sources before rejecting. */
+    private initializeRendererWithFallbacks;
+    /** Whether untried alternatives exist for exactly this source. */
+    _hasFallbackFor(src: string | null | undefined): boolean;
+    /** A renderer whose source failed must not stay behind half-initialized. */
+    private _teardownFailedRenderer;
     _detectRendererClass(src: string): Promise<new (player: Player) => Renderer>;
     _selectBestSource(sourceElements: HTMLSourceElement[]): {
         src: string;
@@ -370,6 +407,8 @@ export declare class Player extends EventEmitter<PlayerEventMap> {
         preferNativeElement?: boolean;
     }): NegotiatedMediaSource;
     _fallbackToNextSource(): Promise<boolean>;
+    /** Point the media element at a fallback that it plays itself (not through MSE). */
+    private _bindFallbackSource;
     /**
      * Invalidate DOM query cache (call when tracks/sources change)
      */
@@ -424,7 +463,14 @@ export declare class Player extends EventEmitter<PlayerEventMap> {
      */
     clearManagedTimeout(timeoutId: ReturnType<typeof setTimeout> | null | undefined): void;
     /**
-     * Load new media source (for playlists)
+     * Check if a source URL requires an external renderer (YouTube, Vimeo, SoundCloud, HLS, DASH)
+     * @param {string} src - Source URL
+     * @returns {boolean}
+     */
+    isExternalRendererUrl(src: string | null | undefined): boolean;
+    /**
+     * Load new media source (for playlists). Errors are reported through the
+     * `error` event and `onError`; the promise never rejects.
      * @param {Object} config - Media configuration
      * @param {string} config.src - Media source URL
      * @param {string} config.type - Media MIME type
@@ -432,14 +478,10 @@ export declare class Player extends EventEmitter<PlayerEventMap> {
      * @param {Array} [config.tracks] - Text tracks (captions, chapters, etc.)
      * @param {string} [config.audioDescriptionSrc] - Audio description video URL
      * @param {string} [config.signLanguageSrc] - Sign language video URL
+     * @returns {Promise<boolean>} `true` when this source was loaded, `false` when
+     *   it failed, was replaced by a newer call, or the player was destroyed
      */
-    /**
-     * Check if a source URL requires an external renderer (YouTube, Vimeo, SoundCloud, HLS, DASH)
-     * @param {string} src - Source URL
-     * @returns {boolean}
-     */
-    isExternalRendererUrl(src: string | null | undefined): boolean;
-    load(config: PlayerLoadConfig): Promise<void>;
+    load(config: PlayerLoadConfig): Promise<boolean>;
     /**
      * Sync play/pause UI after a source swap. Destroying an HLS/DASH renderer or
      * clearing the media `src` can leave `state.playing` true without a matching
@@ -641,7 +683,11 @@ export declare class Player extends EventEmitter<PlayerEventMap> {
     isEnded(): boolean;
     isMuted(): boolean;
     isFullscreen(): boolean;
-    handleError(error: unknown): void;
+    /**
+     * @param source Renderer whose own source failed. Such an error is certain to
+     *   belong to the current source, so it is handled during a source switch too.
+     */
+    handleError(error: unknown, source?: Renderer): void;
     log(...messages: unknown[]): void;
     /**
      * Wire up resize / orientation / fullscreen listeners. Delegates to

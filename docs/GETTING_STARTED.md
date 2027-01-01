@@ -285,7 +285,7 @@ const player = new Player('#my-video', {
   keyboard: true,       // Keyboard shortcuts
 
   // Language
-  language: 'en'        // UI language (en, es, fr, de, ja)
+  language: ''          // UI language (en, es, fr, de, ja); empty = language of the page
 }
 ```
 
@@ -498,7 +498,7 @@ Create a file `languages/pt.json`:
 
 #### Auto-detection from HTML
 
-The player automatically detects the language from the HTML `lang` attribute if a matching translation is available:
+The player automatically detects the language from the HTML `lang` attribute if `language` is not set and a matching translation is available. An explicit `language`, including `'en'`, takes precedence:
 
 ```html
 <html lang="pt">

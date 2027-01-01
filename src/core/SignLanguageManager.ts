@@ -5,7 +5,6 @@
 
 import { DOMUtils } from '../utils/DOMUtils.js';
 import { createIconElement } from '../icons/Icons.js';
-import { i18n } from '../i18n/i18n.js';
 import { DraggableResizable } from '../utils/DraggableResizable.js';
 import { createLabeledSelect, preventDragOnElement } from '../utils/FormUtils.js';
 import { DraggablePanel } from '../utils/DraggablePanel.js';
@@ -921,7 +920,7 @@ export class SignLanguageManager {
     this.wrapper = document.createElement('div');
     this.wrapper.className = 'vidply-sign-language-wrapper';
     this.wrapper.setAttribute('tabindex', '0');
-    this.wrapper.setAttribute('aria-label', i18n.t('player.signLanguageDragResize'));
+    this.wrapper.setAttribute('aria-label', this.player.i18n.t('player.signLanguageDragResize'));
   }
 
   /**
@@ -940,7 +939,7 @@ export class SignLanguageManager {
     });
 
     const title = DOMUtils.createElement('h3', {
-      textContent: i18n.t('player.signLanguageVideo')
+      textContent: this.player.i18n.t('player.signLanguageVideo')
     });
 
     // Settings button
@@ -966,7 +965,7 @@ export class SignLanguageManager {
    */
   _createSettingsButton(container: HTMLElement) {
     const classPrefix = this.player.options.classPrefix;
-    const ariaLabel = i18n.t('player.signLanguageSettings');
+    const ariaLabel = this.player.i18n.t('player.signLanguageSettings');
 
     this.settingsButton = DOMUtils.createElement('button', {
       className: `${classPrefix}-sign-language-settings`,
@@ -1075,6 +1074,7 @@ export class SignLanguageManager {
     }));
 
     const { label, select } = createLabeledSelect({
+      i18n: this.player.i18n,
       classPrefix,
       labelClass: `${classPrefix}-sign-language-label`,
       selectClass: `${classPrefix}-sign-language-select`,
@@ -1104,7 +1104,7 @@ export class SignLanguageManager {
    */
   _createCloseButton() {
     const classPrefix = this.player.options.classPrefix;
-    const ariaLabel = i18n.t('player.closeSignLanguage');
+    const ariaLabel = this.player.i18n.t('player.closeSignLanguage');
 
     const closeButton = DOMUtils.createElement('button', {
       className: `${classPrefix}-sign-language-close`,
@@ -1141,7 +1141,7 @@ export class SignLanguageManager {
   _createVideo(sources: SignLanguageMediaSource[]) {
     this.video = document.createElement('video');
     this.video.className = 'vidply-sign-language-video';
-    this.video.setAttribute('aria-label', i18n.t('player.signLanguage'));
+    this.video.setAttribute('aria-label', this.player.i18n.t('player.signLanguage'));
     this.video.muted = true;
     this.video.setAttribute('playsinline', '');
     this._mountSignSourcesOnVideo(this.video, sources);
@@ -1223,7 +1223,7 @@ export class SignLanguageManager {
       keyboardResizeKey: 'r',
       keyboardStep: 10,
       keyboardStepLarge: 50,
-      pointerResizeIndicatorText: i18n.t('player.signLanguageResizeActive'),
+      pointerResizeIndicatorText: this.player.i18n.t('player.signLanguageResizeActive'),
       onResizeEnd: () => this.savePreferences(),
       onPointerResizeToggle: (enabled) => {
         this.resizeHandles.forEach((handle) => {
@@ -1233,11 +1233,15 @@ export class SignLanguageManager {
         // badge and a live-region announcement. Fired for all
         // entry/exit paths (menu toggle, R key, Escape, Home).
         if (enabled) {
-          this._showModeBadge(i18n.t('player.signResizeModeHint'));
-          this.player.keyboardManager?.announce(i18n.t('player.signLanguageResizeActive'));
+          this._showModeBadge(this.player.i18n.t('player.signResizeModeHint'));
+          this.player.keyboardManager?.announce(
+            this.player.i18n.t('player.signLanguageResizeActive')
+          );
         } else {
           this._hideModeBadge();
-          this.player.keyboardManager?.announce(i18n.t('player.signResizeModeDisabled'));
+          this.player.keyboardManager?.announce(
+            this.player.i18n.t('player.signResizeModeDisabled')
+          );
           this.savePreferences();
         }
       },
@@ -1312,7 +1316,7 @@ export class SignLanguageManager {
           this.draggable.disableKeyboardDragMode();
           this._hideModeBadge();
           this._updateDragOptionState();
-          this.player.keyboardManager?.announce(i18n.t('player.signDragModeDisabled'));
+          this.player.keyboardManager?.announce(this.player.i18n.t('player.signDragModeDisabled'));
           return;
         }
         this.disable();
@@ -1504,11 +1508,11 @@ export class SignLanguageManager {
 
     if (!wasEnabled && isEnabled) {
       this._enableMoveMode();
-      this._showModeBadge(i18n.t('player.signDragModeHint'));
-      this.player.keyboardManager?.announce(i18n.t('player.signLanguageDragActive'));
+      this._showModeBadge(this.player.i18n.t('player.signDragModeHint'));
+      this.player.keyboardManager?.announce(this.player.i18n.t('player.signLanguageDragActive'));
     } else if (wasEnabled && !isEnabled) {
       this._hideModeBadge();
-      this.player.keyboardManager?.announce(i18n.t('player.signDragModeDisabled'));
+      this.player.keyboardManager?.announce(this.player.i18n.t('player.signDragModeDisabled'));
     }
 
     this._updateDragOptionState();

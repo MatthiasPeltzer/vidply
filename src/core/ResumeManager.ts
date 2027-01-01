@@ -13,7 +13,6 @@
  */
 
 import { DOMUtils } from '../utils/DOMUtils.js';
-import { i18n } from '../i18n/i18n.js';
 import { throttle } from '../utils/PerformanceUtils.js';
 import type { Player } from './Player.js';
 
@@ -167,7 +166,7 @@ export class ResumeManager {
     this.previouslyFocused = document.activeElement as HTMLElement | null;
 
     const formattedTime = this.formatTime(savedTime);
-    const promptText = i18n.t('resume.prompt', { time: formattedTime });
+    const promptText = this.player.i18n.t('resume.prompt', { time: formattedTime });
 
     player.resumePromptElement = DOMUtils.createElement('div', {
       className: `${player.options.classPrefix}-resume-prompt`,
@@ -193,7 +192,7 @@ export class ResumeManager {
 
     const resumeButton = DOMUtils.createElement('button', {
       className: `${player.options.classPrefix}-resume-prompt-button ${player.options.classPrefix}-resume-prompt-button-primary`,
-      textContent: i18n.t('resume.resume'),
+      textContent: this.player.i18n.t('resume.resume'),
       attributes: { type: 'button' }
     });
     resumeButton.addEventListener('click', () => {
@@ -204,7 +203,7 @@ export class ResumeManager {
 
     const startOverButton = DOMUtils.createElement('button', {
       className: `${player.options.classPrefix}-resume-prompt-button`,
-      textContent: i18n.t('resume.startOver'),
+      textContent: this.player.i18n.t('resume.startOver'),
       attributes: { type: 'button' }
     });
     startOverButton.addEventListener('click', () => {

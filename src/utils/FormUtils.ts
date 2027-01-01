@@ -1,5 +1,5 @@
 import { DOMUtils } from './DOMUtils.js';
-import { i18n } from '../i18n/i18n.js';
+import type { Translator } from '../i18n/i18n.js';
 
 export interface SelectOption {
   value: string;
@@ -8,6 +8,7 @@ export interface SelectOption {
 }
 
 export interface LabeledSelectOptions {
+  i18n: Translator;
   classPrefix: string;
   labelClass: string;
   selectClass: string;
@@ -19,6 +20,7 @@ export interface LabeledSelectOptions {
 }
 
 export function createLabeledSelect({
+  i18n,
   classPrefix: _classPrefix,
   labelClass,
   selectClass,

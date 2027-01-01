@@ -117,7 +117,7 @@ const player = new Player('#video', {
 
 #### Auto-detect from HTML
 
-The player automatically detects the language from the HTML `lang` attribute:
+If `language` is not set, the player detects it from the HTML `lang` attribute. An explicit `language`, including `'en'`, takes precedence:
 
 ```html
 <html lang="pt">
@@ -788,9 +788,27 @@ those provider-control-only changes cannot be reported.
 ```javascript
 const player = new Player('#video', {
   responsive: true,
-  fillContainer: false
+  fillContainer: true // Video fills the height of its parent
 });
 ```
+
+`fillContainer` needs a parent element with a height. It applies to video players without a playlist; the
+picture keeps its proportions.
+
+### Load Another Source
+
+```javascript
+const loaded = await player.load({ src: 'next.mp4', type: 'video/mp4' });
+
+if (loaded) {
+  player.play();
+}
+```
+
+`load()` resolves with `true` once the source has been handed to its renderer. It resolves with `false` when
+that failed, when a newer `load()` replaced it, or when the player was destroyed. It never rejects; failures
+are reported through the `error` event and `onError`. Errors that occur later, such as a missing media file,
+also arrive there.
 
 ### Disable Specific Controls
 
@@ -869,11 +887,14 @@ const player = new Player('#video', {
 const player = new Player('#video', {
   ariaLabels: {
     play: 'Start video playback',
-    pause: 'Pause video playback'
-    // ... custom labels
+    pause: 'Pause video playback',
+    'playlist.title': 'Episodes'
   }
 });
 ```
+
+Use the full translation key, or the short form for keys in the `player` group (`play` is `player.play`).
+Placeholders such as `{percent}` are filled in. Labels apply to this player only.
 
 ### 4. High Contrast Support
 
@@ -881,6 +902,8 @@ The player automatically adapts to high contrast mode. Test with:
 
 - Windows: Settings > Accessibility > Contrast themes
 - CSS: `@media (forced-colors: active)`
+
+Set `highContrast: true` to start with the `high-contrast` theme on every system. `setTheme()` can still change it.
 
 ### 5. Reduced Motion
 

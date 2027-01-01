@@ -6,20 +6,18 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ControlBar } from '../../src/controls/ControlBar.js';
 
-vi.mock('../../src/i18n/i18n.js', () => ({
-  i18n: {
-    getLanguage: vi.fn(() => 'en'),
-    t: vi.fn((key) => {
-      const strings = {
-        'player.download': 'Download',
-        'player.downloadWithFormat': 'Download {format}',
-        'player.downloadWithSize': 'Download ({size})',
-        'player.downloadWithFormatSize': 'Download {format} ({size})'
-      };
-      return strings[key] || key;
-    })
-  }
-}));
+const i18n = {
+  getLanguage: vi.fn(() => 'en'),
+  t: vi.fn((key) => {
+    const strings = {
+      'player.download': 'Download',
+      'player.downloadWithFormat': 'Download {format}',
+      'player.downloadWithSize': 'Download ({size})',
+      'player.downloadWithFormatSize': 'Download {format} ({size})'
+    };
+    return strings[key] || key;
+  })
+};
 
 vi.mock('../../src/icons/Icons.js', () => ({
   createIconElement: vi.fn(() => document.createElement('span'))
@@ -42,6 +40,7 @@ function createControlBar(player) {
 function createPlayer(options = {}, tracks = null, currentIndex = 0) {
   const element = document.createElement('audio');
   const player = {
+    i18n,
     element,
     options: {
       classPrefix: 'vidply',

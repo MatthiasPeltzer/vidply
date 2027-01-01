@@ -6,11 +6,9 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { KeyboardHelp } from '../../src/controls/KeyboardHelp.js';
 
-vi.mock('../../src/i18n/i18n.js', () => ({
-  i18n: {
-    t: vi.fn((key) => key)
-  }
-}));
+const i18n = {
+  t: vi.fn((key) => key)
+};
 
 vi.mock('../../src/icons/Icons.js', () => ({
   createIconElement: vi.fn(() => document.createElement('span'))
@@ -23,6 +21,7 @@ function createPlayer() {
   document.body.appendChild(container);
 
   return {
+    i18n,
     container,
     state: { isLive: false },
     options: {

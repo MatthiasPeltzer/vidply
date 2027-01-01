@@ -57,6 +57,9 @@ export declare class FloatingPlayerManager {
     togglePinned(triggerEl?: HTMLElement | null): void;
     enter(reason: FloatingState): void;
     exit(reason?: ExitReason): void;
+    /** The focused element when it is `root` or inside it. */
+    private _focusInside;
+    private _focus;
     /**
      * Close button: pause, dismiss, and prevent auto-float until the next
      * user-initiated play event.

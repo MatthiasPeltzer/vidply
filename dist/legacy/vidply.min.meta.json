@@ -16,97 +16,14 @@
       "imports": [],
       "format": "esm"
     },
-    "src/i18n/languages/en.ts": {
-      "bytes": 10894,
-      "imports": [],
-      "format": "esm"
-    },
-    "src/i18n/languages/de.ts": {
-      "bytes": 12377,
-      "imports": [],
-      "format": "esm"
-    },
-    "src/i18n/languages/es.ts": {
-      "bytes": 12587,
-      "imports": [],
-      "format": "esm"
-    },
-    "src/i18n/languages/fr.ts": {
-      "bytes": 12871,
-      "imports": [],
-      "format": "esm"
-    },
-    "src/i18n/languages/ja.ts": {
-      "bytes": 13467,
-      "imports": [],
-      "format": "esm"
-    },
-    "src/i18n/translations.ts": {
-      "bytes": 1153,
-      "imports": [
-        {
-          "path": "src/i18n/languages/en.ts",
-          "kind": "import-statement",
-          "original": "./languages/en.js"
-        },
-        {
-          "path": "src/i18n/languages/de.ts",
-          "kind": "dynamic-import",
-          "original": "./languages/de.js"
-        },
-        {
-          "path": "src/i18n/languages/es.ts",
-          "kind": "dynamic-import",
-          "original": "./languages/es.js"
-        },
-        {
-          "path": "src/i18n/languages/fr.ts",
-          "kind": "dynamic-import",
-          "original": "./languages/fr.js"
-        },
-        {
-          "path": "src/i18n/languages/ja.ts",
-          "kind": "dynamic-import",
-          "original": "./languages/ja.js"
-        }
-      ],
-      "format": "esm"
-    },
-    "src/utils/Sanitize.ts": {
-      "bytes": 2800,
-      "imports": [],
-      "format": "esm"
-    },
-    "src/i18n/i18n.ts": {
-      "bytes": 8078,
-      "imports": [
-        {
-          "path": "src/i18n/translations.ts",
-          "kind": "import-statement",
-          "original": "./translations.js"
-        },
-        {
-          "path": "src/utils/Sanitize.ts",
-          "kind": "import-statement",
-          "original": "../utils/Sanitize.js"
-        },
-        {
-          "path": "<runtime>",
-          "kind": "import-statement",
-          "external": true
-        }
-      ],
-      "format": "esm"
-    },
     "src/utils/TimeUtils.ts": {
-      "bytes": 2202,
-      "imports": [
-        {
-          "path": "src/i18n/i18n.ts",
-          "kind": "import-statement",
-          "original": "../i18n/i18n.js"
-        }
-      ],
+      "bytes": 2231,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/utils/RegionLabel.ts": {
+      "bytes": 370,
+      "imports": [],
       "format": "esm"
     },
     "src/icons/Icons.ts": {
@@ -162,17 +79,12 @@
       "format": "esm"
     },
     "src/controls/CaptionStyleMenu.ts": {
-      "bytes": 9682,
+      "bytes": 9756,
       "imports": [
         {
           "path": "src/utils/DOMUtils.ts",
           "kind": "import-statement",
           "original": "../utils/DOMUtils.js"
-        },
-        {
-          "path": "src/i18n/i18n.ts",
-          "kind": "import-statement",
-          "original": "../i18n/i18n.js"
         },
         {
           "path": "src/utils/FocusUtils.ts",
@@ -183,7 +95,7 @@
       "format": "esm"
     },
     "src/controls/ControlBar.ts": {
-      "bytes": 186872,
+      "bytes": 188436,
       "imports": [
         {
           "path": "src/utils/DOMUtils.ts",
@@ -196,14 +108,14 @@
           "original": "../utils/TimeUtils.js"
         },
         {
+          "path": "src/utils/RegionLabel.ts",
+          "kind": "import-statement",
+          "original": "../utils/RegionLabel.js"
+        },
+        {
           "path": "src/icons/Icons.ts",
           "kind": "import-statement",
           "original": "../icons/Icons.js"
-        },
-        {
-          "path": "src/i18n/i18n.ts",
-          "kind": "import-statement",
-          "original": "../i18n/i18n.js"
         },
         {
           "path": "src/utils/FocusUtils.ts",
@@ -253,6 +165,11 @@
       ],
       "format": "esm"
     },
+    "src/utils/Sanitize.ts": {
+      "bytes": 2800,
+      "imports": [],
+      "format": "esm"
+    },
     "src/utils/StorageManager.ts": {
       "bytes": 9674,
       "imports": [
@@ -270,28 +187,17 @@
       "format": "esm"
     },
     "src/utils/TrackLabelUtils.ts": {
-      "bytes": 1865,
-      "imports": [
-        {
-          "path": "src/i18n/i18n.ts",
-          "kind": "import-statement",
-          "original": "../i18n/i18n.js"
-        }
-      ],
+      "bytes": 1896,
+      "imports": [],
       "format": "esm"
     },
     "src/controls/CaptionManager.ts": {
-      "bytes": 27122,
+      "bytes": 27209,
       "imports": [
         {
           "path": "src/utils/DOMUtils.ts",
           "kind": "import-statement",
           "original": "../utils/DOMUtils.js"
-        },
-        {
-          "path": "src/i18n/i18n.ts",
-          "kind": "import-statement",
-          "original": "../i18n/i18n.js"
         },
         {
           "path": "src/utils/StorageManager.ts",
@@ -309,6 +215,11 @@
           "original": "../utils/TrackLabelUtils.js"
         },
         {
+          "path": "src/utils/RegionLabel.ts",
+          "kind": "import-statement",
+          "original": "../utils/RegionLabel.js"
+        },
+        {
           "path": "<runtime>",
           "kind": "import-statement",
           "external": true
@@ -317,13 +228,8 @@
       "format": "esm"
     },
     "src/controls/KeyboardManager.ts": {
-      "bytes": 15524,
+      "bytes": 16257,
       "imports": [
-        {
-          "path": "src/i18n/i18n.ts",
-          "kind": "import-statement",
-          "original": "../i18n/i18n.js"
-        },
         {
           "path": "src/utils/PerformanceUtils.ts",
           "kind": "import-statement",
@@ -349,12 +255,89 @@
       "format": "esm"
     },
     "src/renderers/HTML5Renderer.ts": {
-      "bytes": 14327,
+      "bytes": 15205,
       "imports": [
         {
           "path": "src/utils/PerformanceUtils.ts",
           "kind": "import-statement",
           "original": "../utils/PerformanceUtils.js"
+        },
+        {
+          "path": "<runtime>",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/i18n/languages/en.ts": {
+      "bytes": 11026,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/i18n/languages/de.ts": {
+      "bytes": 12507,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/i18n/languages/es.ts": {
+      "bytes": 12754,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/i18n/languages/fr.ts": {
+      "bytes": 13012,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/i18n/languages/ja.ts": {
+      "bytes": 13651,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/i18n/translations.ts": {
+      "bytes": 1153,
+      "imports": [
+        {
+          "path": "src/i18n/languages/en.ts",
+          "kind": "import-statement",
+          "original": "./languages/en.js"
+        },
+        {
+          "path": "src/i18n/languages/de.ts",
+          "kind": "dynamic-import",
+          "original": "./languages/de.js"
+        },
+        {
+          "path": "src/i18n/languages/es.ts",
+          "kind": "dynamic-import",
+          "original": "./languages/es.js"
+        },
+        {
+          "path": "src/i18n/languages/fr.ts",
+          "kind": "dynamic-import",
+          "original": "./languages/fr.js"
+        },
+        {
+          "path": "src/i18n/languages/ja.ts",
+          "kind": "dynamic-import",
+          "original": "./languages/ja.js"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/i18n/i18n.ts": {
+      "bytes": 9847,
+      "imports": [
+        {
+          "path": "src/i18n/translations.ts",
+          "kind": "import-statement",
+          "original": "./translations.js"
+        },
+        {
+          "path": "src/utils/Sanitize.ts",
+          "kind": "import-statement",
+          "original": "../utils/Sanitize.js"
         },
         {
           "path": "<runtime>",
@@ -439,17 +422,12 @@
       "format": "esm"
     },
     "src/core/ResumeManager.ts": {
-      "bytes": 9818,
+      "bytes": 9814,
       "imports": [
         {
           "path": "src/utils/DOMUtils.ts",
           "kind": "import-statement",
           "original": "../utils/DOMUtils.js"
-        },
-        {
-          "path": "src/i18n/i18n.ts",
-          "kind": "import-statement",
-          "original": "../i18n/i18n.js"
         },
         {
           "path": "src/utils/PerformanceUtils.ts",
@@ -530,7 +508,7 @@
       "format": "esm"
     },
     "src/core/TrackInfoView.ts": {
-      "bytes": 9072,
+      "bytes": 9412,
       "imports": [
         {
           "path": "src/utils/DOMUtils.ts",
@@ -548,11 +526,6 @@
           "original": "../icons/Icons.js"
         },
         {
-          "path": "src/i18n/i18n.ts",
-          "kind": "import-statement",
-          "original": "../i18n/i18n.js"
-        },
-        {
           "path": "src/utils/TimeUtils.ts",
           "kind": "import-statement",
           "original": "../utils/TimeUtils.js"
@@ -566,7 +539,7 @@
       "format": "esm"
     },
     "src/controls/KeyboardHelp.ts": {
-      "bytes": 12650,
+      "bytes": 12814,
       "imports": [
         {
           "path": "src/utils/DOMUtils.ts",
@@ -577,11 +550,6 @@
           "path": "src/icons/Icons.ts",
           "kind": "import-statement",
           "original": "../icons/Icons.js"
-        },
-        {
-          "path": "src/i18n/i18n.ts",
-          "kind": "import-statement",
-          "original": "../i18n/i18n.js"
         },
         {
           "path": "src/utils/FocusUtils.ts",
@@ -640,23 +608,18 @@
       "format": "esm"
     },
     "src/utils/FormUtils.ts": {
-      "bytes": 2288,
+      "bytes": 2327,
       "imports": [
         {
           "path": "src/utils/DOMUtils.ts",
           "kind": "import-statement",
           "original": "./DOMUtils.js"
-        },
-        {
-          "path": "src/i18n/i18n.ts",
-          "kind": "import-statement",
-          "original": "../i18n/i18n.js"
         }
       ],
       "format": "esm"
     },
     "src/utils/MenuUtils.ts": {
-      "bytes": 5671,
+      "bytes": 5710,
       "imports": [
         {
           "path": "src/utils/DOMUtils.ts",
@@ -667,11 +630,6 @@
           "path": "src/icons/Icons.ts",
           "kind": "import-statement",
           "original": "../icons/Icons.js"
-        },
-        {
-          "path": "src/i18n/i18n.ts",
-          "kind": "import-statement",
-          "original": "../i18n/i18n.js"
         },
         {
           "path": "src/utils/FocusUtils.ts",
@@ -692,17 +650,12 @@
       "format": "esm"
     },
     "src/utils/DraggablePanel.ts": {
-      "bytes": 17949,
+      "bytes": 18161,
       "imports": [
         {
           "path": "src/utils/DOMUtils.ts",
           "kind": "import-statement",
           "original": "./DOMUtils.js"
-        },
-        {
-          "path": "src/i18n/i18n.ts",
-          "kind": "import-statement",
-          "original": "../i18n/i18n.js"
         },
         {
           "path": "src/utils/MenuUtils.ts",
@@ -723,7 +676,7 @@
       "format": "esm"
     },
     "src/core/SignLanguageManager.ts": {
-      "bytes": 55098,
+      "bytes": 55292,
       "imports": [
         {
           "path": "src/utils/DOMUtils.ts",
@@ -734,11 +687,6 @@
           "path": "src/icons/Icons.ts",
           "kind": "import-statement",
           "original": "../icons/Icons.js"
-        },
-        {
-          "path": "src/i18n/i18n.ts",
-          "kind": "import-statement",
-          "original": "../i18n/i18n.js"
         },
         {
           "path": "src/utils/DraggableResizable.ts",
@@ -764,7 +712,7 @@
       "format": "esm"
     },
     "src/core/FloatingPlayerManager.ts": {
-      "bytes": 23752,
+      "bytes": 24633,
       "imports": [
         {
           "path": "src/utils/DOMUtils.ts",
@@ -782,11 +730,6 @@
           "original": "../icons/Icons.js"
         },
         {
-          "path": "src/i18n/i18n.ts",
-          "kind": "import-statement",
-          "original": "../i18n/i18n.js"
-        },
-        {
           "path": "<runtime>",
           "kind": "import-statement",
           "external": true
@@ -795,7 +738,7 @@
       "format": "esm"
     },
     "src/controls/TranscriptManager.ts": {
-      "bytes": 96926,
+      "bytes": 97571,
       "imports": [
         {
           "path": "src/utils/DOMUtils.ts",
@@ -811,11 +754,6 @@
           "path": "src/icons/Icons.ts",
           "kind": "import-statement",
           "original": "../icons/Icons.js"
-        },
-        {
-          "path": "src/i18n/i18n.ts",
-          "kind": "import-statement",
-          "original": "../i18n/i18n.js"
         },
         {
           "path": "src/utils/StorageManager.ts",
@@ -903,7 +841,7 @@
       "format": "esm"
     },
     "src/renderers/YouTubeRenderer.ts": {
-      "bytes": 26095,
+      "bytes": 26337,
       "imports": [
         {
           "path": "src/utils/YoutubeEmbedCaptions.ts",
@@ -959,7 +897,7 @@
       "format": "esm"
     },
     "src/renderers/VimeoRenderer.ts": {
-      "bytes": 13512,
+      "bytes": 15142,
       "imports": [
         {
           "path": "src/utils/EmbedIdleCover.ts",
@@ -1011,7 +949,7 @@
       "format": "esm"
     },
     "src/renderers/HLSRenderer.ts": {
-      "bytes": 34613,
+      "bytes": 35376,
       "imports": [
         {
           "path": "src/utils/ScriptLoader.ts",
@@ -1042,7 +980,7 @@
       "format": "esm"
     },
     "src/renderers/DASHRenderer.ts": {
-      "bytes": 36538,
+      "bytes": 37127,
       "imports": [
         {
           "path": "src/utils/ScriptLoader.ts",
@@ -1063,7 +1001,7 @@
       "format": "esm"
     },
     "src/renderers/SoundCloudRenderer.ts": {
-      "bytes": 15431,
+      "bytes": 15704,
       "imports": [
         {
           "path": "src/utils/ScriptLoader.ts",
@@ -1089,7 +1027,7 @@
       "format": "esm"
     },
     "src/core/Player.ts": {
-      "bytes": 149475,
+      "bytes": 160429,
       "imports": [
         {
           "path": "src/utils/EventEmitter.ts",
@@ -1130,6 +1068,11 @@
           "path": "src/icons/Icons.ts",
           "kind": "import-statement",
           "original": "../icons/Icons.js"
+        },
+        {
+          "path": "src/utils/RegionLabel.ts",
+          "kind": "import-statement",
+          "original": "../utils/RegionLabel.js"
         },
         {
           "path": "src/i18n/i18n.ts",
@@ -1280,7 +1223,7 @@
       "format": "esm"
     },
     "src/features/PlaylistManager.ts": {
-      "bytes": 97964,
+      "bytes": 100273,
       "imports": [
         {
           "path": "src/utils/DOMUtils.ts",
@@ -1293,14 +1236,14 @@
           "original": "../icons/Icons.js"
         },
         {
-          "path": "src/i18n/i18n.ts",
-          "kind": "import-statement",
-          "original": "../i18n/i18n.js"
-        },
-        {
           "path": "src/utils/TimeUtils.ts",
           "kind": "import-statement",
           "original": "../utils/TimeUtils.js"
+        },
+        {
+          "path": "src/utils/RegionLabel.ts",
+          "kind": "import-statement",
+          "original": "../utils/RegionLabel.js"
         },
         {
           "path": "src/utils/UrlSafe.ts",
@@ -1393,7 +1336,7 @@
       "imports": [],
       "exports": [],
       "inputs": {},
-      "bytes": 1803790
+      "bytes": 1842246
     },
     "dist/legacy/vidply.min.js": {
       "imports": [],
@@ -1403,32 +1346,11 @@
         "src/utils/DOMUtils.ts": {
           "bytesInOutput": 8919
         },
-        "src/i18n/languages/en.ts": {
-          "bytesInOutput": 12476
-        },
-        "src/i18n/languages/de.ts": {
-          "bytesInOutput": 13921
-        },
-        "src/i18n/languages/es.ts": {
-          "bytesInOutput": 14132
-        },
-        "src/i18n/languages/fr.ts": {
-          "bytesInOutput": 14405
-        },
-        "src/i18n/languages/ja.ts": {
-          "bytesInOutput": 15085
-        },
-        "src/i18n/translations.ts": {
-          "bytesInOutput": 894
-        },
-        "src/utils/Sanitize.ts": {
-          "bytesInOutput": 1149
-        },
-        "src/i18n/i18n.ts": {
-          "bytesInOutput": 7390
-        },
         "src/utils/TimeUtils.ts": {
-          "bytesInOutput": 2501
+          "bytesInOutput": 2493
+        },
+        "src/utils/RegionLabel.ts": {
+          "bytesInOutput": 228
         },
         "src/icons/Icons.ts": {
           "bytesInOutput": 15714
@@ -1443,19 +1365,34 @@
           "bytesInOutput": 3266
         },
         "src/controls/CaptionStyleMenu.ts": {
-          "bytesInOutput": 8464
+          "bytesInOutput": 8567
+        },
+        "src/utils/Sanitize.ts": {
+          "bytesInOutput": 1149
         },
         "src/utils/StorageManager.ts": {
           "bytesInOutput": 8985
         },
         "src/utils/TrackLabelUtils.ts": {
-          "bytesInOutput": 971
+          "bytesInOutput": 960
         },
         "src/controls/CaptionManager.ts": {
-          "bytesInOutput": 26547
+          "bytesInOutput": 26618
         },
         "src/renderers/HTML5Renderer.ts": {
-          "bytesInOutput": 14043
+          "bytesInOutput": 14754
+        },
+        "src/i18n/languages/de.ts": {
+          "bytesInOutput": 14069
+        },
+        "src/i18n/languages/es.ts": {
+          "bytesInOutput": 14317
+        },
+        "src/i18n/languages/fr.ts": {
+          "bytesInOutput": 14564
+        },
+        "src/i18n/languages/ja.ts": {
+          "bytesInOutput": 15287
         },
         "src/utils/UrlSafe.ts": {
           "bytesInOutput": 1161
@@ -1473,7 +1410,7 @@
           "bytesInOutput": 31318
         },
         "src/utils/FormUtils.ts": {
-          "bytesInOutput": 1672
+          "bytesInOutput": 1671
         },
         "src/utils/MenuUtils.ts": {
           "bytesInOutput": 5200
@@ -1482,16 +1419,16 @@
           "bytesInOutput": 3106
         },
         "src/utils/DraggablePanel.ts": {
-          "bytesInOutput": 14238
+          "bytesInOutput": 14478
         },
         "src/core/SignLanguageManager.ts": {
-          "bytesInOutput": 59118
+          "bytesInOutput": 59363
         },
         "src/core/FloatingPlayerManager.ts": {
-          "bytesInOutput": 22243
+          "bytesInOutput": 22917
         },
         "src/controls/TranscriptManager.ts": {
-          "bytesInOutput": 96253
+          "bytesInOutput": 97019
         },
         "src/utils/YoutubeEmbedCaptions.ts": {
           "bytesInOutput": 2676
@@ -1512,7 +1449,7 @@
           "bytesInOutput": 1120
         },
         "src/renderers/YouTubeRenderer.ts": {
-          "bytesInOutput": 28750
+          "bytesInOutput": 29045
         },
         "src/utils/VimeoEmbedAspectRatio.ts": {
           "bytesInOutput": 480
@@ -1521,28 +1458,28 @@
           "bytesInOutput": 728
         },
         "src/renderers/VimeoRenderer.ts": {
-          "bytesInOutput": 14551
+          "bytesInOutput": 16649
         },
         "src/renderers/StreamingShared.ts": {
           "bytesInOutput": 5485
         },
         "src/renderers/HLSRenderer.ts": {
-          "bytesInOutput": 32185
+          "bytesInOutput": 32796
         },
         "src/renderers/DASHRenderer.ts": {
-          "bytesInOutput": 35575
+          "bytesInOutput": 36061
         },
         "src/renderers/SoundCloudRenderer.ts": {
-          "bytesInOutput": 15345
+          "bytesInOutput": 15671
         },
         "src/utils/EventEmitter.ts": {
           "bytesInOutput": 1034
         },
         "src/core/Player.ts": {
-          "bytesInOutput": 131247
+          "bytesInOutput": 141341
         },
         "src/controls/ControlBar.ts": {
-          "bytesInOutput": 163140
+          "bytesInOutput": 164674
         },
         "src/utils/UrlSafety.ts": {
           "bytesInOutput": 682
@@ -1557,10 +1494,19 @@
           "bytesInOutput": 2882
         },
         "src/controls/KeyboardManager.ts": {
-          "bytesInOutput": 13055
+          "bytesInOutput": 13623
         },
         "src/core/MediaSessionManager.ts": {
           "bytesInOutput": 7899
+        },
+        "src/i18n/languages/en.ts": {
+          "bytesInOutput": 11453
+        },
+        "src/i18n/translations.ts": {
+          "bytesInOutput": 712
+        },
+        "src/i18n/i18n.ts": {
+          "bytesInOutput": 7953
         },
         "src/constants/layoutBreakpoints.ts": {
           "bytesInOutput": 329
@@ -1578,7 +1524,7 @@
           "bytesInOutput": 4181
         },
         "src/core/ResumeManager.ts": {
-          "bytesInOutput": 8530
+          "bytesInOutput": 8551
         },
         "src/core/ResponsiveManager.ts": {
           "bytesInOutput": 6382
@@ -1593,16 +1539,16 @@
           "bytesInOutput": 15338
         },
         "src/core/TrackInfoView.ts": {
-          "bytesInOutput": 8539
+          "bytesInOutput": 8868
         },
         "src/utils/RichText.ts": {
           "bytesInOutput": 5051
         },
         "src/controls/KeyboardHelp.ts": {
-          "bytesInOutput": 11608
+          "bytesInOutput": 11797
         },
         "src/features/PlaylistManager.ts": {
-          "bytesInOutput": 81912
+          "bytesInOutput": 84330
         },
         "src/index.ts": {
           "bytesInOutput": 6518
@@ -1611,7 +1557,7 @@
           "bytesInOutput": 3443
         }
       },
-      "bytes": 1104196
+      "bytes": 1126291
     }
   }
 }

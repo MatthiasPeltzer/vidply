@@ -5,7 +5,6 @@
 
 import { DOMUtils } from './DOMUtils.js';
 import { createIconElement } from '../icons/Icons.js';
-import { i18n } from '../i18n/i18n.js';
 import { attachMenuKeyboardNavigation } from './MenuUtils.js';
 import type { Player } from '../core/Player.js';
 
@@ -314,7 +313,7 @@ export function createSpeedMenu({
   attachCloseHandler
 }: SpeedMenuOptions): HTMLElement | null {
   const items = speeds.map((speed) => ({
-    text: speed === 1 ? i18n.t('player.normalSpeed') : `${speed}x`,
+    text: speed === 1 ? player.i18n.t('player.normalSpeed') : `${speed}x`,
     value: speed,
     active: Math.abs(currentSpeed - speed) < 0.01,
     onClick: (value: unknown) => onSpeedChange(value as number)
@@ -324,7 +323,7 @@ export function createSpeedMenu({
     player,
     button,
     menuClass: 'speed-menu',
-    ariaLabel: i18n.t('player.speed'),
+    ariaLabel: player.i18n.t('player.speed'),
     items,
     radioGroup: true,
     insertIntoDOM,
@@ -350,7 +349,7 @@ export function createCaptionsMenu({
 }: CaptionsMenuOptions): HTMLElement | null {
   const items: Array<{ text: string; value?: number; active: boolean; onClick: () => void }> = [
     {
-      text: i18n.t('player.captionsOff'),
+      text: player.i18n.t('player.captionsOff'),
       active: !captionsEnabled,
       onClick: () => onDisable()
     }
@@ -369,7 +368,7 @@ export function createCaptionsMenu({
     player,
     button,
     menuClass: 'captions-menu',
-    ariaLabel: i18n.t('player.captions'),
+    ariaLabel: player.i18n.t('player.captions'),
     items,
     radioGroup: true,
     insertIntoDOM,
@@ -397,10 +396,10 @@ export function createChaptersMenu({
       player,
       button,
       menuClass: 'chapters-menu',
-      ariaLabel: i18n.t('player.chapters'),
+      ariaLabel: player.i18n.t('player.chapters'),
       items: [
         {
-          text: i18n.t('player.noChapters'),
+          text: player.i18n.t('player.noChapters'),
           disabled: true
         }
       ],
@@ -423,7 +422,7 @@ export function createChaptersMenu({
     player,
     button,
     menuClass: 'chapters-menu',
-    ariaLabel: i18n.t('player.chapters'),
+    ariaLabel: player.i18n.t('player.chapters'),
     items,
     insertIntoDOM,
     positionMenu,
@@ -450,7 +449,7 @@ export function createQualityMenu({
   // Auto option for HLS
   if (isHLS) {
     items.push({
-      text: i18n.t('player.auto'),
+      text: player.i18n.t('player.auto'),
       value: -1,
       active: currentQuality === -1,
       onClick: () => onQualitySelect(-1)
@@ -469,7 +468,7 @@ export function createQualityMenu({
 
   if (items.length === 0) {
     items.push({
-      text: i18n.t('player.autoQuality'),
+      text: player.i18n.t('player.autoQuality'),
       disabled: true
     });
   }
@@ -478,7 +477,7 @@ export function createQualityMenu({
     player,
     button,
     menuClass: 'quality-menu',
-    ariaLabel: i18n.t('player.quality'),
+    ariaLabel: player.i18n.t('player.quality'),
     items,
     radioGroup: true,
     insertIntoDOM,

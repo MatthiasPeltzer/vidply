@@ -37,11 +37,9 @@ vi.mock('../../src/icons/Icons.js', () => ({
   createIconElement: vi.fn(() => document.createElement('span'))
 }));
 
-vi.mock('../../src/i18n/i18n.js', () => ({
-  i18n: {
-    t: vi.fn((key) => key)
-  }
-}));
+const i18n = {
+  t: vi.fn((key) => key)
+};
 
 vi.mock('../../src/utils/StorageManager.js', () => ({
   StorageManager: class MockStorageManager {
@@ -96,6 +94,7 @@ describe('TranscriptManager', () => {
     document.body.innerHTML = '';
 
     mockPlayer = {
+      i18n,
       options: {
         classPrefix: 'vidply',
         debug: false,

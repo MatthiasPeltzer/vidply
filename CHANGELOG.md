@@ -9,8 +9,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `load()` now resolves with `true` when the source was loaded and with `false` when it failed, was replaced by a newer `load()` or the player was destroyed. Failures are still reported once through the `error` event and `onError`.
+- `language` and `ariaLabels` now apply per player, so several players on one page can use different languages.
+- `language` is now empty by default and then follows the language of the page. An explicit `language: 'en'` is no longer replaced by it.
+- An HLS or DASH manifest that cannot be loaded or parsed is now reported through the `error` event and `onError`.
+- `fillContainer`, `highContrast`, `ariaLabels`, `muteButton`, `audioDescription: false` and `signLanguage: false` now have the documented effect.
+- Corrected the SoundCloud demo description to explain that SoundCloud's provider controls are used by default.
 - Corrected documentation examples that had no effect: download button and player data attributes, CSS variables, spinner styling, playlist methods, keyboard shortcut options and console access.
 - Updated the developer guide to the current renderer selection, icon helper and CSS class names.
+
+### Deprecated
+
+- `focusHighlight`, `transcriptPosition` and `transcriptContainer` never had an effect and are now marked as deprecated.
+
+### Fixed
+
+- Destroying a player while it is still initializing no longer finishes the setup, calls `onReady` or starts playback.
+- A failed or replaced source no longer suppresses later error messages or leaves a half-initialized renderer behind.
+- Playlists no longer start playback, report a track change or skip ahead when a track fails to load.
+- When a source fails, all remaining sources are tried in order, in playlists too. Requested playback continues on the source that works.
+- The `T` shortcut opens the transcript on the first press.
+
+### Accessibility
+
+- Added an accessible name to the SoundCloud embed iframe.
+- The Vimeo iframe title follows the current video, and the iframe stays out of the tab order while VidPly's controls are used.
+- The accessible names of playlist items contain their visible text in the same order, including date and description (WCAG 2.5.3).
+- The duration on playlist thumbnails is readable in the light theme.
+- Automatic floating no longer moves keyboard focus, and focus inside the player survives docking and undocking.
+- Player, controls, captions and playlist regions have translated names that are unique when a page has several players.
+
+### Tests
+
+- Added lifecycle, multi-language, source fallback, floating focus and `fillContainer` regression tests, and extended the axe checks to all demo pages except the single YouTube and Vimeo players, including the rule that names contain the visible text.
 
 ## [1.2.34] - 2026-12-29
 

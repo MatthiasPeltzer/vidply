@@ -3,7 +3,9 @@
  * Creates standardized UI components for floating windows (headers, selectors, controls)
  * Note: This only creates DOM elements. For drag/resize behavior, use DraggableResizable class.
  */
+import type { Translator } from '../i18n/i18n.js';
 interface WindowHeaderOptions {
+    i18n: Translator;
     classPrefix: string;
     headerClass: string;
     titleText: string;
@@ -18,6 +20,7 @@ interface HeaderSelectorOption {
     selected?: boolean;
 }
 interface HeaderSelectorOptions {
+    i18n: Translator;
     classPrefix: string;
     selectClass: string;
     labelText: string;
@@ -26,6 +29,7 @@ interface HeaderSelectorOptions {
     onChange?: ((e: Event) => void) | null;
 }
 interface AutoscrollCheckboxOptions {
+    i18n: Translator;
     classPrefix: string;
     labelClass: string;
     textClass: string;
@@ -37,6 +41,7 @@ interface AutoscrollCheckboxOptions {
 /**
  * Create a window header element (used as drag handle)
  * @param {Object} options - Header options
+ * @param {Translator} options.i18n - Translator of the owning player
  * @param {string} options.classPrefix - Class prefix
  * @param {string} options.headerClass - Specific header class name
  * @param {string} options.titleText - Title text (will be visually hidden)
@@ -46,7 +51,7 @@ interface AutoscrollCheckboxOptions {
  * @param {Array} options.leftContent - Array of additional elements for left side
  * @returns {Object} Object containing header element and button references
  */
-export declare function createWindowHeader({ classPrefix, headerClass, titleText, showSettings, onSettingsClick, onClose, leftContent }: WindowHeaderOptions): {
+export declare function createWindowHeader({ i18n, classPrefix, headerClass, titleText, showSettings, onSettingsClick, onClose, leftContent }: WindowHeaderOptions): {
     header: HTMLElement;
     settingsButton: HTMLElement | null;
     closeButton: HTMLElement;
@@ -55,6 +60,7 @@ export declare function createWindowHeader({ classPrefix, headerClass, titleText
 /**
  * Create a language/track selector for header
  * @param {Object} options - Selector options
+ * @param {Translator} options.i18n - Translator of the owning player
  * @param {string} options.classPrefix - Class prefix
  * @param {string} options.selectClass - CSS class for select element
  * @param {string} options.labelText - Label text (i18n key)
@@ -63,13 +69,14 @@ export declare function createWindowHeader({ classPrefix, headerClass, titleText
  * @param {Function} options.onChange - Change event handler
  * @returns {Object} Object with label and select elements
  */
-export declare function createHeaderSelector({ classPrefix: _classPrefix, selectClass, labelText, selectId, options, onChange }: HeaderSelectorOptions): {
+export declare function createHeaderSelector({ i18n, classPrefix: _classPrefix, selectClass, labelText, selectId, options, onChange }: HeaderSelectorOptions): {
     label: HTMLElement;
     select: HTMLElement;
 };
 /**
  * Create an autoscroll checkbox for header
  * @param {Object} options - Checkbox options
+ * @param {Translator} options.i18n - Translator of the owning player
  * @param {string} options.classPrefix - Class prefix
  * @param {string} options.labelClass - CSS class for label
  * @param {string} options.textClass - CSS class for text span
@@ -79,6 +86,6 @@ export declare function createHeaderSelector({ classPrefix: _classPrefix, select
  * @param {Function} options.onChange - Change event handler
  * @returns {HTMLElement} Label element containing checkbox
  */
-export declare function createAutoscrollCheckbox({ classPrefix: _classPrefix, labelClass, textClass, checkboxId, labelText, checked, onChange }: AutoscrollCheckboxOptions): HTMLElement;
+export declare function createAutoscrollCheckbox({ i18n, classPrefix: _classPrefix, labelClass, textClass, checkboxId, labelText, checked, onChange }: AutoscrollCheckboxOptions): HTMLElement;
 export {};
 //# sourceMappingURL=WindowComponents.d.ts.map

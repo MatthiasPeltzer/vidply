@@ -26,6 +26,7 @@ export interface PlayerOptions {
     height: number | string | null;
     poster: string | null;
     responsive: boolean;
+    /** Video players fill the height of their parent, which needs a height of its own. */
     fillContainer: boolean;
     /** Render `.vidply-track-info` for standalone players; playlists use their own header. */
     showTrackInfo: boolean;
@@ -93,6 +94,10 @@ export interface PlayerOptions {
     currentTime: boolean;
     duration: boolean;
     volumeControl: boolean;
+    /**
+     * `false` removes the mute button on touch devices and right-click mute on
+     * the desktop volume button. The `mute` shortcut keeps working.
+     */
     muteButton: boolean;
     chaptersButton: boolean;
     qualityButton: boolean;
@@ -136,12 +141,14 @@ export interface PlayerOptions {
     captionsColor: string;
     captionsBackgroundColor: string;
     captionsOpacity: number;
+    /** `false` turns the feature off, even when a described source or track exists. */
     audioDescription: boolean;
     audioDescriptionSrc: string | null;
     audioDescriptionButton: boolean;
     audioDescriptionMode: 'auto' | 'swap' | 'vtt_speech';
     audioDescriptionSpeech: boolean;
     audioDescriptionExtended: boolean;
+    /** `false` turns the feature off, even when a sign language source exists. */
     signLanguage: boolean;
     signLanguageSrc: string | null;
     signLanguageButton: boolean;
@@ -153,16 +160,25 @@ export interface PlayerOptions {
     /** Format fallbacks per locale when using `signLanguageSources`. */
     signLanguageMediaSourcesByLang?: Record<string, SignLanguageMediaSource[]>;
     transcript: boolean;
-    transcriptPosition: string;
-    transcriptContainer: HTMLElement | string | null;
+    /** @deprecated Has no effect; there is only one position. */
+    transcriptPosition?: string;
+    /** @deprecated Has no effect; the transcript cannot be moved to another element. */
+    transcriptContainer?: HTMLElement | string | null;
     keyboard: boolean;
     keyboardShortcuts: KeyboardShortcuts;
+    /**
+     * Custom labels by translation key: `player.play`, or short `play` for keys in
+     * the `player` group. Placeholders such as `{percent}` are filled in.
+     */
     ariaLabels: Record<string, string>;
     screenReaderAnnouncements: boolean;
+    /** Start with the `high-contrast` theme, whatever `theme` is set to. */
     highContrast: boolean;
-    focusHighlight: boolean;
+    /** @deprecated Has no effect; the focus indicator is always visible (WCAG 2.4.7). */
+    focusHighlight?: boolean;
     metadataAlerts: Record<string, unknown>;
     metadataHashtags: Record<string, unknown>;
+    /** UI language. Empty: language of the page (`<html lang>`), otherwise English. */
     language: string;
     languages: string[];
     languageFiles?: Record<string, string>;

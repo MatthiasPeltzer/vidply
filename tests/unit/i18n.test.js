@@ -3,7 +3,7 @@
  */
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { i18n } from '../../src/i18n/i18n.js';
+import { i18n, Translator } from '../../src/i18n/i18n.js';
 import { en } from '../../src/i18n/languages/en.js';
 import { de } from '../../src/i18n/languages/de.js';
 import { es } from '../../src/i18n/languages/es.js';
@@ -218,5 +218,51 @@ describe('i18n', () => {
       // Should fall back to English for missing keys
       expect(i18n.t('player.pause')).toBe('Pause');
     });
+  });
+});
+
+describe('Translator', () => {
+  beforeEach(() => {
+    i18n.addTranslation('de', de);
+    i18n.addTranslation('es', es);
+  });
+
+  it('keeps its own language', () => {
+    const german = new Translator();
+    const spanish = new Translator();
+    german.setLanguage('de');
+    spanish.setLanguage('es');
+
+    expect(german.t('player.play')).toBe('Abspielen');
+    expect(spanish.t('player.play')).toBe('Reproducir');
+    expect(german.getLanguage()).toBe('de');
+  });
+
+  it('falls back to English for an unknown language', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const translator = new Translator();
+    translator.setLanguage('xx');
+
+    expect(translator.getLanguage()).toBe('en');
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
+  it('accepts full and short override keys and fills placeholders', () => {
+    const translator = new Translator({
+      play: 'Start',
+      'playlist.title': 'Episodes',
+      volumePercent: 'Level {percent}'
+    });
+
+    expect(translator.t('player.play')).toBe('Start');
+    expect(translator.t('playlist.title')).toBe('Episodes');
+    expect(translator.t('player.volumePercent', { percent: 40 })).toBe('Level 40');
+    expect(translator.t('player.pause')).toBe('Pause');
+  });
+
+  it('ignores values that are not strings', () => {
+    expect(new Translator({ play: 5, pause: null }).t('player.play')).toBe('Play');
+    expect(new Translator(null).t('player.play')).toBe('Play');
   });
 });

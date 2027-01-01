@@ -28,7 +28,6 @@
 import { DOMUtils } from '../utils/DOMUtils.js';
 import { DraggableResizable } from '../utils/DraggableResizable.js';
 import { createIconElement } from '../icons/Icons.js';
-import { i18n } from '../i18n/i18n.js';
 import type { Player } from './Player.js';
 
 type FloatingState = 'pinned' | 'auto';
@@ -151,6 +150,8 @@ export class FloatingPlayerManager {
 
     this._claimSingleton();
 
+    const focused = this._focusInside(this.player.container);
+
     this._ensureShell();
     this._mountIntoShell();
     this._applyInitialGeometry();
@@ -158,15 +159,18 @@ export class FloatingPlayerManager {
     this.player.state.floating = reason;
     this.player.emit('floatingchange', reason);
 
-    // Focus the close button after a microtask so screen readers announce
-    // the dialog opening.
+    // Scrolling must not take the focus away (WCAG 3.2.1), but moving the
+    // player in the DOM drops it, so put it back where it was.
+    if (reason === 'auto') {
+      this._focus(focused);
+      return;
+    }
+
+    // Pinned on request: focus the close button after a microtask so screen
+    // readers announce the dialog opening.
     queueMicrotask(() => {
-      if (this.closeButton && this.player.state.floating) {
-        try {
-          this.closeButton.focus({ preventScroll: true });
-        } catch {
-          /* ignore */
-        }
+      if (this.player.state.floating) {
+        this._focus(this.closeButton);
       }
     });
   }
@@ -181,6 +185,11 @@ export class FloatingPlayerManager {
       this._lastAutoExitTime = Date.now();
     }
 
+    const { container } = this.player;
+    // The close button goes away with the shell; the player takes its focus.
+    const focused =
+      this._focusInside(container) ?? (this._focusInside(this.shell) ? container : null);
+
     this._unmountFromShell();
     this._teardownShell();
 
@@ -190,14 +199,26 @@ export class FloatingPlayerManager {
     this.player.state.floating = null;
     this.player.emit('floatingchange', null);
 
+    if (reason === 'destroy') return;
+
     // Restore focus to the element that triggered floating (pinned flow).
-    // For scroll-based exits we leave focus untouched.
-    if ((reason === 'manual' || reason === 'dismiss') && priorTrigger) {
-      try {
-        priorTrigger.focus({ preventScroll: true });
-      } catch {
-        /* ignore */
-      }
+    // Otherwise keep it where it was; focus outside the player is not touched.
+    const returnToTrigger = reason === 'manual' || reason === 'dismiss';
+    this._focus((returnToTrigger && priorTrigger) || focused);
+  }
+
+  /** The focused element when it is `root` or inside it. */
+  private _focusInside(root: HTMLElement | null): HTMLElement | null {
+    const active = document.activeElement;
+    return active instanceof HTMLElement && root?.contains(active) ? active : null;
+  }
+
+  private _focus(target: HTMLElement | null): void {
+    if (!target) return;
+    try {
+      target.focus({ preventScroll: true });
+    } catch {
+      /* ignore */
     }
   }
 
@@ -435,7 +456,7 @@ export class FloatingPlayerManager {
       attributes: {
         role: 'dialog',
         'aria-modal': 'false',
-        'aria-label': i18n.t('player.floatingPlayer'),
+        'aria-label': this.player.i18n.t('player.floatingPlayer'),
         'data-vidply-floating': 'true',
         tabindex: '-1'
       }
@@ -451,8 +472,8 @@ export class FloatingPlayerManager {
       className: `${this.classPrefix}-floating-close`,
       attributes: {
         type: 'button',
-        'aria-label': i18n.t('player.floatingPlayerClose'),
-        title: i18n.t('player.floatingPlayerClose')
+        'aria-label': this.player.i18n.t('player.floatingPlayerClose'),
+        title: this.player.i18n.t('player.floatingPlayerClose')
       }
     }) as HTMLButtonElement;
     this.closeButton.appendChild(createIconElement('close'));
@@ -686,7 +707,7 @@ export class FloatingPlayerManager {
       keyboardResizeKey: 'r',
       keyboardStep: 10,
       keyboardStepLarge: 50,
-      pointerResizeIndicatorText: i18n.t('player.floatingPlayerDialog'),
+      pointerResizeIndicatorText: this.player.i18n.t('player.floatingPlayerDialog'),
       onDragEnd: () => this._savePrefs(),
       onResizeEnd: () => this._savePrefs(),
       onDragStart: (event: Event) => {

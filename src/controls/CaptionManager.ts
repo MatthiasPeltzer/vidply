@@ -3,7 +3,6 @@
  */
 
 import { DOMUtils } from '../utils/DOMUtils.js';
-import { i18n } from '../i18n/i18n.js';
 import { StorageManager } from '../utils/StorageManager.js';
 import {
   debounce,
@@ -12,6 +11,7 @@ import {
   reducedMotionScrollOptions
 } from '../utils/PerformanceUtils.js';
 import { deriveTrackLabel } from '../utils/TrackLabelUtils.js';
+import { numberedRegionLabel } from '../utils/RegionLabel.js';
 import type { Player } from '../core/Player.js';
 
 /**
@@ -178,7 +178,7 @@ export class CaptionManager {
       className: `${this.player.options.classPrefix}-captions`,
       attributes: {
         role: 'region',
-        'aria-label': i18n.t('player.captions'),
+        'aria-label': numberedRegionLabel(this.player, this.player.i18n.t('player.captions')),
         'aria-live': 'polite'
       }
     });
@@ -222,7 +222,7 @@ export class CaptionManager {
         const entry: CaptionTrackEntry = {
           track,
           language: track.language,
-          label: deriveTrackLabel(track.label, track.language),
+          label: deriveTrackLabel(track.label, track.language, this.player.i18n),
           kind: track.kind,
           index: i,
           isDefault,

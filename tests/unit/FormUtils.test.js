@@ -22,19 +22,17 @@ vi.mock('../../src/utils/DOMUtils.js', () => ({
   }
 }));
 
-vi.mock('../../src/i18n/i18n.js', () => ({
-  i18n: {
-    t: vi.fn((key) => {
-      const translations = {
-        'transcript.fontSize': 'Font Size',
-        'player.volume': 'Volume',
-        'settings.quality': 'Quality',
-        'captions.color': 'Text Color'
-      };
-      return translations[key] || key;
-    })
-  }
-}));
+const i18n = {
+  t: vi.fn((key) => {
+    const translations = {
+      'transcript.fontSize': 'Font Size',
+      'player.volume': 'Volume',
+      'settings.quality': 'Quality',
+      'captions.color': 'Text Color'
+    };
+    return translations[key] || key;
+  })
+};
 
 describe('FormUtils', () => {
   let createLabeledSelect, toggleLabeledSelect, preventDragOnElement;
@@ -56,6 +54,7 @@ describe('FormUtils', () => {
   describe('createLabeledSelect', () => {
     it('should create label and select elements', () => {
       const result = createLabeledSelect({
+        i18n,
         classPrefix: 'vidply',
         labelClass: 'vidply-label',
         selectClass: 'vidply-select',
@@ -71,6 +70,7 @@ describe('FormUtils', () => {
 
     it('should set label text', () => {
       const result = createLabeledSelect({
+        i18n,
         classPrefix: 'vidply',
         labelClass: 'vidply-label',
         selectClass: 'vidply-select',
@@ -83,6 +83,7 @@ describe('FormUtils', () => {
 
     it('should translate i18n keys', () => {
       const result = createLabeledSelect({
+        i18n,
         classPrefix: 'vidply',
         labelClass: 'vidply-label',
         selectClass: 'vidply-select',
@@ -95,6 +96,7 @@ describe('FormUtils', () => {
 
     it('should set for attribute on label', () => {
       const result = createLabeledSelect({
+        i18n,
         classPrefix: 'vidply',
         labelClass: 'vidply-label',
         selectClass: 'vidply-select',
@@ -107,6 +109,7 @@ describe('FormUtils', () => {
 
     it('should set id on select', () => {
       const result = createLabeledSelect({
+        i18n,
         classPrefix: 'vidply',
         labelClass: 'vidply-label',
         selectClass: 'vidply-select',
@@ -119,6 +122,7 @@ describe('FormUtils', () => {
 
     it('should apply class names', () => {
       const result = createLabeledSelect({
+        i18n,
         classPrefix: 'vidply',
         labelClass: 'vidply-label',
         selectClass: 'vidply-select',
@@ -132,6 +136,7 @@ describe('FormUtils', () => {
 
     it('should add options to select', () => {
       const result = createLabeledSelect({
+        i18n,
         classPrefix: 'vidply',
         labelClass: 'vidply-label',
         selectClass: 'vidply-select',
@@ -152,6 +157,7 @@ describe('FormUtils', () => {
 
     it('should mark selected option', () => {
       const result = createLabeledSelect({
+        i18n,
         classPrefix: 'vidply',
         labelClass: 'vidply-label',
         selectClass: 'vidply-select',
@@ -172,6 +178,7 @@ describe('FormUtils', () => {
       const onChange = vi.fn();
 
       const result = createLabeledSelect({
+        i18n,
         classPrefix: 'vidply',
         labelClass: 'vidply-label',
         selectClass: 'vidply-select',
@@ -192,6 +199,7 @@ describe('FormUtils', () => {
 
     it('should hide elements when hidden option is true', () => {
       const result = createLabeledSelect({
+        i18n,
         classPrefix: 'vidply',
         labelClass: 'vidply-label',
         selectClass: 'vidply-select',

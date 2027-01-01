@@ -336,14 +336,31 @@ describe('HLSRenderer', () => {
     it('should attempt recovery for fatal network errors', () => {
       renderer.handleHlsError({
         type: window.Hls.ErrorTypes.NETWORK_ERROR,
-        details: 'manifestLoadError',
+        details: 'fragLoadError',
         fatal: true
       });
 
       vi.advanceTimersByTime(1500);
 
       expect(mockHls.startLoad).toHaveBeenCalled();
+      expect(mockPlayer.handleError).not.toHaveBeenCalled();
     });
+
+    it.each(['manifestLoadError', 'manifestLoadTimeOut', 'manifestParsingError'])(
+      'should report %s instead of retrying',
+      (details) => {
+        renderer.handleHlsError({
+          type: window.Hls.ErrorTypes.NETWORK_ERROR,
+          details,
+          fatal: true
+        });
+
+        vi.advanceTimersByTime(1500);
+
+        expect(mockHls.startLoad).not.toHaveBeenCalled();
+        expect(mockPlayer.handleError).toHaveBeenCalledWith(expect.any(Error), renderer);
+      }
+    );
 
     it('should attempt recovery for fatal media errors', () => {
       renderer.handleHlsError({

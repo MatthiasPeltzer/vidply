@@ -1,3 +1,4 @@
+import type { Translator } from '../i18n/i18n.js';
 /**
  * Derive a human-readable label for a TextTrack when the source manifest
  * (DASH AdaptationSet, HLS rendition, etc.) didn't provide one. dash.js
@@ -11,5 +12,5 @@
  * "null"/"undefined" (any casing) as placeholders too, and fall back to a
  * localized language name via Intl.DisplayNames.
  */
-export declare function deriveTrackLabel(rawLabel: string | null | undefined, language: string | null | undefined, fallbackKey?: string): string;
+export declare function deriveTrackLabel(rawLabel: string | null | undefined, language: string | null | undefined, i18n: Translator, fallbackKey?: string): string;
 //# sourceMappingURL=TrackLabelUtils.d.ts.map

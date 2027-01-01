@@ -218,10 +218,30 @@ export class HTML5Renderer implements Renderer {
 
     this.media.addEventListener(
       'error',
-      (_e: Event) => {
+      () => {
         this.player.handleError(this.media.error);
       },
       { signal }
+    );
+
+    // When the last <source> child fails, the browser reports it on that child
+    // only and media.error stays empty. Not on iOS, where a source bound outside
+    // a tap looks the same.
+    this.media.addEventListener(
+      'error',
+      (e: Event) => {
+        if (!(e.target instanceof HTMLSourceElement) || isIOS()) return;
+        setTimeout(() => {
+          if (
+            !signal.aborted &&
+            this.media.networkState === HTMLMediaElement.NETWORK_NO_SOURCE &&
+            this.player._hasFallbackFor(this.player.currentSource)
+          ) {
+            this.player.handleError(new Error('No supported <source>'), this);
+          }
+        }, 0);
+      },
+      { signal, capture: true }
     );
 
     this.media.addEventListener(
@@ -285,10 +305,14 @@ export class HTML5Renderer implements Renderer {
       }
     }
 
+    this.player._playRequested = true;
     const promise = this.media.play();
 
     if (promise !== undefined) {
       promise.catch((error) => {
+        if ((error as { name?: string }).name === 'NotAllowedError') {
+          this.player._playRequested = false;
+        }
         this.player.state.buffering = false;
         this.player.state.playing = false;
         this.player.state.paused = true;

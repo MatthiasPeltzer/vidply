@@ -2,6 +2,7 @@
  * Settings Menu Factory
  * Creates standardized popup settings menus with consistent styling
  */
+import type { Translator } from '../i18n/i18n.js';
 interface SettingsMenuItemConfig {
     icon?: string;
     label: string;
@@ -9,12 +10,14 @@ interface SettingsMenuItemConfig {
     closeMenuOnClick?: boolean;
 }
 interface CreateSettingsMenuOptions {
+    i18n: Translator;
     classPrefix: string;
     menuClass: string;
     menuId: string;
     items?: SettingsMenuItemConfig[];
 }
 interface CreateSettingsMenuItemOptions {
+    i18n: Translator;
     classPrefix: string;
     itemClass: string;
     icon?: string;
@@ -25,16 +28,18 @@ interface CreateSettingsMenuItemOptions {
 /**
  * Create a popup settings menu
  * @param {Object} options - Menu options
+ * @param {Translator} options.i18n - Translator of the owning player
  * @param {string} options.classPrefix - Class prefix
  * @param {string} options.menuClass - Specific menu class name
  * @param {string} options.menuId - Menu element ID
  * @param {Array} options.items - Array of menu item definitions
  * @returns {HTMLElement} Menu element
  */
-export declare function createSettingsMenu({ classPrefix, menuClass, menuId, items }: CreateSettingsMenuOptions): HTMLElement;
+export declare function createSettingsMenu({ i18n, classPrefix, menuClass, menuId, items }: CreateSettingsMenuOptions): HTMLElement;
 /**
  * Create a settings menu item
  * @param {Object} options - Item options
+ * @param {Translator} options.i18n - Translator of the owning player
  * @param {string} options.classPrefix - Class prefix
  * @param {string} options.itemClass - Item class name
  * @param {string} options.icon - Icon name
@@ -43,7 +48,7 @@ export declare function createSettingsMenu({ classPrefix, menuClass, menuId, ite
  * @param {boolean} options.closeMenuOnClick - Whether to close menu after click
  * @returns {HTMLElement} Menu item button
  */
-export declare function createSettingsMenuItem({ classPrefix, itemClass, icon, label, onClick, closeMenuOnClick: _closeMenuOnClick }: CreateSettingsMenuItemOptions): HTMLElement;
+export declare function createSettingsMenuItem({ i18n, classPrefix, itemClass, icon, label, onClick, closeMenuOnClick: _closeMenuOnClick }: CreateSettingsMenuItemOptions): HTMLElement;
 /**
  * Show a popup settings menu
  * @param {HTMLElement} menu - Menu element

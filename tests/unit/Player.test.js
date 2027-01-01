@@ -95,6 +95,15 @@ vi.mock('../../src/i18n/i18n.js', () => ({
     t: vi.fn((key) => key),
     setLanguage: vi.fn(),
     ensureLanguage: vi.fn().mockResolvedValue(true)
+  },
+  Translator: class MockTranslator {
+    t(key) {
+      return key;
+    }
+    setLanguage() {}
+    getLanguage() {
+      return 'en';
+    }
   }
 }));
 

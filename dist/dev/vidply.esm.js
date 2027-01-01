@@ -1,41 +1,42 @@
 /*!
  * VidPly v1.2.34 - Universal, Accessible Video Player
- * (c) 2026 Matthias Peltzer
+ * (c) 2027 Matthias Peltzer
  * Released under GPL-2.0-or-later License
  */
 import {
   TimeUtils
-} from "./vidply.chunk-QFRPW4QU.js";
+} from "./vidply.chunk-XYRUMNSC.js";
 import {
   createIconElement,
   createPlayOverlay
-} from "./vidply.chunk-WEYE7XIG.js";
+} from "./vidply.chunk-IRUAA6WG.js";
 import {
   PosterManager,
   captureVideoFrame,
   cssEscapeUrl,
   sanitizePosterUrl,
   toCssBackgroundImage
-} from "./vidply.chunk-5SFKNRQI.js";
+} from "./vidply.chunk-DBM4JIVX.js";
 import {
   focusElement,
   setContainerChildrenInert,
   trapFocusInContainer
-} from "./vidply.chunk-K4RRZBRA.js";
+} from "./vidply.chunk-YXPHT23K.js";
 import {
   HTML5Renderer
-} from "./vidply.chunk-KSGAQBOU.js";
+} from "./vidply.chunk-WIUZFEIM.js";
 import {
-  CaptionManager
-} from "./vidply.chunk-AQIX5HTD.js";
+  CaptionManager,
+  numberedRegionLabel
+} from "./vidply.chunk-VM2RHQUX.js";
 import {
-  StorageManager
-} from "./vidply.chunk-ASMB4LJQ.js";
-import {
-  DOMUtils,
-  i18n,
+  StorageManager,
+  deepSanitize,
   isForbiddenKey
-} from "./vidply.chunk-XCZV726B.js";
+} from "./vidply.chunk-A2UV4A6Z.js";
+import {
+  DOMUtils
+} from "./vidply.chunk-SS5VL2YS.js";
 import {
   canPlayNativeHls,
   debounce,
@@ -45,7 +46,7 @@ import {
   reducedMotionScrollOptions,
   scrollIntoViewWithinScrollParent,
   throttle
-} from "./vidply.chunk-WY46RSIZ.js";
+} from "./vidply.chunk-H2BS5H4N.js";
 
 // src/utils/EventEmitter.ts
 var EventEmitter = class {
@@ -957,7 +958,7 @@ var ControlBar = class {
       className: `${this.player.options.classPrefix}-controls`,
       attributes: {
         role: "region",
-        "aria-label": i18n.t("player.label") + " controls"
+        "aria-label": numberedRegionLabel(this.player, this.player.i18n.t("player.controlsLabel"))
       }
     });
   }
@@ -1005,10 +1006,10 @@ var ControlBar = class {
       this.ensureGoLiveButton();
     }
     if (this.player.options.volumeControl) {
-      if (this.isTouchDevice()) {
-        leftButtons.appendChild(this.createMuteButton());
-      } else {
+      if (!this.isTouchDevice()) {
         leftButtons.appendChild(this.createVolumeControl());
+      } else if (this.player.options.muteButton !== false) {
+        leftButtons.appendChild(this.createMuteButton());
       }
     }
     this.rightButtons = DOMUtils.createElement("div", {
@@ -1279,6 +1280,9 @@ var ControlBar = class {
     return false;
   }
   hasAudioDescription() {
+    if (this.player.options.audioDescription === false) {
+      return false;
+    }
     if (this.player.audioDescriptionSrc && this.player.audioDescriptionSrc.length > 0) {
       return true;
     }
@@ -1286,6 +1290,9 @@ var ControlBar = class {
     return textTracks.some((track) => track.kind === "descriptions");
   }
   hasSignLanguage() {
+    if (this.player.options.signLanguage === false) {
+      return false;
+    }
     const hasSingleSource = this.player.signLanguageSrc && this.player.signLanguageSrc.length > 0;
     const hasMultipleSources = this.player.signLanguageSources && Object.keys(this.player.signLanguageSources).length > 0;
     return hasSingleSource || hasMultipleSources;
@@ -1295,7 +1302,7 @@ var ControlBar = class {
       className: `${this.player.options.classPrefix}-progress-container`,
       attributes: {
         role: "slider",
-        "aria-label": i18n.t("player.progress"),
+        "aria-label": this.player.i18n.t("player.progress"),
         "aria-orientation": "horizontal",
         "aria-valuemin": "0",
         "aria-valuemax": "100",
@@ -1594,7 +1601,7 @@ var ControlBar = class {
     const behindSeconds = Math.max(0, end - seekTime);
     const threshold = Number(this.player.options.liveBehindThreshold) >= 0 ? Number(this.player.options.liveBehindThreshold) : 5;
     if (behindSeconds <= threshold) {
-      return i18n.t("player.live");
+      return this.player.i18n.t("player.live");
     }
     return TimeUtils.formatBehindLive(behindSeconds);
   }
@@ -1719,7 +1726,7 @@ var ControlBar = class {
       className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-play-pause`,
       attributes: {
         type: "button",
-        "aria-label": i18n.t("player.play")
+        "aria-label": this.player.i18n.t("player.play")
       }
     });
     button.appendChild(createIconElement("play"));
@@ -1736,7 +1743,7 @@ var ControlBar = class {
       className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-restart`,
       attributes: {
         type: "button",
-        "aria-label": i18n.t("player.restart"),
+        "aria-label": this.player.i18n.t("player.restart"),
         hidden: "true"
       }
     });
@@ -1754,7 +1761,7 @@ var ControlBar = class {
       className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-previous`,
       attributes: {
         type: "button",
-        "aria-label": i18n.t("player.previous")
+        "aria-label": this.player.i18n.t("player.previous")
       }
     });
     button.appendChild(createIconElement("skipPrevious"));
@@ -1775,7 +1782,7 @@ var ControlBar = class {
       className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-next`,
       attributes: {
         type: "button",
-        "aria-label": i18n.t("player.next")
+        "aria-label": this.player.i18n.t("player.next")
       }
     });
     button.appendChild(createIconElement("skipNext"));
@@ -1826,7 +1833,7 @@ var ControlBar = class {
       className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-playlist-toggle`,
       attributes: {
         type: "button",
-        "aria-label": i18n.t("player.playlist"),
+        "aria-label": this.player.i18n.t("player.playlist"),
         "aria-expanded": "false",
         "aria-pressed": "false",
         "aria-controls": panelId
@@ -1849,7 +1856,7 @@ var ControlBar = class {
       className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-rewind`,
       attributes: {
         type: "button",
-        "aria-label": i18n.t("player.rewindSeconds", { seconds })
+        "aria-label": this.player.i18n.t("player.rewindSeconds", { seconds })
       }
     });
     button.appendChild(createIconElement("rewind"));
@@ -1866,7 +1873,7 @@ var ControlBar = class {
       className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-forward`,
       attributes: {
         type: "button",
-        "aria-label": i18n.t("player.forwardSeconds", { seconds }),
+        "aria-label": this.player.i18n.t("player.forwardSeconds", { seconds }),
         hidden: "true"
       }
     });
@@ -1884,10 +1891,10 @@ var ControlBar = class {
       className: `${prefix}-button ${prefix}-go-live`,
       attributes: {
         type: "button",
-        "aria-label": i18n.t("player.goLive"),
+        "aria-label": this.player.i18n.t("player.goLive"),
         hidden: "true"
       },
-      textContent: i18n.t("player.goLiveShort")
+      textContent: this.player.i18n.t("player.goLiveShort")
     });
     button.addEventListener("click", () => {
       this.player.seekToLive();
@@ -1899,7 +1906,7 @@ var ControlBar = class {
       className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-mute`,
       attributes: {
         type: "button",
-        "aria-label": i18n.t("player.mute")
+        "aria-label": this.player.i18n.t("player.mute")
       }
     });
     muteButton.appendChild(createIconElement("volumeHigh"));
@@ -1916,15 +1923,17 @@ var ControlBar = class {
       className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-mute`,
       attributes: {
         type: "button",
-        "aria-label": i18n.t("player.volume"),
+        "aria-label": this.player.i18n.t("player.volume"),
         "aria-expanded": "false"
       }
     });
     muteButton.appendChild(createIconElement("volumeHigh"));
-    muteButton.addEventListener("contextmenu", (e) => {
-      e.preventDefault();
-      this.player.toggleMute();
-    });
+    if (this.player.options.muteButton !== false) {
+      muteButton.addEventListener("contextmenu", (e) => {
+        e.preventDefault();
+        this.player.toggleMute();
+      });
+    }
     muteButton.addEventListener("click", () => {
       this.showVolumeSlider(muteButton);
     });
@@ -1950,12 +1959,12 @@ var ControlBar = class {
       className: `${this.player.options.classPrefix}-volume-slider`,
       attributes: {
         role: "slider",
-        "aria-label": i18n.t("player.volume"),
+        "aria-label": this.player.i18n.t("player.volume"),
         "aria-orientation": "vertical",
         "aria-valuemin": "0",
         "aria-valuemax": "100",
         "aria-valuenow": String(initialPercent),
-        "aria-valuetext": this.player.state.muted ? i18n.t("player.muted") : i18n.t("player.volumePercent", { percent: initialPercent }),
+        "aria-valuetext": this.player.state.muted ? this.player.i18n.t("player.muted") : this.player.i18n.t("player.volumePercent", { percent: initialPercent }),
         tabindex: "0"
       }
     });
@@ -2061,7 +2070,7 @@ var ControlBar = class {
       className: `${this.player.options.classPrefix}-time`,
       attributes: {
         role: "group",
-        "aria-label": i18n.t("time.display")
+        "aria-label": this.player.i18n.t("time.display")
       }
     });
     this.controls.currentTimeDisplay = DOMUtils.createElement("span", {
@@ -2075,7 +2084,7 @@ var ControlBar = class {
     });
     const currentTimeAccessible = DOMUtils.createElement("span", {
       className: "vidply-sr-only",
-      textContent: i18n.t("time.seconds", { count: 0 })
+      textContent: this.player.i18n.t("time.seconds", { count: 0 })
     });
     this.controls.currentTimeDisplay.appendChild(currentTimeVisual);
     this.controls.currentTimeDisplay.appendChild(currentTimeAccessible);
@@ -2100,7 +2109,7 @@ var ControlBar = class {
     });
     const durationAccessible = DOMUtils.createElement("span", {
       className: "vidply-sr-only",
-      textContent: i18n.t("time.durationPrefix") + i18n.t("time.seconds", { count: 0 })
+      textContent: this.player.i18n.t("time.durationPrefix") + this.player.i18n.t("time.seconds", { count: 0 })
     });
     this.controls.durationDisplay.appendChild(durationVisual);
     this.controls.durationDisplay.appendChild(durationAccessible);
@@ -2157,14 +2166,14 @@ var ControlBar = class {
     }
     const liveBadgeAccessible = DOMUtils.createElement("span", {
       className: "vidply-sr-only",
-      textContent: i18n.t("player.live")
+      textContent: this.player.i18n.t("player.live")
     });
     const liveBadgeVisual = DOMUtils.createElement("span", {
       className: `${this.player.options.classPrefix}-live-badge`,
       attributes: {
         "aria-hidden": "true"
       },
-      textContent: i18n.t("player.live")
+      textContent: this.player.i18n.t("player.live")
     });
     this.controls.liveBadge = DOMUtils.createElement("span", {
       className: `${this.player.options.classPrefix}-live-indicator`
@@ -2207,7 +2216,7 @@ var ControlBar = class {
       className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-chapters`,
       attributes: {
         type: "button",
-        "aria-label": i18n.t("player.chapters"),
+        "aria-label": this.player.i18n.t("player.chapters"),
         "aria-expanded": "false"
       }
     });
@@ -2226,14 +2235,14 @@ var ControlBar = class {
       className: `${this.player.options.classPrefix}-chapters-menu ${this.player.options.classPrefix}-menu`,
       attributes: {
         role: "menu",
-        "aria-label": i18n.t("player.chapters")
+        "aria-label": this.player.i18n.t("player.chapters")
       }
     });
     const chapterTracks = Array.from(this.player.element.textTracks).filter((track) => track.kind === "chapters");
     if (chapterTracks.length === 0) {
       const noChaptersItem = DOMUtils.createElement("div", {
         className: `${this.player.options.classPrefix}-menu-item ${this.player.options.classPrefix}-menu-item-disabled`,
-        textContent: i18n.t("player.noChapters"),
+        textContent: this.player.i18n.t("player.noChapters"),
         attributes: {
           role: "menuitem",
           "aria-disabled": "true",
@@ -2250,7 +2259,7 @@ var ControlBar = class {
       if (!chapterTrack.cues || chapterTrack.cues.length === 0) {
         const loadingItem = DOMUtils.createElement("div", {
           className: `${this.player.options.classPrefix}-menu-item ${this.player.options.classPrefix}-menu-item-disabled`,
-          textContent: i18n.t("player.loadingChapters"),
+          textContent: this.player.i18n.t("player.loadingChapters"),
           attributes: {
             role: "menuitem",
             "aria-disabled": "true",
@@ -2286,7 +2295,7 @@ var ControlBar = class {
             className: `${this.player.options.classPrefix}-chapter-time`,
             textContent: TimeUtils.formatTime(cue.startTime),
             attributes: {
-              "aria-label": TimeUtils.formatDuration(cue.startTime)
+              "aria-label": TimeUtils.formatDuration(cue.startTime, this.player.i18n)
             }
           });
           const titleLabel = DOMUtils.createElement("span", {
@@ -2317,7 +2326,7 @@ var ControlBar = class {
     this.attachMenuCloseHandler(menu, button);
   }
   createQualityButton() {
-    const ariaLabel = i18n.t("player.quality");
+    const ariaLabel = this.player.i18n.t("player.quality");
     const button = DOMUtils.createElement("button", {
       className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-quality`,
       attributes: {
@@ -2349,7 +2358,7 @@ var ControlBar = class {
       className: `${this.player.options.classPrefix}-quality-menu ${this.player.options.classPrefix}-menu`,
       attributes: {
         role: "menu",
-        "aria-label": i18n.t("player.quality")
+        "aria-label": this.player.i18n.t("player.quality")
       }
     });
     if (this.player.renderer && this.player.renderer.getQualities) {
@@ -2359,7 +2368,7 @@ var ControlBar = class {
       if (qualities.length === 0) {
         const noQualityItem = DOMUtils.createElement("div", {
           className: `${this.player.options.classPrefix}-menu-item`,
-          textContent: i18n.t("player.autoQuality"),
+          textContent: this.player.i18n.t("player.autoQuality"),
           attributes: {
             role: "menuitem"
           },
@@ -2371,7 +2380,7 @@ var ControlBar = class {
         if (hasAutoQuality) {
           const autoItem = DOMUtils.createElement("button", {
             className: `${this.player.options.classPrefix}-menu-item`,
-            textContent: i18n.t("player.auto"),
+            textContent: this.player.i18n.t("player.auto"),
             attributes: {
               type: "button",
               role: "menuitem",
@@ -2426,7 +2435,7 @@ var ControlBar = class {
     } else {
       const noSupportItem = DOMUtils.createElement("div", {
         className: `${this.player.options.classPrefix}-menu-item`,
-        textContent: i18n.t("player.noQuality"),
+        textContent: this.player.i18n.t("player.noQuality"),
         style: { opacity: "0.5", cursor: "default" }
       });
       menu.appendChild(noSupportItem);
@@ -2435,7 +2444,7 @@ var ControlBar = class {
     this.attachMenuCloseHandler(menu, button);
   }
   createCaptionStyleButton() {
-    const ariaLabel = i18n.t("player.captionStyling");
+    const ariaLabel = this.player.i18n.t("player.captionStyling");
     const button = DOMUtils.createElement("button", {
       className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-caption-style`,
       attributes: {
@@ -2460,7 +2469,7 @@ var ControlBar = class {
     return button;
   }
   showCaptionStyleMenu(button) {
-    import("./vidply.CaptionStyleMenu-ZXKKZR43.js").then(({ showCaptionStyleMenu }) => showCaptionStyleMenu(this, button)).catch(
+    import("./vidply.CaptionStyleMenu-MNYNASG6.js").then(({ showCaptionStyleMenu }) => showCaptionStyleMenu(this, button)).catch(
       (error) => this.player.log("Failed to load caption style menu:", error, "error")
     );
   }
@@ -2469,7 +2478,7 @@ var ControlBar = class {
       className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-speed`,
       attributes: {
         type: "button",
-        "aria-label": i18n.t("player.speed"),
+        "aria-label": this.player.i18n.t("player.speed"),
         "aria-expanded": "false"
       }
     });
@@ -2488,9 +2497,9 @@ var ControlBar = class {
   }
   formatSpeedLabel(speed) {
     if (speed === 1) {
-      return i18n.t("speeds.normal");
+      return this.player.i18n.t("speeds.normal");
     }
-    const speedStr = speed.toLocaleString(i18n.getLanguage(), {
+    const speedStr = speed.toLocaleString(this.player.i18n.getLanguage(), {
       minimumFractionDigits: 0,
       maximumFractionDigits: 2
     });
@@ -2544,7 +2553,7 @@ var ControlBar = class {
       className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-captions-button`,
       attributes: {
         type: "button",
-        "aria-label": i18n.t("player.captions"),
+        "aria-label": this.player.i18n.t("player.captions"),
         "aria-expanded": "false"
       }
     });
@@ -2569,13 +2578,13 @@ var ControlBar = class {
       className: `${this.player.options.classPrefix}-captions-menu ${this.player.options.classPrefix}-menu`,
       attributes: {
         role: "menu",
-        "aria-label": i18n.t("captions.select")
+        "aria-label": this.player.i18n.t("captions.select")
       }
     });
     if (!this.player.captionManager || this.player.captionManager.tracks.length === 0) {
       const noTracksItem = DOMUtils.createElement("div", {
         className: `${this.player.options.classPrefix}-menu-item`,
-        textContent: i18n.t("player.noCaptions"),
+        textContent: this.player.i18n.t("player.noCaptions"),
         attributes: {
           role: "menuitem"
         },
@@ -2589,7 +2598,7 @@ var ControlBar = class {
     let activeItem = null;
     const offItem = DOMUtils.createElement("button", {
       className: `${this.player.options.classPrefix}-menu-item`,
-      textContent: i18n.t("captions.off"),
+      textContent: this.player.i18n.t("captions.off"),
       attributes: {
         type: "button",
         role: "menuitem",
@@ -2654,7 +2663,7 @@ var ControlBar = class {
       className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-transcript`,
       attributes: {
         type: "button",
-        "aria-label": i18n.t("player.transcript"),
+        "aria-label": this.player.i18n.t("player.transcript"),
         "aria-expanded": "false"
       }
     });
@@ -2671,7 +2680,7 @@ var ControlBar = class {
     this.controls.transcript.setAttribute("aria-expanded", isVisible ? "true" : "false");
   }
   createHelpButton() {
-    const ariaLabel = i18n.t("help.button");
+    const ariaLabel = this.player.i18n.t("help.button");
     const button = DOMUtils.createElement("button", {
       className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-help`,
       attributes: {
@@ -2689,7 +2698,7 @@ var ControlBar = class {
     return button;
   }
   createAudioDescriptionButton() {
-    const ariaLabel = i18n.t("player.audioDescription");
+    const ariaLabel = this.player.i18n.t("player.audioDescription");
     const button = DOMUtils.createElement("button", {
       className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-audio-description`,
       attributes: {
@@ -2717,7 +2726,7 @@ var ControlBar = class {
     this.controls.audioDescription.setAttribute("aria-checked", isEnabled ? "true" : "false");
   }
   createSignLanguageButton() {
-    const ariaLabel = i18n.t("player.signLanguage");
+    const ariaLabel = this.player.i18n.t("player.signLanguage");
     const button = DOMUtils.createElement("button", {
       className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-sign-language`,
       attributes: {
@@ -2745,14 +2754,14 @@ var ControlBar = class {
     this.controls.signLanguage.setAttribute("aria-expanded", isEnabled ? "true" : "false");
     this.controls.signLanguage.setAttribute(
       "aria-label",
-      isEnabled ? i18n.t("signLanguage.hide") : i18n.t("signLanguage.show")
+      isEnabled ? this.player.i18n.t("signLanguage.hide") : this.player.i18n.t("signLanguage.show")
     );
   }
   /**
    * Create sign language in main view button (src swap, like audio description)
    */
   createSignLanguageInMainViewButton() {
-    const ariaLabel = i18n.t("signLanguage.showInMainView");
+    const ariaLabel = this.player.i18n.t("signLanguage.showInMainView");
     const button = DOMUtils.createElement("button", {
       className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-sign-language-main-view`,
       attributes: {
@@ -2777,7 +2786,7 @@ var ControlBar = class {
     const btn = this.controls.signLanguageMainView;
     if (!btn) return;
     const isEnabled = this.player.state.signLanguageInMainView;
-    const newLabel = isEnabled ? i18n.t("signLanguage.hideInMainView") : i18n.t("signLanguage.showInMainView");
+    const newLabel = isEnabled ? this.player.i18n.t("signLanguage.hideInMainView") : this.player.i18n.t("signLanguage.showInMainView");
     const iconName = isEnabled ? "signLanguageOn" : "signLanguage";
     const icon = btn.querySelector(".vidply-icon");
     if (icon) {
@@ -2881,7 +2890,7 @@ var ControlBar = class {
       className,
       attributes: {
         type: "button",
-        "aria-label": i18n.t(labelKey),
+        "aria-label": this.player.i18n.t(labelKey),
         "aria-pressed": "false"
       }
     });
@@ -2931,13 +2940,13 @@ var ControlBar = class {
   embedProviderLinkLabel(provider) {
     switch (provider) {
       case "youtube":
-        return i18n.t("player.openOnYoutube");
+        return this.player.i18n.t("player.openOnYoutube");
       case "vimeo":
-        return i18n.t("player.openOnVimeo");
+        return this.player.i18n.t("player.openOnVimeo");
       case "soundcloud":
-        return i18n.t("player.openOnSoundcloud");
+        return this.player.i18n.t("player.openOnSoundcloud");
       default:
-        return i18n.t("player.openOnProvider");
+        return this.player.i18n.t("player.openOnProvider");
     }
   }
   embedProviderIconName(provider) {
@@ -3019,7 +3028,7 @@ var ControlBar = class {
       className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-download`,
       attributes: {
         type: "button",
-        "aria-label": i18n.t("player.download")
+        "aria-label": this.player.i18n.t("player.download")
       }
     });
     button.appendChild(createIconElement("download"));
@@ -3195,13 +3204,13 @@ var ControlBar = class {
   /** Localized download label for a format/size pair. */
   composeDownloadLabel(format, sizeBytes) {
     return buildDownloadLabel({
-      baseLabel: i18n.t("player.download"),
+      baseLabel: this.player.i18n.t("player.download"),
       format,
       sizeBytes,
-      locale: i18n.getLanguage(),
-      withFormatSizeTemplate: i18n.t("player.downloadWithFormatSize"),
-      withFormatTemplate: i18n.t("player.downloadWithFormat"),
-      withSizeTemplate: i18n.t("player.downloadWithSize")
+      locale: this.player.i18n.getLanguage(),
+      withFormatSizeTemplate: this.player.i18n.t("player.downloadWithFormatSize"),
+      withFormatTemplate: this.player.i18n.t("player.downloadWithFormat"),
+      withSizeTemplate: this.player.i18n.t("player.downloadWithSize")
     });
   }
   /**
@@ -3246,7 +3255,7 @@ var ControlBar = class {
       className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-fullscreen`,
       attributes: {
         type: "button",
-        "aria-label": i18n.t("player.fullscreen")
+        "aria-label": this.player.i18n.t("player.fullscreen")
       }
     });
     button.appendChild(createIconElement("fullscreen"));
@@ -3332,7 +3341,7 @@ var ControlBar = class {
     if (icon) {
       icon.replaceWith(createIconElement(isPlaying ? "pause" : "play"));
     }
-    const newAriaLabel = isPlaying ? i18n.t("player.pause") : i18n.t("player.play");
+    const newAriaLabel = isPlaying ? this.player.i18n.t("player.pause") : this.player.i18n.t("player.play");
     this.controls.playPause.setAttribute("aria-label", newAriaLabel);
     DOMUtils.attachTooltip(this.controls.playPause, newAriaLabel, this.player.options.classPrefix);
   }
@@ -3347,23 +3356,29 @@ var ControlBar = class {
       this.controls.progress.setAttribute("aria-valuenow", String(Math.round(percent)));
       if (this.player.state.isLive) {
         if (this.player.state.behindLive) {
-          const behindText = TimeUtils.formatDuration(this.player.getSecondsBehindLive());
+          const behindText = TimeUtils.formatDuration(
+            this.player.getSecondsBehindLive(),
+            this.player.i18n
+          );
           this.controls.progress.setAttribute(
             "aria-valuetext",
-            `${Math.round(percent)}%, ${i18n.t("time.behindLive", { time: behindText })}, ${i18n.t("player.live")}`
+            `${Math.round(percent)}%, ${this.player.i18n.t("time.behindLive", { time: behindText })}, ${this.player.i18n.t("player.live")}`
           );
         } else {
           this.controls.progress.setAttribute(
             "aria-valuetext",
-            `${Math.round(percent)}%, ${i18n.t("player.live")}`
+            `${Math.round(percent)}%, ${this.player.i18n.t("player.live")}`
           );
         }
       } else {
-        const currentTimeText = TimeUtils.formatDuration(this.player.state.currentTime);
-        const durationText = TimeUtils.formatDuration(this.player.state.duration);
+        const currentTimeText = TimeUtils.formatDuration(
+          this.player.state.currentTime,
+          this.player.i18n
+        );
+        const durationText = TimeUtils.formatDuration(this.player.state.duration, this.player.i18n);
         this.controls.progress.setAttribute(
           "aria-valuetext",
-          `${Math.round(percent)}%, ${currentTimeText} ${i18n.t("time.of")} ${durationText}`
+          `${Math.round(percent)}%, ${currentTimeText} ${this.player.i18n.t("time.of")} ${durationText}`
         );
       }
     }
@@ -3372,15 +3387,18 @@ var ControlBar = class {
         const behindSeconds = this.player.getSecondsBehindLive();
         this.controls.currentTimeVisual.textContent = TimeUtils.formatBehindLive(behindSeconds);
         if (this.controls.currentTimeAccessible) {
-          this.controls.currentTimeAccessible.textContent = i18n.t("time.behindLive", {
-            time: TimeUtils.formatDuration(behindSeconds)
+          this.controls.currentTimeAccessible.textContent = this.player.i18n.t("time.behindLive", {
+            time: TimeUtils.formatDuration(behindSeconds, this.player.i18n)
           });
         }
       } else if (!this.player.state.isLive) {
         const currentTime2 = this.player.state.currentTime;
         this.controls.currentTimeVisual.textContent = TimeUtils.formatTime(currentTime2);
         if (this.controls.currentTimeAccessible) {
-          this.controls.currentTimeAccessible.textContent = TimeUtils.formatDuration(currentTime2);
+          this.controls.currentTimeAccessible.textContent = TimeUtils.formatDuration(
+            currentTime2,
+            this.player.i18n
+          );
         }
       }
     }
@@ -3396,7 +3414,7 @@ var ControlBar = class {
       const duration = this.player.state.duration;
       this.controls.durationVisual.textContent = TimeUtils.formatTime(duration);
       if (this.controls.durationAccessible) {
-        this.controls.durationAccessible.textContent = i18n.t("time.durationPrefix") + TimeUtils.formatDuration(duration);
+        this.controls.durationAccessible.textContent = this.player.i18n.t("time.durationPrefix") + TimeUtils.formatDuration(duration, this.player.i18n);
       }
     }
   }
@@ -3431,7 +3449,7 @@ var ControlBar = class {
       this.controls.volumeSlider.setAttribute("aria-valuenow", String(rounded));
       this.controls.volumeSlider.setAttribute(
         "aria-valuetext",
-        this.player.state.muted ? i18n.t("player.muted") : i18n.t("player.volumePercent", { percent: rounded })
+        this.player.state.muted ? this.player.i18n.t("player.muted") : this.player.i18n.t("player.volumePercent", { percent: rounded })
       );
     }
     if (this.controls.mute) {
@@ -3449,7 +3467,7 @@ var ControlBar = class {
         }
         icon.replaceWith(createIconElement(iconName));
         const volumePercent = this.player.state.muted ? 0 : Math.round(percent);
-        const newMuteAriaLabel = this.isTouchDevice() ? this.player.state.muted ? i18n.t("player.unmute") : i18n.t("player.mute") : `${i18n.t("player.volume")} ${volumePercent}%`;
+        const newMuteAriaLabel = this.isTouchDevice() ? this.player.state.muted ? this.player.i18n.t("player.unmute") : this.player.i18n.t("player.mute") : `${this.player.i18n.t("player.volume")} ${volumePercent}%`;
         this.controls.mute.setAttribute("aria-label", newMuteAriaLabel);
         DOMUtils.attachTooltip(
           this.controls.mute,
@@ -3482,7 +3500,7 @@ var ControlBar = class {
     }
     this.controls.fullscreen.setAttribute(
       "aria-label",
-      isFullscreen ? i18n.t("player.exitFullscreen") : i18n.t("player.fullscreen")
+      isFullscreen ? this.player.i18n.t("player.exitFullscreen") : this.player.i18n.t("player.fullscreen")
     );
   }
   /**
@@ -3700,7 +3718,7 @@ var ControlBar = class {
     }
     this.controls.qualityText.textContent = currentQualityText;
     if (this.controls.quality) {
-      const baseLabel = i18n.t("player.quality");
+      const baseLabel = this.player.i18n.t("player.quality");
       const compositeLabel = currentQualityText ? `${baseLabel}: ${currentQualityText}` : baseLabel;
       this.controls.quality.setAttribute("aria-label", compositeLabel);
     }
@@ -3758,7 +3776,7 @@ var ControlBar = class {
     showControls();
   }
   createOverflowMenuButton() {
-    const ariaLabel = i18n.t("player.moreOptions");
+    const ariaLabel = this.player.i18n.t("player.moreOptions");
     const button = DOMUtils.createElement("button", {
       className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-overflow-menu`,
       attributes: {
@@ -3783,7 +3801,7 @@ var ControlBar = class {
       className: `${this.player.options.classPrefix}-overflow-menu-list ${this.player.options.classPrefix}-menu`,
       attributes: {
         role: "menu",
-        "aria-label": i18n.t("player.moreOptions")
+        "aria-label": this.player.i18n.t("player.moreOptions")
       }
     });
     const overflowButtons = [
@@ -3797,7 +3815,7 @@ var ControlBar = class {
     if (overflowButtons.length === 0) {
       const noItemsText = DOMUtils.createElement("div", {
         className: `${this.player.options.classPrefix}-menu-item ${this.player.options.classPrefix}-menu-item-disabled`,
-        textContent: i18n.t("player.noMoreOptions"),
+        textContent: this.player.i18n.t("player.noMoreOptions"),
         attributes: {
           role: "menuitem",
           "aria-disabled": "true",
@@ -4307,7 +4325,7 @@ var KeyboardManager = class {
       const percent = Math.round(this.player.state.volume * 100);
       if (percent === this._prevVolumePercent) return;
       this._prevVolumePercent = percent;
-      this.announce(i18n.t("player.volumePercent", { percent }));
+      this.announce(this.player.i18n.t("player.volumePercent", { percent }));
     }, 500);
     this.init();
   }
@@ -4346,23 +4364,25 @@ var KeyboardManager = class {
       event: "ready",
       handler: onReady
     });
-    register("play", () => this.announce(i18n.t("player.playing")));
-    register("pause", () => this.announce(i18n.t("player.paused")));
-    register("captionsenabled", () => this.announce(i18n.t("player.captionsOn")));
-    register("captionsdisabled", () => this.announce(i18n.t("player.captionsOff")));
+    register("play", () => this.announce(this.player.i18n.t("player.playing")));
+    register("pause", () => this.announce(this.player.i18n.t("player.paused")));
+    register("captionsenabled", () => this.announce(this.player.i18n.t("player.captionsOn")));
+    register("captionsdisabled", () => this.announce(this.player.i18n.t("player.captionsOff")));
     register("fullscreenchange", () => {
       this.announce(
-        this.player.state.fullscreen ? i18n.t("player.fullscreen") : i18n.t("player.exitFullscreen")
+        this.player.state.fullscreen ? this.player.i18n.t("player.fullscreen") : this.player.i18n.t("player.exitFullscreen")
       );
     });
     register("ratechange", () => {
       const rate = this.player.state.playbackSpeed;
-      this.announce(i18n.t("player.speedRate", { rate: String(rate) }));
+      this.announce(this.player.i18n.t("player.speedRate", { rate: String(rate) }));
     });
     register("volumechange", () => {
       if (this.player.state.muted !== this._prevMuted) {
         this._prevMuted = this.player.state.muted;
-        this.announce(this.player.state.muted ? i18n.t("player.muted") : i18n.t("player.unmuted"));
+        this.announce(
+          this.player.state.muted ? this.player.i18n.t("player.muted") : this.player.i18n.t("player.unmuted")
+        );
         return;
       }
       if (!this.player.state.muted) {
@@ -4527,11 +4547,11 @@ var KeyboardManager = class {
         }
         return false;
       case "transcript-toggle":
-        if (this.player.transcriptManager) {
-          this.player.transcriptManager.toggleTranscript();
-          return true;
+        if (!this.canToggleTranscript()) {
+          return false;
         }
-        return false;
+        void this.player.toggleTranscript();
+        return true;
       case "help":
         this.player.toggleKeyboardHelp();
         return true;
@@ -4539,32 +4559,38 @@ var KeyboardManager = class {
         return false;
     }
   }
+  canToggleTranscript() {
+    const { player } = this;
+    if (player.transcriptManager?.isVisible) return true;
+    if (!player.options.transcript && !player.options.transcriptButton) return false;
+    return player.controlBar ? player.controlBar.hasTranscriptSource() : true;
+  }
   announceAction(action) {
     if (!this.player.options.screenReaderAnnouncements) return;
     let message = "";
     switch (action) {
       case "play-pause":
-        message = this.player.state.playing ? i18n.t("player.playing") : i18n.t("player.paused");
+        message = this.player.state.playing ? this.player.i18n.t("player.playing") : this.player.i18n.t("player.paused");
         break;
       case "volume-up":
       case "volume-down": {
         const percent = Math.round(this.player.state.volume * 100);
-        message = i18n.t("player.volumePercent", { percent });
+        message = this.player.i18n.t("player.volumePercent", { percent });
         break;
       }
       case "mute":
-        message = this.player.state.muted ? i18n.t("player.muted") : i18n.t("player.unmuted");
+        message = this.player.state.muted ? this.player.i18n.t("player.muted") : this.player.i18n.t("player.unmuted");
         break;
       case "fullscreen":
-        message = this.player.state.fullscreen ? i18n.t("player.fullscreen") : i18n.t("player.exitFullscreen");
+        message = this.player.state.fullscreen ? this.player.i18n.t("player.fullscreen") : this.player.i18n.t("player.exitFullscreen");
         break;
       case "captions":
-        message = this.player.state.captionsEnabled ? i18n.t("player.captionsOn") : i18n.t("player.captionsOff");
+        message = this.player.state.captionsEnabled ? this.player.i18n.t("player.captionsOn") : this.player.i18n.t("player.captionsOff");
         break;
       case "speed-up":
       case "speed-down": {
         const rate = this.player.state.playbackSpeed;
-        message = i18n.t("player.speedRate", { rate: String(rate) });
+        message = this.player.i18n.t("player.speedRate", { rate: String(rate) });
         break;
       }
     }
@@ -4868,6 +4894,500 @@ var MediaSessionManager = class {
       activeManager = null;
     }
     this.boundActions = [];
+  }
+};
+
+// src/i18n/languages/en.ts
+var en = {
+  player: {
+    label: "Video Player",
+    controlsLabel: "Video Player controls",
+    play: "Play",
+    pause: "Pause",
+    stop: "Stop",
+    restart: "Restart from beginning",
+    rewind: "Rewind",
+    forward: "Forward",
+    rewindSeconds: "Rewind {seconds} seconds",
+    forwardSeconds: "Forward {seconds} seconds",
+    live: "Live",
+    goLive: "Go to live broadcast",
+    goLiveShort: "Live",
+    previous: "Previous track",
+    next: "Next track",
+    playlist: "Toggle playlist",
+    volume: "Volume",
+    mute: "Mute",
+    unmute: "Unmute",
+    fullscreen: "Fullscreen",
+    exitFullscreen: "Exit Fullscreen",
+    captions: "Captions",
+    chapters: "Chapters",
+    quality: "Quality",
+    captionStyling: "Caption styling",
+    transcript: "Toggle transcript",
+    audioDescription: "Audio description",
+    signLanguage: "Sign language video",
+    settings: "Settings",
+    speed: "Playback Speed",
+    pip: "Picture in Picture",
+    floatingPlayer: "Floating player",
+    floatingPlayerClose: "Close floating player",
+    floatingPlayerEnter: "Pop out video",
+    floatingPlayerExit: "Dock video",
+    floatingPlayerDialog: "Floating video player. Press D to drag, R to resize, Escape to close.",
+    download: "Download",
+    openOnYoutube: "Open on YouTube (opens in new tab)",
+    openOnVimeo: "Open on Vimeo (opens in new tab)",
+    openOnSoundcloud: "Open on SoundCloud (opens in new tab)",
+    openOnProvider: "Open on provider site (opens in new tab)",
+    soundcloudPlayer: "SoundCloud audio player",
+    vimeoPlayer: "Vimeo video player",
+    downloadWithFormat: "Download {format}",
+    downloadWithSize: "Download ({size})",
+    downloadWithFormatSize: "Download {format} ({size})",
+    currentTime: "Current time",
+    duration: "Duration",
+    progress: "Progress",
+    seekForward: "Seek forward {seconds} seconds",
+    seekBackward: "Seek backward {seconds} seconds",
+    volumeUp: "Volume up",
+    volumeDown: "Volume down",
+    loading: "Loading...",
+    loadingChapters: "Loading chapters...",
+    error: "Error loading media",
+    buffering: "Buffering...",
+    signLanguageVideo: "Sign Language Video",
+    closeSignLanguage: "Close sign language video",
+    signLanguageSettings: "Sign language settings",
+    startPlaybackFirst: "Please start playback first.",
+    startPlaybackForAudioDescription: "Please start playback first to use audio description.",
+    startPlaybackForSignLanguage: "Please start playback first to use sign language video.",
+    noChapters: "No chapters available",
+    noCaptions: "No captions available",
+    auto: "Auto",
+    autoQuality: "Auto (no quality selection available)",
+    noQuality: "Quality selection not available",
+    signLanguageDragResize: "Sign Language Video - Press D to drag with keyboard, R to resize",
+    signLanguageDragActive: "Sign Language Video - Drag mode active. Use arrow keys to move, Escape to exit.",
+    signLanguageResizeActive: "Sign Language Video - Resize mode active. Use left/right arrow keys to resize, Escape to exit.",
+    enableSignDragMode: "Enable drag mode. Shortcut: D key",
+    disableSignDragMode: "Disable drag mode. Shortcut: D key",
+    enableSignDragModeAria: "Enable toggle keyboard drag mode with arrow keys. Shortcut: D key",
+    disableSignDragModeAria: "Disable toggle keyboard drag mode with arrow keys. Shortcut: D key",
+    enableSignResizeMode: "Enable resize mode. Shortcut: R key",
+    disableSignResizeMode: "Disable resize mode. Shortcut: R key",
+    enableSignResizeModeAria: "Enable keyboard resize mode with arrow keys. Shortcut: R key",
+    disableSignResizeModeAria: "Disable keyboard resize mode with arrow keys. Shortcut: R key",
+    signDragModeHint: "Drag mode: arrow keys to move, Esc to exit",
+    signResizeModeHint: "Resize mode: arrow keys to resize, Esc to exit",
+    signDragModeDisabled: "Sign language drag mode disabled.",
+    signResizeModeDisabled: "Sign language resize mode disabled.",
+    resizeHandle: "Resize {direction} corner",
+    moreOptions: "More options",
+    noMoreOptions: "No additional options available",
+    // Screen-reader announcements (used by KeyboardManager.announceAction)
+    playing: "Playing",
+    paused: "Paused",
+    muted: "Muted",
+    unmuted: "Unmuted",
+    captionsOn: "Captions on",
+    captionsOff: "Captions off",
+    volumePercent: "Volume {percent} percent",
+    volumePercentMuted: "Muted",
+    speedRate: "Speed {rate}x"
+  },
+  captions: {
+    off: "Off",
+    select: "Select captions",
+    fontSize: "Font Size",
+    fontFamily: "Font Family",
+    color: "Text Color",
+    backgroundColor: "Background Color",
+    opacity: "Opacity"
+  },
+  fontSizes: {
+    small: "Small",
+    normal: "Normal",
+    large: "Large",
+    xlarge: "X-Large"
+  },
+  fontFamilies: {
+    sansSerif: "Sans-serif",
+    serif: "Serif",
+    monospace: "Monospace"
+  },
+  styleLabels: {
+    textColor: "Text Color",
+    background: "Background",
+    font: "Font",
+    fontSize: "Font Size",
+    opacity: "Opacity"
+  },
+  audioDescription: {
+    enable: "Enable audio description",
+    disable: "Disable audio description"
+  },
+  signLanguage: {
+    show: "Show sign language video",
+    hide: "Hide sign language video",
+    showInMainView: "Show sign language in main video",
+    hideInMainView: "Hide sign language from main video"
+  },
+  transcript: {
+    title: "Transcript",
+    ariaLabel: "Video Transcript",
+    close: "Close transcript",
+    loading: "Loading transcript...",
+    noTranscript: "No transcript available for this video.",
+    settings: "Transcript settings. Press Enter to open menu, or D to enable drag mode",
+    keyboardDragMode: "Toggle keyboard drag mode with arrow keys. Shortcut: D key",
+    keyboardDragActive: "⌨️ Keyboard Drag Mode Active (Arrow keys to move, Shift+Arrows for large steps, D or ESC to exit)",
+    dragResizePrompt: "Press D to drag or R to resize. Use Home to reset position, Esc to close.",
+    dragModeEnabled: "Keyboard drag mode enabled. Use arrow keys to move, Shift+Arrow for larger steps. Press D or Esc to exit.",
+    dragModeDisabled: "Keyboard drag mode disabled.",
+    enableDragMode: "Enable drag mode. Shortcut: D key",
+    disableDragMode: "Disable drag mode. Shortcut: D key",
+    enableDragModeAria: "Enable toggle keyboard drag mode with arrow keys. Shortcut: D key",
+    disableDragModeAria: "Disable toggle keyboard drag mode with arrow keys. Shortcut: D key",
+    resizeWindow: "Resize Window",
+    disableResizeWindow: "Disable Resize Mode",
+    enableResizeMode: "Enable resize mode. Shortcut: R key",
+    disableResizeMode: "Disable resize mode. Shortcut: R key",
+    enableResizeModeAria: "Enable keyboard resize mode with arrow keys. Shortcut: R key",
+    disableResizeModeAria: "Disable keyboard resize mode with arrow keys. Shortcut: R key",
+    resizeModeHint: "Resize handles enabled. Drag edges or corners to adjust. Press Esc or R to exit.",
+    resizeModeEnabled: "Resize mode enabled. Drag edges or corners to adjust. Press Esc or R to exit.",
+    resizeModeDisabled: "Resize mode disabled.",
+    dragModeBadge: "Drag mode: arrow keys to move, Esc to exit",
+    resizeModeBadge: "Resize mode: drag edges or corners, Esc to exit",
+    positionReset: "Transcript position reset.",
+    styleTranscript: "Open transcript style settings",
+    closeMenu: "Close Menu",
+    styleTitle: "Transcript Style",
+    autoscroll: "Autoscroll",
+    settingsMenu: "Transcript dialog settings",
+    showTimestamps: "Show timestamps",
+    hideTimestamps: "Hide timestamps",
+    showTimestampsAria: "Show timestamps in transcript",
+    hideTimestampsAria: "Hide timestamps in transcript",
+    seekTo: "Seek to {time}"
+  },
+  settings: {
+    title: "Settings",
+    quality: "Quality",
+    speed: "Speed",
+    captions: "Captions",
+    language: "Language",
+    reset: "Reset to defaults",
+    close: "Close"
+  },
+  help: {
+    title: "Keyboard shortcuts",
+    button: "Keyboard shortcuts",
+    close: "Close",
+    or: "or",
+    liveSectionTitle: "Live stream controls",
+    keys: {
+      space: "Space"
+    },
+    actions: {
+      "play-pause": "Play / Pause",
+      "seek-backward": "Seek backward",
+      "seek-forward": "Seek forward",
+      "seek-forward-live": "Seek forward (when behind live)",
+      "volume-up": "Volume up",
+      "volume-down": "Volume down",
+      mute: "Mute / Unmute",
+      captions: "Toggle captions",
+      "caption-style-menu": "Caption styling",
+      "speed-down": "Decrease speed",
+      "speed-up": "Increase speed",
+      "speed-menu": "Playback speed",
+      "quality-menu": "Quality",
+      "chapters-menu": "Chapters",
+      "transcript-toggle": "Toggle transcript",
+      fullscreen: "Toggle fullscreen",
+      help: "Keyboard shortcuts"
+    },
+    live: {
+      skipBack: "Skip back",
+      skipBackDesc: "{seconds} seconds — always available",
+      skipForward: "Skip forward",
+      skipForwardDesc: "{seconds} seconds — only when you are behind the live broadcast",
+      goLive: "Go live",
+      goLiveDesc: "Jump to the current live edge and resume playback",
+      progress: "Progress bar",
+      progressDesc: "Shows your position within the available rewind window; the right edge is live",
+      liveBadge: "LIVE badge",
+      liveBadgeDesc: "Shown at the live edge; when you rewind, the time before it shows how far behind live you are"
+    }
+  },
+  speeds: {
+    normal: "Normal"
+  },
+  time: {
+    display: "Time display",
+    durationPrefix: "Duration: ",
+    behindLive: "{time} behind live",
+    of: "of",
+    hour: "{count} hour",
+    hours: "{count} hours",
+    minute: "{count} minute",
+    minutes: "{count} minutes",
+    second: "{count} second",
+    seconds: "{count} seconds"
+  },
+  resume: {
+    prompt: "Resume from {time}?",
+    resume: "Resume",
+    startOver: "Start Over"
+  },
+  playlist: {
+    title: "Playlist",
+    trackOf: "Track {current} of {total}",
+    nowPlaying: "Now playing: Track {current} of {total}. {title}{artist}",
+    by: " by ",
+    untitled: "Untitled",
+    trackUntitled: "Track {number}",
+    currentlyPlaying: "Currently playing",
+    notPlaying: "Not playing",
+    pressEnterPlay: "Press Enter to play",
+    pressEnterRestart: "Press Enter to restart",
+    keyboardInstructions: "Playlist navigation: Use Up and Down arrow keys to move between tracks. Press Page Up or Page Down to skip 5 tracks. Press Home to go to first track, End to go to last track. Press Enter or Space to play the selected track.",
+    endOfPlaylist: "End of playlist. {current} of {total}.",
+    beginningOfPlaylist: "Beginning of playlist. 1 of {total}.",
+    jumpedToLastTrack: "Jumped to last track. {current} of {total}.",
+    jumpedToFirstTrack: "Jumped to first track. 1 of {total}.",
+    firstTrack: "First track. 1 of {total}.",
+    lastTrack: "Last track. {current} of {total}."
+  },
+  trackInfo: {
+    descriptionShow: "Show description",
+    descriptionHide: "Hide description"
+  }
+};
+
+// src/i18n/translations.ts
+var builtInLanguageLoaders = {
+  de: () => import("./vidply.de-SD73WD2H.js"),
+  es: () => import("./vidply.es-TZ2CPYLY.js"),
+  fr: () => import("./vidply.fr-QVBQKXFR.js"),
+  ja: () => import("./vidply.ja-RFRGWFVX.js")
+};
+function getBaseTranslations() {
+  return { en };
+}
+function getBuiltInLanguageLoaders() {
+  return builtInLanguageLoaders;
+}
+async function loadBuiltInTranslation(lang) {
+  const loader = builtInLanguageLoaders[lang];
+  if (!loader) return null;
+  const module = await loader();
+  return module[lang] || module.default || null;
+}
+var translations = getBaseTranslations();
+
+// src/i18n/i18n.ts
+function escapeRegExp(input) {
+  return input.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+function deepSanitizeTranslations(input) {
+  return deepSanitize(input);
+}
+function interpolate(template, replacements) {
+  let result = template;
+  for (const [placeholder, replacement] of Object.entries(replacements)) {
+    if (isForbiddenKey(placeholder)) continue;
+    const safe = escapeRegExp(placeholder);
+    const value = String(replacement);
+    result = result.replace(new RegExp(`\\{${safe}\\}`, "g"), () => value);
+  }
+  return result;
+}
+var I18n = class {
+  currentLanguage;
+  translations;
+  loadingPromises;
+  builtInLanguageLoaders;
+  constructor() {
+    this.currentLanguage = "en";
+    this.translations = /* @__PURE__ */ Object.create(null);
+    Object.assign(this.translations, getBaseTranslations());
+    this.loadingPromises = /* @__PURE__ */ new Map();
+    this.builtInLanguageLoaders = getBuiltInLanguageLoaders();
+  }
+  setLanguage(lang) {
+    if (this.translations[lang]) {
+      this.currentLanguage = lang;
+    } else {
+      console.warn(`Language "${lang}" not found, falling back to English`);
+      this.currentLanguage = "en";
+    }
+  }
+  getLanguage() {
+    return this.currentLanguage;
+  }
+  async ensureLanguage(lang) {
+    const normalizedLang = (lang || "").toLowerCase();
+    if (!normalizedLang) return this.currentLanguage;
+    if (this.translations[normalizedLang]) {
+      return normalizedLang;
+    }
+    if (this.loadingPromises.has(normalizedLang)) {
+      await this.loadingPromises.get(normalizedLang);
+      return this.translations[normalizedLang] ? normalizedLang : null;
+    }
+    if (!this.builtInLanguageLoaders[normalizedLang]) {
+      return null;
+    }
+    const loadPromise = (async () => {
+      try {
+        const loaded = await loadBuiltInTranslation(normalizedLang);
+        if (loaded) {
+          this.translations[normalizedLang] = deepSanitizeTranslations(loaded);
+        }
+      } catch (error) {
+        console.warn(`Language "${normalizedLang}" failed to load:`, error);
+      } finally {
+        this.loadingPromises.delete(normalizedLang);
+      }
+    })();
+    this.loadingPromises.set(normalizedLang, loadPromise);
+    await loadPromise;
+    return this.translations[normalizedLang] ? normalizedLang : null;
+  }
+  t(key, replacements = {}) {
+    return this.translate(this.currentLanguage, key, replacements);
+  }
+  /** Look up `key` in `lang` with English as fallback; returns the key when unknown. */
+  translate(lang, key, replacements = {}) {
+    const keys = key.split(".");
+    let value = this.translations[lang];
+    for (const k of keys) {
+      if (value && typeof value === "object" && k in value) {
+        value = value[k];
+      } else {
+        value = this.translations.en;
+        for (const fallbackKey of keys) {
+          if (value && typeof value === "object" && fallbackKey in value) {
+            value = value[fallbackKey];
+          } else {
+            return key;
+          }
+        }
+        break;
+      }
+    }
+    return typeof value === "string" ? interpolate(value, replacements) : key;
+  }
+  addTranslation(lang, newTranslations) {
+    if (isForbiddenKey(lang)) {
+      console.warn(`[VidPly] Refusing to register language with forbidden name "${lang}"`);
+      return;
+    }
+    if (!this.translations[lang]) {
+      this.translations[lang] = /* @__PURE__ */ Object.create(null);
+    }
+    const sanitized = deepSanitizeTranslations(newTranslations);
+    Object.assign(this.translations[lang], sanitized);
+  }
+  /**
+   * Load a translation file from a URL. Bounded by an `AbortSignal.timeout`
+   * (default 8s) plus an optional caller-supplied signal — typically the
+   * Player's lifecycle controller — so a torn-down player does not keep
+   * the request alive.
+   */
+  async loadLanguageFromUrl(langCode, url, options = {}) {
+    if (this.loadingPromises.has(url)) {
+      return this.loadingPromises.get(url);
+    }
+    const loadPromise = (async () => {
+      const signals = [];
+      if (options.signal) signals.push(options.signal);
+      if (typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function") {
+        signals.push(AbortSignal.timeout(options.timeoutMs ?? 8e3));
+      }
+      const signal = signals.length === 0 ? void 0 : signals.length === 1 ? signals[0] : AbortSignal.any?.(signals) ?? signals[0];
+      try {
+        const response = await fetch(url, { signal });
+        if (!response.ok) {
+          throw new Error(`Failed to load language file: ${response.statusText}`);
+        }
+        const contentType = response.headers.get("content-type") || "";
+        let loadedTranslations;
+        const buffer = await response.arrayBuffer();
+        const utf8Text = new TextDecoder("utf-8").decode(buffer);
+        if (contentType.includes("application/json") || url.endsWith(".json")) {
+          loadedTranslations = JSON.parse(utf8Text);
+        } else if (contentType.includes("text/yaml") || contentType.includes("application/x-yaml") || url.endsWith(".yaml") || url.endsWith(".yml")) {
+          try {
+            loadedTranslations = JSON.parse(utf8Text);
+          } catch {
+            if (typeof window !== "undefined" && window.jsyaml) {
+              loadedTranslations = window.jsyaml.load(utf8Text);
+            } else {
+              console.warn(
+                "YAML parsing requires js-yaml library. Please include it or use JSON format."
+              );
+              throw new Error(
+                "YAML parsing not available. Please use JSON format or include js-yaml library."
+              );
+            }
+          }
+        } else {
+          loadedTranslations = JSON.parse(utf8Text);
+        }
+        this.addTranslation(langCode, loadedTranslations);
+        return loadedTranslations;
+      } catch (error) {
+        console.error(`Error loading language file from ${url}:`, error);
+        throw error;
+      } finally {
+        this.loadingPromises.delete(url);
+      }
+    })();
+    this.loadingPromises.set(url, loadPromise);
+    return loadPromise;
+  }
+  async loadLanguagesFromUrls(languageMap, options = {}) {
+    const promises = Object.entries(languageMap).map(
+      ([langCode, url]) => this.loadLanguageFromUrl(langCode, url, options)
+    );
+    await Promise.all(promises);
+  }
+};
+var i18n = new I18n();
+var Translator = class {
+  language = "en";
+  overrides;
+  /**
+   * @param overrides Custom labels by full key (`player.play`) or by short key
+   *   (`play`, meaning `player.play`). Non-string values are ignored.
+   */
+  constructor(overrides = {}) {
+    this.overrides = /* @__PURE__ */ new Map();
+    if (!overrides || typeof overrides !== "object") return;
+    for (const [key, value] of Object.entries(overrides)) {
+      if (typeof value !== "string") continue;
+      this.overrides.set(key.includes(".") ? key : `player.${key}`, value);
+    }
+  }
+  setLanguage(lang) {
+    if (i18n.translations[lang]) {
+      this.language = lang;
+    } else {
+      console.warn(`Language "${lang}" not found, falling back to English`);
+      this.language = "en";
+    }
+  }
+  getLanguage() {
+    return this.language;
+  }
+  t(key, replacements = {}) {
+    const override = this.overrides.get(key);
+    return override === void 0 ? i18n.translate(this.language, key, replacements) : interpolate(override, replacements);
   }
 };
 
@@ -5341,7 +5861,7 @@ var ResumeManager = class {
     if (player.state.resumePromptVisible || !player.container) return;
     this.previouslyFocused = document.activeElement;
     const formattedTime = this.formatTime(savedTime);
-    const promptText = i18n.t("resume.prompt", { time: formattedTime });
+    const promptText = this.player.i18n.t("resume.prompt", { time: formattedTime });
     player.resumePromptElement = DOMUtils.createElement("div", {
       className: `${player.options.classPrefix}-resume-prompt`,
       attributes: {
@@ -5362,7 +5882,7 @@ var ResumeManager = class {
     });
     const resumeButton = DOMUtils.createElement("button", {
       className: `${player.options.classPrefix}-resume-prompt-button ${player.options.classPrefix}-resume-prompt-button-primary`,
-      textContent: i18n.t("resume.resume"),
+      textContent: this.player.i18n.t("resume.resume"),
       attributes: { type: "button" }
     });
     resumeButton.addEventListener("click", () => {
@@ -5372,7 +5892,7 @@ var ResumeManager = class {
     });
     const startOverButton = DOMUtils.createElement("button", {
       className: `${player.options.classPrefix}-resume-prompt-button`,
-      textContent: i18n.t("resume.startOver"),
+      textContent: this.player.i18n.t("resume.startOver"),
       attributes: { type: "button" }
     });
     startOverButton.addEventListener("click", () => {
@@ -6639,20 +7159,25 @@ function setSanitizedRichText(container, html) {
 // src/core/TrackInfoView.ts
 var TrackInfoView = class _TrackInfoView {
   element;
+  /** Replaced when a playlist moves this view to a recreated player. */
+  i18n;
   classPrefix;
   titleElementId;
   longDescPanelId;
   handleClick;
   static instanceCounter = 0;
-  constructor(classPrefix = "vidply") {
+  constructor(i18n2, classPrefix = "vidply") {
     _TrackInfoView.instanceCounter += 1;
+    this.i18n = i18n2;
     this.classPrefix = classPrefix;
     this.titleElementId = `${classPrefix}-track-info-title-${_TrackInfoView.instanceCounter}`;
     this.longDescPanelId = `${classPrefix}-track-longdesc-panel-${_TrackInfoView.instanceCounter}`;
     this.element = DOMUtils.createElement("div", {
       className: `${classPrefix}-track-info`,
       attributes: {
-        role: "region",
+        // The name is the track title, which can repeat on a page, so this must
+        // not be a landmark (landmark names have to be unique).
+        role: "group",
         "aria-labelledby": this.titleElementId
       }
     });
@@ -6682,7 +7207,7 @@ var TrackInfoView = class _TrackInfoView {
       return;
     }
     const prefix = this.classPrefix;
-    const trackTitle = (data.title ?? "").trim() || i18n.t("playlist.untitled");
+    const trackTitle = (data.title ?? "").trim() || this.i18n.t("playlist.untitled");
     const trackArtist = (data.artist ?? "").trim();
     const trackDescription = (data.description ?? "").trim();
     const trackDate = (data.date ?? "").trim();
@@ -6693,13 +7218,13 @@ var TrackInfoView = class _TrackInfoView {
     const isPlaylistContext = totalTracks > 1;
     const effectiveDuration = isPlaylistContext && typeof data.duration === "number" && data.duration > 0 ? data.duration : 0;
     const trackDuration = effectiveDuration ? TimeUtils.formatTime(effectiveDuration) : "";
-    const trackDurationReadable = effectiveDuration ? TimeUtils.formatDuration(effectiveDuration) : "";
-    const artistPart = trackArtist ? i18n.t("playlist.by") + trackArtist : "";
+    const trackDurationReadable = effectiveDuration ? TimeUtils.formatDuration(effectiveDuration, this.i18n) : "";
+    const artistPart = trackArtist ? this.i18n.t("playlist.by") + trackArtist : "";
     const datePart = trackDate ? `. ${trackDate}` : "";
     const durationPart = trackDurationReadable ? `. ${trackDurationReadable}` : "";
     let playlistAnnouncement = trackTitle + artistPart + datePart + durationPart;
     if (showTrackHeader) {
-      playlistAnnouncement = i18n.t("playlist.nowPlaying", {
+      playlistAnnouncement = this.i18n.t("playlist.nowPlaying", {
         current: trackNumber,
         total: totalTracks,
         title: trackTitle,
@@ -6723,7 +7248,7 @@ var TrackInfoView = class _TrackInfoView {
       header.appendChild(
         DOMUtils.createElement("span", {
           className: `${prefix}-track-number`,
-          textContent: i18n.t("playlist.trackOf", { current: trackNumber, total: totalTracks })
+          textContent: this.i18n.t("playlist.trackOf", { current: trackNumber, total: totalTracks })
         })
       );
       if (trackDuration) {
@@ -6768,7 +7293,7 @@ var TrackInfoView = class _TrackInfoView {
       );
     }
     if (longDescription) {
-      const showLabel = i18n.t("trackInfo.descriptionShow");
+      const showLabel = this.i18n.t("trackInfo.descriptionShow");
       const toggle = DOMUtils.createElement("button", {
         className: `${prefix}-track-longdesc-toggle`,
         attributes: {
@@ -6786,7 +7311,7 @@ var TrackInfoView = class _TrackInfoView {
         ]
       });
       toggle.dataset.labelShow = showLabel;
-      toggle.dataset.labelHide = i18n.t("trackInfo.descriptionHide");
+      toggle.dataset.labelHide = this.i18n.t("trackInfo.descriptionHide");
       toggle.dataset.trackTitle = trackTitle;
       const actions = DOMUtils.createElement("div", {
         className: `${prefix}-track-actions`
@@ -6825,7 +7350,7 @@ var TrackInfoView = class _TrackInfoView {
     const expanded = button.getAttribute("aria-expanded") !== "true";
     button.setAttribute("aria-expanded", String(expanded));
     panel.toggleAttribute("hidden", !expanded);
-    const label = expanded ? button.dataset.labelHide ?? i18n.t("trackInfo.descriptionHide") : button.dataset.labelShow ?? i18n.t("trackInfo.descriptionShow");
+    const label = expanded ? button.dataset.labelHide ?? this.i18n.t("trackInfo.descriptionHide") : button.dataset.labelShow ?? this.i18n.t("trackInfo.descriptionShow");
     const text = button.querySelector(`.${this.classPrefix}-track-longdesc-toggle-text`);
     if (text instanceof HTMLElement) {
       text.textContent = label;
@@ -6897,7 +7422,7 @@ var KeyboardHelp = class {
   formatKey(key) {
     switch (key) {
       case " ":
-        return i18n.t("help.keys.space");
+        return this.player.i18n.t("help.keys.space");
       case "ArrowUp":
         return "↑";
       case "ArrowDown":
@@ -6930,14 +7455,14 @@ var KeyboardHelp = class {
       className: `${this.prefix}-settings-header`
     });
     const title = DOMUtils.createElement("h2", {
-      textContent: i18n.t("help.title"),
+      textContent: this.player.i18n.t("help.title"),
       attributes: { id: titleId }
     });
     const closeButton = DOMUtils.createElement("button", {
       className: `${this.prefix}-button ${this.prefix}-settings-close`,
       attributes: {
         type: "button",
-        "aria-label": i18n.t("help.close")
+        "aria-label": this.player.i18n.t("help.close")
       }
     });
     closeButton.appendChild(createIconElement("close"));
@@ -6998,9 +7523,9 @@ var KeyboardHelp = class {
   }
   getActionLabel(action) {
     if (this.player.state?.isLive && action === "seek-forward") {
-      return i18n.t("help.actions.seek-forward-live");
+      return this.player.i18n.t("help.actions.seek-forward-live");
     }
-    return i18n.t(`help.actions.${action}`);
+    return this.player.i18n.t(`help.actions.${action}`);
   }
   buildLiveControlsSection() {
     if (!this.player.state?.isLive) {
@@ -7013,7 +7538,7 @@ var KeyboardHelp = class {
     section.appendChild(
       DOMUtils.createElement("h3", {
         className: `${this.prefix}-help-live-title`,
-        textContent: i18n.t("help.liveSectionTitle")
+        textContent: this.player.i18n.t("help.liveSectionTitle")
       })
     );
     const list = DOMUtils.createElement("dl", {
@@ -7021,28 +7546,28 @@ var KeyboardHelp = class {
     });
     const rows = [
       {
-        term: i18n.t("help.live.skipBack"),
-        desc: i18n.t("help.live.skipBackDesc", { seconds: seekSeconds })
+        term: this.player.i18n.t("help.live.skipBack"),
+        desc: this.player.i18n.t("help.live.skipBackDesc", { seconds: seekSeconds })
       },
       {
-        term: i18n.t("help.live.skipForward"),
-        desc: i18n.t("help.live.skipForwardDesc", { seconds: seekSeconds })
+        term: this.player.i18n.t("help.live.skipForward"),
+        desc: this.player.i18n.t("help.live.skipForwardDesc", { seconds: seekSeconds })
       }
     ];
     if (this.player.options.goLiveButton) {
       rows.push({
-        term: i18n.t("help.live.goLive"),
-        desc: i18n.t("help.live.goLiveDesc")
+        term: this.player.i18n.t("help.live.goLive"),
+        desc: this.player.i18n.t("help.live.goLiveDesc")
       });
     }
     rows.push(
       {
-        term: i18n.t("help.live.progress"),
-        desc: i18n.t("help.live.progressDesc")
+        term: this.player.i18n.t("help.live.progress"),
+        desc: this.player.i18n.t("help.live.progressDesc")
       },
       {
-        term: i18n.t("help.live.liveBadge"),
-        desc: i18n.t("help.live.liveBadgeDesc")
+        term: this.player.i18n.t("help.live.liveBadge"),
+        desc: this.player.i18n.t("help.live.liveBadgeDesc")
       }
     );
     for (const row of rows) {
@@ -7092,7 +7617,7 @@ var KeyboardHelp = class {
           desc.appendChild(
             DOMUtils.createElement("span", {
               className: `${this.prefix}-help-key-sep`,
-              textContent: i18n.t("help.or")
+              textContent: this.player.i18n.t("help.or")
             })
           );
         }
@@ -7235,21 +7760,21 @@ var SignLanguageManagerModule = null;
 var FloatingPlayerManagerModule = null;
 async function loadAudioDescriptionManager() {
   if (!AudioDescriptionManagerModule) {
-    const module = await import("./vidply.AudioDescriptionManager-6VHT6R5Q.js");
+    const module = await import("./vidply.AudioDescriptionManager-NQY7LNJE.js");
     AudioDescriptionManagerModule = module.AudioDescriptionManager;
   }
   return AudioDescriptionManagerModule;
 }
 async function loadSignLanguageManager() {
   if (!SignLanguageManagerModule) {
-    const module = await import("./vidply.SignLanguageManager-NEL6W6MF.js");
+    const module = await import("./vidply.SignLanguageManager-OMAVVUBW.js");
     SignLanguageManagerModule = module.SignLanguageManager;
   }
   return SignLanguageManagerModule;
 }
 async function loadFloatingPlayerManager() {
   if (!FloatingPlayerManagerModule) {
-    const module = await import("./vidply.FloatingPlayerManager-EDNTJMV7.js");
+    const module = await import("./vidply.FloatingPlayerManager-MSHD4SOY.js");
     FloatingPlayerManagerModule = module.FloatingPlayerManager;
   }
   return FloatingPlayerManagerModule;
@@ -7321,8 +7846,18 @@ var Player = class _Player extends EventEmitter {
   liveStreamManager = null;
   storage;
   instanceId;
+  /** Translations in this player's language, including its `ariaLabels`. */
+  i18n;
   _audioDescriptionDesiredState;
   _fallbackSources = null;
+  /** Source that `_fallbackSources` belongs to; other sources must not use them. */
+  _fallbackSourcesFor = null;
+  /** First error of the fallback source that is currently starting. */
+  _fallbackError = null;
+  /** play() was called on the media element and not taken back or refused since. */
+  _playRequested = false;
+  /** Playback was requested before the source failed. */
+  _resumeAfterFallback = false;
   _isAudioContent;
   _isFallingBack;
   _managersLoading = null;
@@ -7413,6 +7948,17 @@ var Player = class _Player extends EventEmitter {
   /** While `initializeRenderer()` is running, defer `play()` until init finishes. */
   _rendererInitInFlight = null;
   _playRequestedDuringRendererInit = false;
+  /** Set first in {@link destroy}; async work that resumes later must stop. */
+  _destroyed = false;
+  /** Identifies the newest {@link initializeRenderer} run. */
+  _rendererInitToken = 0;
+  /** Releases an older renderer init that waits for a torn-down embed. */
+  _supersedeRendererInit = null;
+  /** Identifies the newest {@link load} call. */
+  _loadGeneration = 0;
+  /** Releases an older {@link load} that waits for an in-place source swap. */
+  _supersedeLoad = null;
+  _transcriptManagerPromise = null;
   /** Set during {@link load} when iOS primed playback must survive {@link initializeRenderer}. */
   _preservePlaybackDuringRendererInit = false;
   constructor(element, options = {}) {
@@ -7557,8 +8103,6 @@ var Player = class _Player extends EventEmitter {
       signLanguageMediaSourcesByLang: {},
       // Transcripts
       transcript: false,
-      transcriptPosition: "external",
-      transcriptContainer: null,
       // Keyboard
       keyboard: true,
       keyboardShortcuts: {
@@ -7583,11 +8127,11 @@ var Player = class _Player extends EventEmitter {
       ariaLabels: {},
       screenReaderAnnouncements: true,
       highContrast: false,
-      focusHighlight: true,
       metadataAlerts: {},
       metadataHashtags: {},
       // Languages
-      language: "en",
+      language: "",
+      // empty: language of the page, otherwise English
       languages: ["en"],
       // Resume Playback
       resumePlayback: false,
@@ -7639,6 +8183,10 @@ var Player = class _Player extends EventEmitter {
     };
     this.options.metadataAlerts = this.options.metadataAlerts || {};
     this.options.metadataHashtags = this.options.metadataHashtags || {};
+    if (this.options.highContrast === true) {
+      this.options.theme = "high-contrast";
+    }
+    this.i18n = new Translator(this.options.ariaLabels);
     this.noticeElement = null;
     this.noticeTimeout = null;
     this._preferencesConfigKey = `${Boolean(this.options.muted)}|${Number(this.options.volume)}`;
@@ -7774,6 +8322,10 @@ var Player = class _Player extends EventEmitter {
   get lifecycleSignal() {
     return this._lifecycleController.signal;
   }
+  /** True once {@link destroy} has run. */
+  get isDestroyed() {
+    return this._destroyed;
+  }
   /**
    * Get cached text tracks array
    * @returns {Array} Array of text tracks
@@ -7862,16 +8414,21 @@ var Player = class _Player extends EventEmitter {
         } catch (error) {
           console.warn("Failed to load some language files:", error);
         }
+        if (this._destroyed) return;
       }
       if (this.options.languageFile && this.options.languageFileUrl) {
         try {
-          await i18n.loadLanguageFromUrl(this.options.languageFile, this.options.languageFileUrl);
+          await i18n.loadLanguageFromUrl(
+            this.options.languageFile,
+            this.options.languageFileUrl
+          );
           this.log(`Custom language file loaded for ${this.options.languageFile}`);
         } catch (error) {
           console.warn(`Failed to load language file for ${this.options.languageFile}:`, error);
         }
+        if (this._destroyed) return;
       }
-      if (!this.options.language || this.options.language === "en") {
+      if (!this.options.language) {
         const htmlLang = this.detectHtmlLanguage();
         if (htmlLang) {
           this.options.language = htmlLang;
@@ -7882,7 +8439,8 @@ var Player = class _Player extends EventEmitter {
         this.options.language = "en";
       }
       await i18n.ensureLanguage(this.options.language);
-      i18n.setLanguage(this.options.language);
+      if (this._destroyed) return;
+      this.i18n.setLanguage(this.options.language);
       this.createContainer();
       this.initStandaloneTrackInfo();
       if (this.options.floating && this.element && this.element.tagName === "VIDEO") {
@@ -7898,11 +8456,13 @@ var Player = class _Player extends EventEmitter {
       }
       const src = this.element.src || this.element.querySelector("source")?.src;
       if (src) {
-        await this.initializeRenderer();
+        await this.initializeRendererWithFallbacks();
+        if (this._destroyed) return;
       } else {
         this.log("No initial source - waiting for playlist or manual load");
       }
       await this.initFeatureManagers();
+      if (this._destroyed) return;
       if (this.options.controls) {
         this.controlBar = new ControlBar(this);
         this.videoWrapper?.appendChild(this.controlBar.element);
@@ -7912,6 +8472,7 @@ var Player = class _Player extends EventEmitter {
       }
       if (this.options.transcript) {
         await this.ensureTranscriptManager();
+        if (this._destroyed) return;
       }
       this.setupMetadataHandling();
       if (this.options.keyboard) {
@@ -7925,6 +8486,7 @@ var Player = class _Player extends EventEmitter {
         this.seek(this.options.startTime);
       }
       requestAnimationFrame(() => {
+        if (this._destroyed) return;
         this.applyVolumeAndMuteSettings();
       });
       if (this.options.resumePlayback) {
@@ -7937,9 +8499,11 @@ var Player = class _Player extends EventEmitter {
       this.state.ready = true;
       this._originalElement.classList.add("vidply-initialized");
       this.emit("ready");
+      if (this._destroyed) return;
       if (this.options.onReady) {
         this.options.onReady.call(this);
       }
+      if (this._destroyed) return;
       if (this.options.autoplay) {
         this.play();
       }
@@ -7953,19 +8517,28 @@ var Player = class _Player extends EventEmitter {
    * This keeps the initial load fast when transcripts are not needed.
    */
   async ensureTranscriptManager() {
+    if (this._destroyed) {
+      return null;
+    }
     if (this.transcriptManager) {
       return this.transcriptManager;
     }
     if (!this.options.transcript && !this.options.transcriptButton) {
       return null;
     }
-    const module = await import("./vidply.TranscriptManager-TKIHRJP7.js");
+    this._transcriptManagerPromise ??= this.createTranscriptManager().finally(() => {
+      this._transcriptManagerPromise = null;
+    });
+    return this._transcriptManagerPromise;
+  }
+  async createTranscriptManager() {
+    const module = await import("./vidply.TranscriptManager-QZXCEKZI.js");
     const fallbackDefault = module.default;
     const Manager = module.TranscriptManager || fallbackDefault;
-    if (!Manager) {
+    if (!Manager || this._destroyed) {
       return null;
     }
-    this.transcriptManager = new Manager(this);
+    this.transcriptManager ??= new Manager(this);
     return this.transcriptManager;
   }
   /**
@@ -7973,7 +8546,7 @@ var Player = class _Player extends EventEmitter {
    */
   async toggleTranscript() {
     const manager = await this.ensureTranscriptManager();
-    if (!manager) return;
+    if (!manager || this._destroyed) return;
     manager.toggleTranscript();
     if (this.controlBar) {
       this.controlBar.updateTranscriptButton();
@@ -7984,6 +8557,9 @@ var Player = class _Player extends EventEmitter {
    * This keeps the initial load fast when an audio description is not needed.
    */
   async ensureAudioDescriptionManager() {
+    if (this._destroyed) {
+      return null;
+    }
     if (this.audioDescriptionManager) {
       return this.audioDescriptionManager;
     }
@@ -7991,7 +8567,10 @@ var Player = class _Player extends EventEmitter {
       return null;
     }
     const AudioDescManager = await loadAudioDescriptionManager();
-    this.audioDescriptionManager = new AudioDescManager(this);
+    if (this._destroyed) {
+      return null;
+    }
+    this.audioDescriptionManager ??= new AudioDescManager(this);
     return this.audioDescriptionManager;
   }
   /**
@@ -8002,6 +8581,9 @@ var Player = class _Player extends EventEmitter {
    * button visibility stay in lock-step.
    */
   hasAudioDescriptionContent() {
+    if (this.options.audioDescription === false) {
+      return false;
+    }
     if (this.options.audioDescriptionSrc || this.audioDescriptionSrc) {
       return true;
     }
@@ -8022,6 +8604,9 @@ var Player = class _Player extends EventEmitter {
    * This keeps the initial load fast when sign language is not needed.
    */
   async ensureSignLanguageManager() {
+    if (this._destroyed) {
+      return null;
+    }
     if (this.signLanguageManager) {
       this.signLanguageManager.src = this.resolveSignLanguageSrc();
       this.signLanguageManager.sources = this.resolveSignLanguageSources();
@@ -8031,7 +8616,10 @@ var Player = class _Player extends EventEmitter {
       return null;
     }
     const SignLangManager = await loadSignLanguageManager();
-    this.signLanguageManager = new SignLangManager(this);
+    if (this._destroyed) {
+      return null;
+    }
+    this.signLanguageManager ??= new SignLangManager(this);
     return this.signLanguageManager;
   }
   /**
@@ -8040,6 +8628,9 @@ var Player = class _Player extends EventEmitter {
    * `ControlBar.hasSignLanguage()`.
    */
   hasSignLanguageContent() {
+    if (this.options.signLanguage === false) {
+      return false;
+    }
     const src = this.signLanguageSrc ?? this.options.signLanguageSrc ?? null;
     if (src && src.length > 0) {
       return true;
@@ -8063,6 +8654,9 @@ var Player = class _Player extends EventEmitter {
    * <video>. Audio-only players never float.
    */
   async ensureFloatingPlayerManager() {
+    if (this._destroyed) {
+      return null;
+    }
     if (this.floatingPlayerManager) {
       return this.floatingPlayerManager;
     }
@@ -8073,7 +8667,10 @@ var Player = class _Player extends EventEmitter {
       return null;
     }
     const FloatingManager = await loadFloatingPlayerManager();
-    this.floatingPlayerManager = new FloatingManager(this);
+    if (this._destroyed) {
+      return null;
+    }
+    this.floatingPlayerManager ??= new FloatingManager(this);
     return this.floatingPlayerManager;
   }
   /**
@@ -8093,6 +8690,7 @@ var Player = class _Player extends EventEmitter {
     if (promises.length > 0) {
       await Promise.all(promises);
     }
+    if (this._destroyed) return;
     if (this.audioDescriptionManager) {
       this.audioDescriptionManager.initFromSourceElements(this.sourceElements, this.trackElements);
     }
@@ -8144,7 +8742,7 @@ var Player = class _Player extends EventEmitter {
     if (!data) {
       return;
     }
-    this.trackInfoView = new TrackInfoView(this.options.classPrefix);
+    this.trackInfoView = new TrackInfoView(this.i18n, this.options.classPrefix);
     this.trackInfoView.mount(this.container);
     this.trackInfoView.render(data);
   }
@@ -8228,7 +8826,7 @@ var Player = class _Player extends EventEmitter {
     this.themeManager.reset();
   }
   createContainer() {
-    const playerLabel = this.instanceId > 1 ? `${i18n.t("player.label")} ${this.instanceId}` : i18n.t("player.label");
+    const playerLabel = numberedRegionLabel(this, this.i18n.t("player.label"));
     this.container = DOMUtils.createElement("div", {
       className: `${this.options.classPrefix}-player`,
       attributes: {
@@ -8242,6 +8840,9 @@ var Player = class _Player extends EventEmitter {
     this.syncEmbedChromeClass();
     if (this.options.responsive) {
       this.container.classList.add(`${this.options.classPrefix}-responsive`);
+    }
+    if (this.options.fillContainer) {
+      this.container.classList.add(`${this.options.classPrefix}-fill-container`);
     }
     this.videoWrapper = DOMUtils.createElement("div", {
       className: `${this.options.classPrefix}-video-wrapper`
@@ -8404,7 +9005,7 @@ var Player = class _Player extends EventEmitter {
         className: `${this.options.classPrefix}-play-overlay-button`,
         attributes: {
           type: "button",
-          "aria-label": i18n.t("player.play")
+          "aria-label": this.i18n.t("player.play")
         }
       });
       button.appendChild(overlay);
@@ -8422,18 +9023,18 @@ var Player = class _Player extends EventEmitter {
     this.on("play", () => {
       node.style.opacity = "0";
       node.style.pointerEvents = "none";
-      this.playButtonOverlayButton?.setAttribute("aria-label", i18n.t("player.pause"));
+      this.playButtonOverlayButton?.setAttribute("aria-label", this.i18n.t("player.pause"));
     });
     this.on("pause", () => {
       node.style.opacity = "1";
       node.style.pointerEvents = "auto";
-      this.playButtonOverlayButton?.setAttribute("aria-label", i18n.t("player.play"));
+      this.playButtonOverlayButton?.setAttribute("aria-label", this.i18n.t("player.play"));
       this.positionPlayOverlayOnMobile();
     });
     this.on("ended", () => {
       node.style.opacity = "1";
       node.style.pointerEvents = "auto";
-      this.playButtonOverlayButton?.setAttribute("aria-label", i18n.t("player.play"));
+      this.playButtonOverlayButton?.setAttribute("aria-label", this.i18n.t("player.play"));
       this.positionPlayOverlayOnMobile();
     });
     const debouncedPosition = debounce(() => {
@@ -8461,7 +9062,7 @@ var Player = class _Player extends EventEmitter {
       return;
     }
     const prefix = this.options.classPrefix;
-    const bufferingLabel = i18n.t("player.buffering");
+    const bufferingLabel = this.i18n.t("player.buffering");
     const loading = DOMUtils.createElement("div", {
       className: `${prefix}-loading`,
       attributes: {
@@ -8606,7 +9207,23 @@ var Player = class _Player extends EventEmitter {
   isPlaylistPanelRightDesktop() {
     return Boolean(this.container?.classList.contains("vidply-playlist-panel-right")) && !this.state.fullscreen && isPlaylistPanelRightDesktopViewport();
   }
+  /**
+   * Create and initialize the renderer for the current source.
+   *
+   * @returns `false` when the player was destroyed or a newer call replaced this
+   *   one in the meantime. Rejects when the source itself cannot be used.
+   */
   async initializeRenderer() {
+    if (this._destroyed) {
+      return false;
+    }
+    const token = ++this._rendererInitToken;
+    const isCurrent = () => !this._destroyed && token === this._rendererInitToken;
+    this._supersedeRendererInit?.();
+    const superseded = new Promise((resolve) => {
+      this._supersedeRendererInit = resolve;
+    });
+    this._rendererInitInFlight = null;
     this.liveStreamManager?.resetForSourceChange();
     if (!this._preservePlaybackDuringRendererInit) {
       this.resetPlaybackStateForSourceChange();
@@ -8624,11 +9241,12 @@ var Player = class _Player extends EventEmitter {
         const negotiated = this._selectBestSource(sourceElements);
         src = negotiated.src;
         this._fallbackSources = negotiated.fallbacks;
+        this._fallbackSourcesFor = src;
       } else {
         src = this.element.src || sourceElements[0]?.src;
         this._fallbackSources = [];
       }
-    } else {
+    } else if (!this._hasFallbackFor(src)) {
       this._fallbackSources = [];
     }
     if (!src) {
@@ -8639,20 +9257,29 @@ var Player = class _Player extends EventEmitter {
     this.syncEmbedChromeClass(classifyRendererType(src));
     if (this.hasAudioDescriptionContent()) {
       await this.ensureAudioDescriptionManager();
+      if (!isCurrent()) return false;
     }
     this.audioDescriptionManager?.initFromSourceElements(this.sourceElements, this.trackElements);
     if (!this.originalSrc) {
       this.originalSrc = src;
     }
-    rendererClass = await this._detectRendererClass(src);
+    try {
+      rendererClass = await this._detectRendererClass(src);
+    } catch (error) {
+      if (!isCurrent()) return false;
+      throw error;
+    }
+    if (!isCurrent()) return false;
     this.log(`Using ${rendererClass?.name || "HTML5Renderer"} renderer`);
     const runInit = async () => {
-      this.renderer = new rendererClass(this);
+      const renderer = new rendererClass(this);
+      this.renderer = renderer;
+      const ready = Promise.race([renderer.init(), superseded]);
       const initTimeout = (this._fallbackSources?.length ?? 0) > 0 ? 1e4 : 0;
       if (initTimeout > 0) {
         let timer;
         await Promise.race([
-          this.renderer.init(),
+          ready,
           new Promise((_, reject) => {
             timer = setTimeout(
               () => reject(new Error(`Renderer init timed out after ${initTimeout}ms`)),
@@ -8663,51 +9290,95 @@ var Player = class _Player extends EventEmitter {
           if (timer !== void 0) clearTimeout(timer);
         });
       } else {
-        await this.renderer.init();
+        await ready;
       }
-      this.syncEmbedChromeClass(this.renderer.rendererType);
+      if (!isCurrent()) return;
+      this.syncEmbedChromeClass(renderer.rendererType);
       this.invalidateTrackCache();
       rafWithTimeout(() => this.positionPlayOverlayOnMobile(), 100);
     };
     this._rendererInitInFlight = runInit();
     try {
       await this._rendererInitInFlight;
+    } catch (error) {
+      if (!isCurrent()) return false;
+      this._teardownFailedRenderer();
+      if (this._playRequestedDuringRendererInit && this._hasFallbackFor(src)) {
+        this._playRequestedDuringRendererInit = false;
+        this._resumeAfterFallback = true;
+      }
+      throw error;
     } finally {
-      this._rendererInitInFlight = null;
-      this._preservePlaybackDuringRendererInit = false;
-      if (this._playRequestedDuringRendererInit) {
+      if (this._destroyed) {
+        this._playRequestedDuringRendererInit = false;
+      }
+      if (isCurrent()) {
+        this._rendererInitInFlight = null;
+        this._preservePlaybackDuringRendererInit = false;
+      }
+      if (isCurrent() && this._playRequestedDuringRendererInit) {
         this._playRequestedDuringRendererInit = false;
         if (isIOS()) {
           this.syncPlaybackUiFromMediaElement?.();
           if (!this.element.paused) {
             this.hidePosterOverlay?.();
           }
+        } else if (this._isFallingBack) {
+          this._resumeAfterFallback = true;
         } else {
           this.play();
         }
       }
     }
+    return isCurrent();
+  }
+  /** Like {@link initializeRenderer}, but tries the remaining sources before rejecting. */
+  async initializeRendererWithFallbacks() {
+    try {
+      return await this.initializeRenderer();
+    } catch (error) {
+      if (!await this._fallbackToNextSource()) {
+        throw error;
+      }
+      return !this._destroyed;
+    }
+  }
+  /** Whether untried alternatives exist for exactly this source. */
+  _hasFallbackFor(src) {
+    return Boolean(
+      src && this._fallbackSources?.length && this._fallbackSourcesFor && this.resolveMediaSourceUrl(src) === this.resolveMediaSourceUrl(this._fallbackSourcesFor)
+    );
+  }
+  /** A renderer whose source failed must not stay behind half-initialized. */
+  _teardownFailedRenderer() {
+    const failed = this.renderer;
+    this.renderer = null;
+    try {
+      failed?.destroy();
+    } catch (error) {
+      this.log("Failed to destroy renderer:", error, "warn");
+    }
   }
   async _detectRendererClass(src) {
     switch (classifyRendererType(src)) {
       case "youtube": {
-        const module = await import("./vidply.YouTubeRenderer-QW72UT34.js");
+        const module = await import("./vidply.YouTubeRenderer-RVA4RTOL.js");
         return module.YouTubeRenderer ?? module.default;
       }
       case "vimeo": {
-        const module = await import("./vidply.VimeoRenderer-PGFLHP6E.js");
+        const module = await import("./vidply.VimeoRenderer-SF4ESTR3.js");
         return module.VimeoRenderer ?? module.default;
       }
       case "hls": {
-        const module = await import("./vidply.HLSRenderer-KGFBB4DV.js");
+        const module = await import("./vidply.HLSRenderer-RSCMSS5L.js");
         return module.HLSRenderer ?? module.default;
       }
       case "dash": {
-        const module = await import("./vidply.DASHRenderer-MFV4N57T.js");
+        const module = await import("./vidply.DASHRenderer-MIURXFJL.js");
         return module.DASHRenderer ?? module.default;
       }
       case "soundcloud": {
-        const module = await import("./vidply.SoundCloudRenderer-IM74NATH.js");
+        const module = await import("./vidply.SoundCloudRenderer-JXWN4CVG.js");
         return module.SoundCloudRenderer ?? module.default;
       }
       case "html5":
@@ -8734,27 +9405,67 @@ var Player = class _Player extends EventEmitter {
     return negotiateMediaSources(candidatesFromTrack(track), options);
   }
   async _fallbackToNextSource() {
-    if (!this._fallbackSources || this._fallbackSources.length === 0) {
+    if (this._destroyed) {
+      return true;
+    }
+    const next = this._hasFallbackFor(this.currentSource) ? this._fallbackSources?.shift() : null;
+    if (!next) {
+      this._resumeAfterFallback = false;
       return false;
     }
-    const next = this._fallbackSources.shift();
-    if (!next) return false;
+    const generation = this._loadGeneration;
+    this._resumeAfterFallback ||= !this.element.paused || this._playRequested && this.element.readyState === 0;
+    this._playRequested = false;
     this.log(`Falling back to next source: ${next.src}`);
     try {
+      const failedRendererType = this.renderer?.rendererType;
       if (this.renderer && typeof this.renderer.destroy === "function") {
         this.renderer.destroy();
         this.renderer = null;
       }
       this.currentSource = next.src;
       this._pendingSource = next.src;
+      this._fallbackSourcesFor = next.src;
       this._isFallingBack = true;
-      await this.initializeRenderer();
+      this._fallbackError = null;
+      this._switchingRenderer = false;
+      this._bindFallbackSource(next.src, failedRendererType === "html5");
+      const initialized = await this.initializeRenderer();
+      if (this._destroyed || generation !== this._loadGeneration || !initialized) {
+        return true;
+      }
       this._isFallingBack = false;
+      if (this._fallbackError) {
+        this.log(`Fallback source failed: ${next.src}`, "warn");
+        return await this._fallbackToNextSource();
+      }
+      if (this._resumeAfterFallback) {
+        this._resumeAfterFallback = false;
+        void this.renderer?.play();
+      }
       return true;
     } catch {
+      if (this._destroyed || generation !== this._loadGeneration) {
+        return true;
+      }
       this.log(`Fallback source failed: ${next.src}`, "warn");
       this._isFallingBack = false;
       return this._fallbackToNextSource();
+    }
+  }
+  /** Point the media element at a fallback that it plays itself (not through MSE). */
+  _bindFallbackSource(src, failedNatively) {
+    if (classifyRendererType(src) !== "html5") {
+      return;
+    }
+    const url = this.resolveMediaSourceUrl(src);
+    const listed = Array.from(this.element.querySelectorAll("source")).some(
+      (source) => source.src === url
+    );
+    if (listed && !failedNatively) {
+      this.element.removeAttribute("src");
+    } else {
+      this.element.src = url;
     }
   }
   /**
@@ -8834,7 +9545,7 @@ var Player = class _Player extends EventEmitter {
       loading.setAttribute("aria-busy", "true");
       const srAnnouncer = loading.querySelector(`.${prefix}-sr-only`);
       if (srAnnouncer) {
-        srAnnouncer.textContent = i18n.t("player.buffering");
+        srAnnouncer.textContent = this.i18n.t("player.buffering");
       }
     }
     this.positionPlayOverlayOnMobile();
@@ -8891,6 +9602,7 @@ var Player = class _Player extends EventEmitter {
   setManagedTimeout(callback, delay) {
     const timeoutId = setTimeout(() => {
       this.timeouts.delete(timeoutId);
+      if (this._destroyed) return;
       callback();
     }, delay);
     this.timeouts.add(timeoutId);
@@ -8907,16 +9619,6 @@ var Player = class _Player extends EventEmitter {
     }
   }
   /**
-   * Load new media source (for playlists)
-   * @param {Object} config - Media configuration
-   * @param {string} config.src - Media source URL
-   * @param {string} config.type - Media MIME type
-   * @param {string} [config.poster] - Poster image URL
-   * @param {Array} [config.tracks] - Text tracks (captions, chapters, etc.)
-   * @param {string} [config.audioDescriptionSrc] - Audio description video URL
-   * @param {string} [config.signLanguageSrc] - Sign language video URL
-   */
-  /**
    * Check if a source URL requires an external renderer (YouTube, Vimeo, SoundCloud, HLS, DASH)
    * @param {string} src - Source URL
    * @returns {boolean}
@@ -8925,10 +9627,36 @@ var Player = class _Player extends EventEmitter {
     if (!src) return false;
     return classifyRendererType(src) !== "html5";
   }
+  /**
+   * Load new media source (for playlists). Errors are reported through the
+   * `error` event and `onError`; the promise never rejects.
+   * @param {Object} config - Media configuration
+   * @param {string} config.src - Media source URL
+   * @param {string} config.type - Media MIME type
+   * @param {string} [config.poster] - Poster image URL
+   * @param {Array} [config.tracks] - Text tracks (captions, chapters, etc.)
+   * @param {string} [config.audioDescriptionSrc] - Audio description video URL
+   * @param {string} [config.signLanguageSrc] - Sign language video URL
+   * @returns {Promise<boolean>} `true` when this source was loaded, `false` when
+   *   it failed, was replaced by a newer call, or the player was destroyed
+   */
   async load(config) {
+    if (this._destroyed) {
+      return false;
+    }
+    const generation = ++this._loadGeneration;
+    const isCurrent = () => !this._destroyed && generation === this._loadGeneration;
+    this._supersedeLoad?.();
+    const superseded = new Promise((resolve) => {
+      this._supersedeLoad = resolve;
+    });
     const retainMediaPlayback = Boolean(config.retainMediaPlayback);
     const preserveElementPlayback = retainMediaPlayback && !this.element.paused;
     this._preservePlaybackDuringRendererInit = preserveElementPlayback;
+    const forceReinit = this._isFallingBack === true || this._rendererInitInFlight !== null && !preserveElementPlayback && this.renderer?.rendererType !== "html5";
+    this._isFallingBack = false;
+    this._resumeAfterFallback = false;
+    this._playRequested = false;
     try {
       this.log("Loading new media:", config.src);
       this.liveStreamManager?.resetForSourceChange();
@@ -9055,7 +9783,7 @@ var Player = class _Player extends EventEmitter {
       const needsFullReinit = Boolean(
         !shouldChangeRenderer && streamingRenderer && (streamingRenderer.dash || streamingRenderer.hls && streamingRenderer.isStreaming !== false)
       );
-      if ((shouldChangeRenderer || needsFullReinit) && this.renderer) {
+      if ((shouldChangeRenderer || needsFullReinit || forceReinit) && this.renderer) {
         this.renderer.destroy();
         this.renderer = null;
         if (this.controlBar) {
@@ -9065,14 +9793,15 @@ var Player = class _Player extends EventEmitter {
           this.transcriptManager.hideTranscript();
         }
       }
-      if (!this.renderer || shouldChangeRenderer || needsFullReinit) {
-        await this.initializeRenderer();
+      let initialized = true;
+      if (!this.renderer || shouldChangeRenderer || needsFullReinit || forceReinit) {
+        initialized = await this.initializeRendererWithFallbacks();
       } else {
         this.renderer.media = this.element;
         const sourceChanged = Boolean(config.src && config.src !== this.currentSource);
         if (sourceChanged && isExternalRenderer && typeof this.renderer.loadSource === "function") {
           this.currentSource = config.src;
-          await this.renderer.loadSource(config.src);
+          await Promise.race([this.renderer.loadSource(config.src), superseded]);
         } else if (this.options.deferLoad) {
           try {
             this.element.preload = this.options.preload || "metadata";
@@ -9109,12 +9838,17 @@ var Player = class _Player extends EventEmitter {
           this._pendingSource = config.src;
           this.renderer.destroy();
           this.renderer = null;
-          await this.initializeRenderer();
+          initialized = await this.initializeRendererWithFallbacks();
         }
       }
+      if (!isCurrent()) return false;
+      if (initialized === false) {
+        this._switchingRenderer = false;
+        return false;
+      }
       if (isExternalRenderer) {
-        setTimeout(() => {
-          this._switchingRenderer = false;
+        this.setManagedTimeout(() => {
+          if (isCurrent()) this._switchingRenderer = false;
         }, 500);
       } else {
         this._switchingRenderer = false;
@@ -9137,6 +9871,7 @@ var Player = class _Player extends EventEmitter {
           this.transcriptManager.destroy();
           this.transcriptManager = null;
           const newManager = await this.ensureTranscriptManager();
+          if (!isCurrent()) return false;
           if (wasTranscriptVisible && this.controlBar && this.controlBar.hasCaptionTracks()) {
             newManager?.showTranscript();
           }
@@ -9146,23 +9881,33 @@ var Player = class _Player extends EventEmitter {
         }
       }
       if (wasSignLanguageEnabled && this.signLanguageSrc) {
-        setTimeout(() => {
-          void this.enableSignLanguage();
+        this.setManagedTimeout(() => {
+          if (isCurrent()) void this.enableSignLanguage();
         }, 150);
       }
       if (wasAudioDescriptionEnabled && this.audioDescriptionSrc) {
-        setTimeout(() => {
-          void this.enableAudioDescription();
+        this.setManagedTimeout(() => {
+          if (isCurrent()) void this.enableAudioDescription();
         }, 150);
       }
       this.emit("sourcechange", config);
+      if (!isCurrent()) return false;
       this.syncPlaybackUiFromMediaElement();
       this.log("Media loaded successfully");
-    } catch (error) {
-      this.handleError(error);
-    } finally {
       this._preservePlaybackDuringRendererInit = false;
       this.playlistManager?.tryConsumePendingUserPlay?.();
+      return isCurrent();
+    } catch (error) {
+      if (!isCurrent()) return false;
+      this._teardownFailedRenderer();
+      this._switchingRenderer = false;
+      this._preservePlaybackDuringRendererInit = false;
+      this.handleError(error);
+      return false;
+    } finally {
+      if (isCurrent()) {
+        this._preservePlaybackDuringRendererInit = false;
+      }
     }
   }
   /**
@@ -9231,11 +9976,11 @@ var Player = class _Player extends EventEmitter {
     if (playing) {
       overlayNode.style.opacity = "0";
       overlayNode.style.pointerEvents = "none";
-      this.playButtonOverlayButton?.setAttribute("aria-label", i18n.t("player.pause"));
+      this.playButtonOverlayButton?.setAttribute("aria-label", this.i18n.t("player.pause"));
     } else if (!ended) {
       overlayNode.style.opacity = "1";
       overlayNode.style.pointerEvents = "auto";
-      this.playButtonOverlayButton?.setAttribute("aria-label", i18n.t("player.play"));
+      this.playButtonOverlayButton?.setAttribute("aria-label", this.i18n.t("player.play"));
     }
   }
   syncPlaybackUiFromMediaElement() {
@@ -9607,6 +10352,8 @@ var Player = class _Player extends EventEmitter {
     }
   }
   pause() {
+    this._resumeAfterFallback = false;
+    this._playRequested = false;
     if (this.renderer) {
       this.renderer.pause();
     }
@@ -10044,7 +10791,7 @@ var Player = class _Player extends EventEmitter {
   }
   async toggleAudioDescription() {
     if (this.options.requirePlaybackForAccessibilityToggles && !this.renderer && this.playlistManager?.tracks?.length) {
-      this.showNotice(i18n.t("player.startPlaybackForAudioDescription"));
+      this.showNotice(this.i18n.t("player.startPlaybackForAudioDescription"));
       return;
     }
     const manager = await this.ensureAudioDescriptionManager();
@@ -10069,7 +10816,7 @@ var Player = class _Player extends EventEmitter {
   }
   async toggleSignLanguage() {
     if (this.options.requirePlaybackForAccessibilityToggles && !this.renderer && this.playlistManager?.tracks?.length) {
-      this.showNotice(i18n.t("player.startPlaybackForSignLanguage"));
+      this.showNotice(this.i18n.t("player.startPlaybackForSignLanguage"));
       return;
     }
     const manager = await this.ensureSignLanguageManager();
@@ -10162,7 +10909,14 @@ var Player = class _Player extends EventEmitter {
   isFullscreen() {
     return this.state.fullscreen;
   }
-  handleError(error) {
+  /**
+   * @param source Renderer whose own source failed. Such an error is certain to
+   *   belong to the current source, so it is handled during a source switch too.
+   */
+  handleError(error, source) {
+    if (this._destroyed || source && source !== this.renderer) {
+      return;
+    }
     const mediaEl = this.element instanceof HTMLMediaElement ? this.element : null;
     const detail = formatUnknownForLog(error, mediaEl);
     const MediaErrorCtor = typeof globalThis.MediaError !== "undefined" ? globalThis.MediaError : null;
@@ -10171,14 +10925,19 @@ var Player = class _Player extends EventEmitter {
       this.log(`Media error (aborted, ignored): ${detail}`, "debug");
       return;
     }
-    if (this._switchingRenderer || this._isFallingBack || this._preservePlaybackDuringRendererInit) {
+    if (this._isFallingBack) {
+      this._fallbackError ??= error;
+      this.log(`Error while a fallback source starts: ${detail}`, "debug");
+      return;
+    }
+    if (!source && (this._switchingRenderer || this._preservePlaybackDuringRendererInit)) {
       this.log(`Suppressing error during renderer switch: ${detail}`, "debug");
       return;
     }
-    if (this._fallbackSources && this._fallbackSources.length > 0) {
+    if (this._hasFallbackFor(this.currentSource)) {
       this.log(`Renderer error, attempting fallback: ${detail}`, "warn");
       void this._fallbackToNextSource().then((success) => {
-        if (!success) {
+        if (!success && !this._destroyed) {
           this.log("All fallback sources exhausted", "error");
           this.emit("error", error);
           if (this.options.onError) {
@@ -10254,7 +11013,13 @@ var Player = class _Player extends EventEmitter {
   // every manager we own, and finally removes this instance from the
   // global `Player.instances` registry.
   destroy() {
+    if (this._destroyed) {
+      return;
+    }
     this.log("Destroying player");
+    this._destroyed = true;
+    this._supersedeRendererInit?.();
+    this._supersedeLoad?.();
     if (this.debugOverlay) {
       this.debugOverlay.destroy();
       this.debugOverlay = null;
@@ -10266,6 +11031,7 @@ var Player = class _Player extends EventEmitter {
     }
     if (this.renderer) {
       this.renderer.destroy();
+      this.renderer = null;
     }
     if (this.controlBar) {
       this.controlBar.destroy();
@@ -10467,6 +11233,8 @@ var PlaylistManager = class _PlaylistManager {
   _pendingUserPlay = false;
   /** Supersedes in-flight {@link loadTrack} / {@link play} when the user picks another track. */
   _trackLoadGeneration = 0;
+  /** Running {@link Player.load} calls; their errors are handled by the caller. */
+  _playerLoadsInFlight = 0;
   /** Prefetch track 0 (src + renderer) before the first user tap. */
   _trackPreparePromise = null;
   /** iOS: caption/chapter <track> nodes are attached after the media resource loads. */
@@ -10536,12 +11304,15 @@ var PlaylistManager = class _PlaylistManager {
    * Recreate the player with the appropriate element type for the track
    * @param {Object} track - Track to load
    * @param {boolean} autoPlay - Whether to auto-play after creation
+   * @returns {Promise<boolean>} `false` when the track could not be loaded or
+   *   another track replaced it in the meantime
    */
   async recreatePlayerForTrack(track, autoPlay = false) {
     if (!this.hostElement || !this.PlayerClass) {
       console.warn("VidPly Playlist: Cannot recreate player - missing hostElement or PlayerClass");
       return false;
     }
+    const loadGeneration = this._trackLoadGeneration;
     const mediaType = this.getTrackMediaType(track);
     const elementType = mediaType === "audio" ? "audio" : "video";
     const wasVisible = this.isPanelVisible;
@@ -10610,7 +11381,9 @@ var PlaylistManager = class _PlaylistManager {
       signLanguageSrc: track.signLanguageSrc || null,
       signLanguageMediaSources: track.signLanguageMediaSources || []
     });
-    this.player = new this.PlayerClass(mediaElement, playerOptions);
+    const player = new this.PlayerClass(mediaElement, playerOptions);
+    this.player = player;
+    this.hostElement._vidplyPlayer = player;
     this.player.playlistManager = this;
     await new Promise((resolve) => {
       if (this.player.state?.ready) {
@@ -10626,16 +11399,21 @@ var PlaylistManager = class _PlaylistManager {
       this.player.once("ready", done);
       this.setManagedTimeout(done, 5e3);
     });
+    if (this.player !== player || player.isDestroyed) {
+      return false;
+    }
     this.player.on("ended", this.handleTrackEnd);
     this.player.on("error", this.handleTrackError);
     if (this.player.container) {
       if (this.trackInfoView) {
+        this.trackInfoView.i18n = this.player.i18n;
         this.player.container.appendChild(this.trackInfoView.element);
       }
       if (this.navigationFeedback) {
         this.player.container.appendChild(this.navigationFeedback);
       }
       if (this.playlistPanel) {
+        this.labelPlaylistPanel();
         this.player.container.appendChild(this.playlistPanel);
       }
     }
@@ -10654,6 +11432,9 @@ var PlaylistManager = class _PlaylistManager {
     if (this.playlistPanel) {
       this.playlistPanel.style.display = wasVisible ? "" : "none";
     }
+    if (loadGeneration !== this._trackLoadGeneration) {
+      return false;
+    }
     const loadConfig = {
       src: track.src ?? "",
       type: track.type,
@@ -10663,18 +11444,34 @@ var PlaylistManager = class _PlaylistManager {
       signLanguageSrc: track.signLanguageSrc || null,
       signLanguageMediaSources: track.signLanguageMediaSources || []
     };
-    await this.player.load({
-      ...loadConfig
-    });
-    if (autoPlay && !isIOS()) {
-      void this.player.renderer?.play();
-    }
-    if (this.hostElement) {
-      this.hostElement._vidplyPlayer = this.player;
+    const loaded = await this.loadIntoPlayer(loadConfig);
+    if (loadGeneration !== this._trackLoadGeneration || this.player !== player) {
+      return false;
     }
     this.updateTrackInfo(track);
     this.finalizeTrackArtworkForTrack(track);
+    if (!loaded) {
+      return false;
+    }
+    if (autoPlay && !isIOS()) {
+      void this.player.renderer?.play();
+    }
     return true;
+  }
+  /** Run {@link Player.load} on the current player; `false` when it did not succeed. */
+  async loadIntoPlayer(config) {
+    this._playerLoadsInFlight += 1;
+    try {
+      return await this.player.load(config) !== false;
+    } finally {
+      this._playerLoadsInFlight -= 1;
+    }
+  }
+  /** The current track could not be loaded: unlock the playlist, start nothing. */
+  handleTrackLoadFailure() {
+    this.isChangingTrack = false;
+    this._pendingUserPlay = false;
+    this.player.syncPlaybackUiFromMediaElement?.();
   }
   init() {
     this.player.on("ended", this.handleTrackEnd);
@@ -10937,13 +11734,7 @@ var PlaylistManager = class _PlaylistManager {
     if (!track) {
       return false;
     }
-    const playback = this.resolveTrackPlaybackSource(track, {
-      preferNativeElement: isIOS()
-    });
-    if (!playback.src) {
-      return false;
-    }
-    if (!this.canPlayTrackWithoutReload(playback.src)) {
+    if (!candidatesFromTrack(track).some(({ src }) => this.canPlayTrackWithoutReload(src))) {
       return false;
     }
     const media = this.player.element;
@@ -10996,6 +11787,7 @@ var PlaylistManager = class _PlaylistManager {
       src: s.src,
       type: s.type ?? ""
     })) : [];
+    this.player._fallbackSourcesFor = negotiated.src;
     return { src: negotiated.src, type: match?.type ?? track.type };
   }
   /** True when Safari can drive this URL via a plain `src` on the media element. */
@@ -11153,6 +11945,9 @@ var PlaylistManager = class _PlaylistManager {
   playNativeInUserGesture(index, track, srcToLoad, mimeType) {
     if (isIOS()) {
       this.ensureInlineVideoPlaybackAttributes();
+      const finishInitUi = (initialized) => {
+        if (initialized !== false) finishUi();
+      };
       const finishUi = () => {
         this.player.endPreservedPlaybackDuringRendererInit();
         this.completeNativeGesturePlayUi(index, track);
@@ -11184,7 +11979,7 @@ var PlaylistManager = class _PlaylistManager {
           abortGesturePlay();
           return;
         }
-        void this.player.initializeRenderer().then(finishUi).catch(abortGesturePlay);
+        void this.player.initializeRenderer().then(finishInitUi).catch(abortGesturePlay);
         return;
       }
       const needsRendererSwap = Boolean(this.player.renderer) && this.player.shouldChangeRenderer(srcToLoad);
@@ -11200,7 +11995,7 @@ var PlaylistManager = class _PlaylistManager {
           abortGesturePlay();
           return;
         }
-        void this.player.initializeRenderer().then(finishUi).catch(abortGesturePlay);
+        void this.player.initializeRenderer().then(finishInitUi).catch(abortGesturePlay);
         return;
       }
       if (this.player.isRendererInitializing()) {
@@ -11339,7 +12134,7 @@ var PlaylistManager = class _PlaylistManager {
       return;
     }
     if (failed) {
-      this.isChangingTrack = false;
+      this.handleTrackLoadFailure();
       return;
     }
     this.updateTrackInfo(track);
@@ -11374,7 +12169,7 @@ var PlaylistManager = class _PlaylistManager {
     }
     this.player.controlBar?.updateTrackNavigation();
     if (isIOS() && tracks.some((t) => t.src?.includes(".m3u8"))) {
-      void import("./vidply.HLSRenderer-KGFBB4DV.js");
+      void import("./vidply.HLSRenderer-RSCMSS5L.js");
     }
     if (tracks.length > 0) {
       if (this.options.autoPlayFirst) {
@@ -11434,8 +12229,15 @@ var PlaylistManager = class _PlaylistManager {
       const newElementType = newMediaType === "audio" || newMediaType === "soundcloud" ? "audio" : "video";
       if (currentMediaType !== newElementType) {
         this.isChangingTrack = true;
-        await this.recreatePlayerForTrack(track, false);
+        const recreated = await this.recreatePlayerForTrack(track, false);
+        if (loadGeneration !== this._trackLoadGeneration) {
+          return;
+        }
         this.selectTrack(index);
+        if (recreated === false) {
+          this.handleTrackLoadFailure();
+          return;
+        }
         this.player.emit("playlisttrackchange", {
           index,
           item: track,
@@ -11451,7 +12253,7 @@ var PlaylistManager = class _PlaylistManager {
     }
     try {
       const playback = this.resolveTrackPlaybackSource(track);
-      await this.player.load({
+      const loaded = await this.loadIntoPlayer({
         src: playback.src || track.src || "",
         type: playback.type ?? track.type,
         poster: track.poster,
@@ -11464,13 +12266,16 @@ var PlaylistManager = class _PlaylistManager {
       if (loadGeneration !== this._trackLoadGeneration) {
         return;
       }
+      if (!loaded) {
+        this.handleTrackLoadFailure();
+        return;
+      }
       if (!isIOS() && this.player?.options?.deferLoad && typeof this.player.ensureLoaded === "function") {
         this.player.ensureLoaded();
       }
     } catch {
       if (loadGeneration === this._trackLoadGeneration) {
-        this.isChangingTrack = false;
-        this.fulfillPendingUserPlay();
+        this.handleTrackLoadFailure();
       }
       return;
     }
@@ -11607,10 +12412,17 @@ var PlaylistManager = class _PlaylistManager {
       const newMediaType = this.getTrackMediaType(track);
       const newElementType = newMediaType === "audio" || newMediaType === "soundcloud" ? "audio" : "video";
       if (currentMediaType !== newElementType) {
-        await this.recreatePlayerForTrack(track, false);
+        const recreated = await this.recreatePlayerForTrack(track, false);
+        if (loadGeneration !== this._trackLoadGeneration) {
+          return;
+        }
         this.updateTrackInfo(track);
         this.updatePlaylistUI();
         this.refreshDownloadButton();
+        if (recreated === false) {
+          this.handleTrackLoadFailure();
+          return;
+        }
         this.player.emit("playlisttrackchange", {
           index,
           item: track,
@@ -11650,15 +12462,12 @@ var PlaylistManager = class _PlaylistManager {
       signLanguageSources: track.signLanguageSources || {},
       signLanguageMediaSources: track.signLanguageMediaSources || []
     };
+    let loaded = false;
     try {
-      await this.player.load(loadConfig);
+      loaded = await this.loadIntoPlayer(loadConfig);
     } catch {
-      if (loadGeneration === this._trackLoadGeneration) {
-        this.isChangingTrack = false;
-      }
-      return;
     }
-    this.finishPlayAfterLoad(loadGeneration, index, track, false);
+    this.finishPlayAfterLoad(loadGeneration, index, track, !loaded);
   }
   /**
    * Play next track
@@ -11716,7 +12525,7 @@ var PlaylistManager = class _PlaylistManager {
     if (currentTrack && currentTrack.src && this.isExternalRendererUrl(currentTrack.src)) {
       return;
     }
-    if (this.isChangingTrack) {
+    if (this.isChangingTrack || this._playerLoadsInFlight > 0) {
       return;
     }
     console.error("VidPly Playlist: Track error", e);
@@ -11765,11 +12574,11 @@ var PlaylistManager = class _PlaylistManager {
       const trackDuration = effectiveDuration ? TimeUtils.formatTime(effectiveDuration) : "";
       const durationBadge = item.querySelector(".vidply-playlist-duration-badge");
       if (durationBadge) {
-        durationBadge.textContent = trackDuration;
+        durationBadge.dataset.duration = trackDuration;
       }
       const inlineDuration = item.querySelector(".vidply-playlist-item-duration");
       if (inlineDuration) {
-        inlineDuration.textContent = trackDuration;
+        inlineDuration.dataset.duration = trackDuration;
       }
     });
   }
@@ -11826,7 +12635,7 @@ var PlaylistManager = class _PlaylistManager {
       console.warn("VidPly Playlist: No container found");
       return;
     }
-    this.trackInfoView = new TrackInfoView(this.player.options.classPrefix);
+    this.trackInfoView = new TrackInfoView(this.player.i18n, this.player.options.classPrefix);
     this.trackInfoView.mount(this.container);
     this.navigationFeedback = DOMUtils.createElement("div", {
       className: "vidply-sr-only",
@@ -11842,10 +12651,10 @@ var PlaylistManager = class _PlaylistManager {
       attributes: {
         id: `${this.uniqueId}-panel`,
         role: "region",
-        "aria-label": i18n.t("playlist.title"),
-        "aria-labelledby": `${this.uniqueId}-heading`
+        "aria-label": this.player.i18n.t("playlist.title")
       }
     });
+    this.labelPlaylistPanel();
     this.playlistPanel.style.display = this.isPanelVisible ? "none" : "none";
     this.container.appendChild(this.playlistPanel);
     this.applyPanelPositionClass();
@@ -12086,6 +12895,23 @@ var PlaylistManager = class _PlaylistManager {
     }
   }
   /**
+   * The panel is a landmark, so its name must be unique on the page: the heading
+   * names it for the first player, a numbered label for every further one.
+   */
+  labelPlaylistPanel() {
+    const panel = this.playlistPanel;
+    if (!panel) return;
+    panel.setAttribute(
+      "aria-label",
+      numberedRegionLabel(this.player, this.player.i18n.t("playlist.title"))
+    );
+    if (this.player.instanceId > 1) {
+      panel.removeAttribute("aria-labelledby");
+    } else {
+      panel.setAttribute("aria-labelledby", `${this.uniqueId}-heading`);
+    }
+  }
+  /**
    * Render playlist
    */
   renderPlaylist() {
@@ -12097,7 +12923,7 @@ var PlaylistManager = class _PlaylistManager {
         id: `${this.uniqueId}-heading`
       }
     });
-    header.textContent = `${i18n.t("playlist.title")} (${this.tracks.length})`;
+    header.textContent = `${this.player.i18n.t("playlist.title")} (${this.tracks.length})`;
     this.playlistPanel.appendChild(header);
     const instructions = DOMUtils.createElement("div", {
       className: "vidply-sr-only",
@@ -12105,7 +12931,7 @@ var PlaylistManager = class _PlaylistManager {
         id: `${this.uniqueId}-keyboard-instructions`
       }
     });
-    instructions.textContent = i18n.t("playlist.keyboardInstructions");
+    instructions.textContent = this.player.i18n.t("playlist.keyboardInstructions");
     this.playlistPanel.appendChild(instructions);
     const list = DOMUtils.createElement("ul", {
       className: "vidply-playlist-list",
@@ -12129,20 +12955,11 @@ var PlaylistManager = class _PlaylistManager {
    * Create playlist item element
    */
   createPlaylistItem(track, index) {
-    const trackTitle = track.title || i18n.t("playlist.trackUntitled", { number: index + 1 });
-    const trackArtist = track.artist ? i18n.t("playlist.by") + track.artist : "";
+    const trackTitle = track.title || this.player.i18n.t("playlist.trackUntitled", { number: index + 1 });
     const effectiveDuration = this.getEffectiveDuration(track);
     const trackDuration = effectiveDuration ? TimeUtils.formatTime(effectiveDuration) : "";
-    const trackDurationReadable = effectiveDuration ? TimeUtils.formatDuration(effectiveDuration) : "";
     const isActive = index === this.currentIndex;
     const trackDate = typeof track.date === "string" ? track.date : "";
-    let ariaLabel = `${trackTitle}${trackArtist}`;
-    if (trackDate) {
-      ariaLabel += `. ${trackDate}`;
-    }
-    if (trackDurationReadable) {
-      ariaLabel += `. ${trackDurationReadable}`;
-    }
     const item = DOMUtils.createElement("li", {
       className: isActive ? "vidply-playlist-item vidply-playlist-item-active" : "vidply-playlist-item",
       attributes: {
@@ -12156,7 +12973,7 @@ var PlaylistManager = class _PlaylistManager {
         type: "button",
         role: "option",
         tabIndex: index === 0 ? "0" : "-1",
-        "aria-label": ariaLabel,
+        "aria-label": this.getPlaylistItemLabel(track, index),
         "aria-posinset": String(index + 1),
         "aria-setsize": String(this.tracks.length),
         "aria-selected": isActive ? "true" : "false"
@@ -12188,7 +13005,7 @@ var PlaylistManager = class _PlaylistManager {
       const durationBadge = DOMUtils.createElement("span", {
         className: "vidply-playlist-duration-badge"
       });
-      durationBadge.textContent = trackDuration;
+      durationBadge.dataset.duration = trackDuration;
       thumbnailContainer.appendChild(durationBadge);
     }
     button.appendChild(thumbnailContainer);
@@ -12210,7 +13027,7 @@ var PlaylistManager = class _PlaylistManager {
       const inlineDuration = DOMUtils.createElement("span", {
         className: "vidply-playlist-item-duration"
       });
-      inlineDuration.textContent = trackDuration;
+      inlineDuration.dataset.duration = trackDuration;
       titleRow.appendChild(inlineDuration);
     }
     info.appendChild(titleRow);
@@ -12219,21 +13036,21 @@ var PlaylistManager = class _PlaylistManager {
         className: "vidply-playlist-item-artist"
       });
       artist.textContent = track.artist;
-      info.appendChild(artist);
+      info.append(" ", artist);
     }
     if (trackDate) {
       const date = DOMUtils.createElement("span", {
         className: "vidply-playlist-item-date"
       });
       date.textContent = trackDate;
-      info.appendChild(date);
+      info.append(" ", date);
     }
     if (track.description) {
       const description = DOMUtils.createElement("span", {
         className: "vidply-playlist-item-description"
       });
       description.textContent = track.description;
-      info.appendChild(description);
+      info.append(" ", description);
     }
     button.appendChild(info);
     const playIcon = createIconElement("play");
@@ -12257,6 +13074,21 @@ var PlaylistManager = class _PlaylistManager {
     });
     item.appendChild(button);
     return item;
+  }
+  /**
+   * Accessible name of a playlist row: its visible texts unchanged and in visual
+   * order, so speech input can use them (WCAG 2.5.3), then the spoken duration.
+   * Not taken from the content, because small fullscreen players hide the text.
+   */
+  getPlaylistItemLabel(track, index) {
+    const duration = this.getEffectiveDuration(track);
+    return [
+      track.title || this.player.i18n.t("playlist.trackUntitled", { number: index + 1 }),
+      track.artist,
+      track.date,
+      track.description,
+      duration ? TimeUtils.formatDuration(duration, this.player.i18n) : ""
+    ].filter((text) => typeof text === "string" && text.trim() !== "").map((text) => text.trim()).reduce((label, text) => `${label}${/[.!?…。！？]$/.test(label) ? "" : "."} ${text}`);
   }
   /**
    * Handle keyboard navigation in playlist items
@@ -12293,7 +13125,7 @@ var PlaylistManager = class _PlaylistManager {
         if (index < buttons.length - 1) {
           newIndex = index + 1;
         } else {
-          announcement = i18n.t("playlist.endOfPlaylist", {
+          announcement = this.player.i18n.t("playlist.endOfPlaylist", {
             current: buttons.length,
             total: buttons.length
           });
@@ -12305,7 +13137,9 @@ var PlaylistManager = class _PlaylistManager {
         if (index > 0) {
           newIndex = index - 1;
         } else {
-          announcement = i18n.t("playlist.beginningOfPlaylist", { total: buttons.length });
+          announcement = this.player.i18n.t("playlist.beginningOfPlaylist", {
+            total: buttons.length
+          });
         }
         break;
       case "PageDown":
@@ -12313,7 +13147,7 @@ var PlaylistManager = class _PlaylistManager {
         e.stopPropagation();
         newIndex = Math.min(index + 5, buttons.length - 1);
         if (newIndex === buttons.length - 1 && index !== newIndex) {
-          announcement = i18n.t("playlist.jumpedToLastTrack", {
+          announcement = this.player.i18n.t("playlist.jumpedToLastTrack", {
             current: newIndex + 1,
             total: buttons.length
           });
@@ -12324,7 +13158,9 @@ var PlaylistManager = class _PlaylistManager {
         e.stopPropagation();
         newIndex = Math.max(index - 5, 0);
         if (newIndex === 0 && index !== newIndex) {
-          announcement = i18n.t("playlist.jumpedToFirstTrack", { total: buttons.length });
+          announcement = this.player.i18n.t("playlist.jumpedToFirstTrack", {
+            total: buttons.length
+          });
         }
         break;
       case "Home":
@@ -12332,7 +13168,7 @@ var PlaylistManager = class _PlaylistManager {
         e.stopPropagation();
         newIndex = 0;
         if (index !== 0) {
-          announcement = i18n.t("playlist.firstTrack", { total: buttons.length });
+          announcement = this.player.i18n.t("playlist.firstTrack", { total: buttons.length });
         }
         break;
       case "End":
@@ -12340,7 +13176,7 @@ var PlaylistManager = class _PlaylistManager {
         e.stopPropagation();
         newIndex = buttons.length - 1;
         if (index !== buttons.length - 1) {
-          announcement = i18n.t("playlist.lastTrack", {
+          announcement = this.player.i18n.t("playlist.lastTrack", {
             current: buttons.length,
             total: buttons.length
           });
@@ -12381,31 +13217,18 @@ var PlaylistManager = class _PlaylistManager {
       if (!button) return;
       const track = this.tracks[index];
       if (!track) return;
-      const trackTitle = track.title || i18n.t("playlist.trackUntitled", { number: index + 1 });
-      const trackArtist = track.artist ? i18n.t("playlist.by") + track.artist : "";
-      const effectiveDuration = this.getEffectiveDuration(track);
-      const trackDurationReadable = effectiveDuration ? TimeUtils.formatDuration(effectiveDuration) : "";
+      button.setAttribute("aria-label", this.getPlaylistItemLabel(track, index));
       if (index === this.currentIndex) {
         item.classList.add("vidply-playlist-item-active");
         button.setAttribute("aria-current", "true");
         button.setAttribute("aria-selected", "true");
         button.setAttribute("tabIndex", "0");
-        let ariaLabel = `${trackTitle}${trackArtist}`;
-        if (trackDurationReadable) {
-          ariaLabel += `. ${trackDurationReadable}`;
-        }
-        button.setAttribute("aria-label", ariaLabel);
         scrollIntoViewWithinScrollParent(item);
       } else {
         item.classList.remove("vidply-playlist-item-active");
         button.removeAttribute("aria-current");
         button.setAttribute("aria-selected", "false");
         button.setAttribute("tabIndex", "-1");
-        let ariaLabel = `${trackTitle}${trackArtist}`;
-        if (trackDurationReadable) {
-          ariaLabel += `. ${trackDurationReadable}`;
-        }
-        button.setAttribute("aria-label", ariaLabel);
       }
     });
   }
@@ -12573,6 +13396,7 @@ var PlaylistManager = class _PlaylistManager {
     return id;
   }
   destroy() {
+    this._trackLoadGeneration += 1;
     this._timers.forEach((id) => clearTimeout(id));
     this._timers.clear();
     this.player.off("ended", this.handleTrackEnd);

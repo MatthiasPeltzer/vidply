@@ -1,5 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ControlBar } from '../../src/controls/ControlBar.js';
+import { Translator } from '../../src/i18n/i18n.js';
+
+const i18n = new Translator();
 
 describe('ControlBar menus', () => {
   let controlBar;
@@ -13,6 +16,7 @@ describe('ControlBar menus', () => {
     container.appendChild(element);
     document.body.appendChild(container);
     player = {
+      i18n,
       element,
       container,
       options: { classPrefix: 'vidply' },

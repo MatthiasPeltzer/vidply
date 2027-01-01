@@ -5,8 +5,8 @@
 
 import { DOMUtils } from '../utils/DOMUtils.js';
 import { createIconElement } from '../icons/Icons.js';
-import { i18n } from '../i18n/i18n.js';
 import { TimeUtils } from '../utils/TimeUtils.js';
+import { numberedRegionLabel } from '../utils/RegionLabel.js';
 import { sanitizePosterUrl, toCssBackgroundImage } from '../utils/UrlSafe.js';
 import {
   canPlayNativeHls,
@@ -118,6 +118,9 @@ export class PlaylistManager {
   /** Supersedes in-flight {@link loadTrack} / {@link play} when the user picks another track. */
   private _trackLoadGeneration = 0;
 
+  /** Running {@link Player.load} calls; their errors are handled by the caller. */
+  private _playerLoadsInFlight = 0;
+
   /** Prefetch track 0 (src + renderer) before the first user tap. */
   private _trackPreparePromise: Promise<void> | null = null;
 
@@ -218,13 +221,16 @@ export class PlaylistManager {
    * Recreate the player with the appropriate element type for the track
    * @param {Object} track - Track to load
    * @param {boolean} autoPlay - Whether to auto-play after creation
+   * @returns {Promise<boolean>} `false` when the track could not be loaded or
+   *   another track replaced it in the meantime
    */
-  async recreatePlayerForTrack(track: PlaylistTrack, autoPlay = false) {
+  async recreatePlayerForTrack(track: PlaylistTrack, autoPlay = false): Promise<boolean> {
     if (!this.hostElement || !this.PlayerClass) {
       console.warn('VidPly Playlist: Cannot recreate player - missing hostElement or PlayerClass');
       return false;
     }
 
+    const loadGeneration = this._trackLoadGeneration;
     const mediaType = this.getTrackMediaType(track);
     // SoundCloud uses an iframe widget, so it doesn't need an audio element
     // Only local audio files need an actual <audio> element
@@ -347,7 +353,11 @@ export class PlaylistManager {
       signLanguageMediaSources: track.signLanguageMediaSources || []
     });
 
-    this.player = new this.PlayerClass(mediaElement, playerOptions);
+    const player = new this.PlayerClass(mediaElement, playerOptions);
+    this.player = player;
+
+    // Keep TYPO3 host reference in sync (PlaylistInit caches player on the DIV).
+    (this.hostElement as HTMLElement & { _vidplyPlayer?: Player })._vidplyPlayer = player;
 
     // Re-register playlist manager
     this.player.playlistManager = this;
@@ -371,6 +381,11 @@ export class PlaylistManager {
       this.setManagedTimeout(done, 5000);
     });
 
+    // Another track recreated the player again, or the page tore it down.
+    if (this.player !== player || player.isDestroyed) {
+      return false;
+    }
+
     // Re-attach event listeners
     this.player.on('ended', this.handleTrackEnd);
     this.player.on('error', this.handleTrackError);
@@ -379,6 +394,7 @@ export class PlaylistManager {
     if (this.player.container) {
       // Track info
       if (this.trackInfoView) {
+        this.trackInfoView.i18n = this.player.i18n;
         this.player.container.appendChild(this.trackInfoView.element);
       }
       // Navigation feedback (screen reader only)
@@ -387,6 +403,7 @@ export class PlaylistManager {
       }
       // Playlist panel
       if (this.playlistPanel) {
+        this.labelPlaylistPanel();
         this.player.container.appendChild(this.playlistPanel);
       }
     }
@@ -414,6 +431,11 @@ export class PlaylistManager {
       this.playlistPanel.style.display = wasVisible ? '' : 'none';
     }
 
+    // The newer track selection loads into this player itself.
+    if (loadGeneration !== this._trackLoadGeneration) {
+      return false;
+    }
+
     const loadConfig = {
       src: track.src ?? '',
       type: track.type,
@@ -427,9 +449,16 @@ export class PlaylistManager {
     // Await load so embed renderers (YouTube/Vimeo/SoundCloud) finish init
     // before we call play(). While load() runs the renderer is null; an early
     // play() would fall back into PlaylistManager.play() and load again.
-    await this.player.load({
-      ...loadConfig
-    });
+    const loaded = await this.loadIntoPlayer(loadConfig);
+    if (loadGeneration !== this._trackLoadGeneration || this.player !== player) {
+      return false;
+    }
+
+    this.updateTrackInfo(track);
+    this.finalizeTrackArtworkForTrack(track);
+    if (!loaded) {
+      return false;
+    }
 
     // Do not call Player.play() here — playlist switches set isChangingTrack and
     // play() would only queue. Callers start playback via renderer after recreate.
@@ -437,15 +466,24 @@ export class PlaylistManager {
       void this.player.renderer?.play();
     }
 
-    // Keep TYPO3 host reference in sync (PlaylistInit caches player on the DIV).
-    if (this.hostElement) {
-      (this.hostElement as HTMLElement & { _vidplyPlayer?: Player })._vidplyPlayer = this.player;
-    }
-
-    this.updateTrackInfo(track);
-    this.finalizeTrackArtworkForTrack(track);
-
     return true;
+  }
+
+  /** Run {@link Player.load} on the current player; `false` when it did not succeed. */
+  private async loadIntoPlayer(config: Parameters<Player['load']>[0]): Promise<boolean> {
+    this._playerLoadsInFlight += 1;
+    try {
+      return (await this.player.load(config)) !== false;
+    } finally {
+      this._playerLoadsInFlight -= 1;
+    }
+  }
+
+  /** The current track could not be loaded: unlock the playlist, start nothing. */
+  private handleTrackLoadFailure(): void {
+    this.isChangingTrack = false;
+    this._pendingUserPlay = false;
+    this.player.syncPlaybackUiFromMediaElement?.();
   }
 
   init() {
@@ -789,13 +827,8 @@ export class PlaylistManager {
     if (!track) {
       return false;
     }
-    const playback = this.resolveTrackPlaybackSource(track, {
-      preferNativeElement: isIOS()
-    });
-    if (!playback.src) {
-      return false;
-    }
-    if (!this.canPlayTrackWithoutReload(playback.src)) {
+    // Any of its sources: a fallback may be playing instead of the preferred one.
+    if (!candidatesFromTrack(track).some(({ src }) => this.canPlayTrackWithoutReload(src))) {
       return false;
     }
     const media = this.player.element;
@@ -864,6 +897,7 @@ export class PlaylistManager {
             type: s.type ?? ''
           }))
         : [];
+    this.player._fallbackSourcesFor = negotiated.src;
     return { src: negotiated.src, type: match?.type ?? track.type };
   }
 
@@ -1047,6 +1081,11 @@ export class PlaylistManager {
     if (isIOS()) {
       this.ensureInlineVideoPlaybackAttributes();
 
+      // `false`: a newer source replaced this renderer init.
+      const finishInitUi = (initialized: boolean | void): void => {
+        if (initialized !== false) finishUi();
+      };
+
       const finishUi = (): void => {
         this.player.endPreservedPlaybackDuringRendererInit();
         this.completeNativeGesturePlayUi(index, track);
@@ -1085,7 +1124,7 @@ export class PlaylistManager {
           abortGesturePlay();
           return;
         }
-        void this.player.initializeRenderer().then(finishUi).catch(abortGesturePlay);
+        void this.player.initializeRenderer().then(finishInitUi).catch(abortGesturePlay);
         return;
       }
 
@@ -1104,7 +1143,7 @@ export class PlaylistManager {
           abortGesturePlay();
           return;
         }
-        void this.player.initializeRenderer().then(finishUi).catch(abortGesturePlay);
+        void this.player.initializeRenderer().then(finishInitUi).catch(abortGesturePlay);
         return;
       }
 
@@ -1283,7 +1322,7 @@ export class PlaylistManager {
       return;
     }
     if (failed) {
-      this.isChangingTrack = false;
+      this.handleTrackLoadFailure();
       return;
     }
 
@@ -1419,9 +1458,16 @@ export class PlaylistManager {
       // Recreate if element type is different
       if (currentMediaType !== newElementType) {
         this.isChangingTrack = true;
-        await this.recreatePlayerForTrack(track, false);
+        const recreated = await this.recreatePlayerForTrack(track, false);
+        if (loadGeneration !== this._trackLoadGeneration) {
+          return;
+        }
         // Re-apply selection to the newly created player (poster/tracks/buttons)
         this.selectTrack(index);
+        if (recreated === false) {
+          this.handleTrackLoadFailure();
+          return;
+        }
 
         // Emit event
         this.player.emit('playlisttrackchange', {
@@ -1442,7 +1488,7 @@ export class PlaylistManager {
 
     try {
       const playback = this.resolveTrackPlaybackSource(track);
-      await this.player.load({
+      const loaded = await this.loadIntoPlayer({
         src: playback.src || track.src || '',
         type: playback.type ?? track.type,
         poster: track.poster,
@@ -1456,6 +1502,10 @@ export class PlaylistManager {
       if (loadGeneration !== this._trackLoadGeneration) {
         return;
       }
+      if (!loaded) {
+        this.handleTrackLoadFailure();
+        return;
+      }
 
       if (
         !isIOS() &&
@@ -1466,8 +1516,7 @@ export class PlaylistManager {
       }
     } catch {
       if (loadGeneration === this._trackLoadGeneration) {
-        this.isChangingTrack = false;
-        this.fulfillPendingUserPlay();
+        this.handleTrackLoadFailure();
       }
       return;
     }
@@ -1668,10 +1717,17 @@ export class PlaylistManager {
 
       // Recreate if element type is different
       if (currentMediaType !== newElementType) {
-        await this.recreatePlayerForTrack(track, false);
+        const recreated = await this.recreatePlayerForTrack(track, false);
+        if (loadGeneration !== this._trackLoadGeneration) {
+          return;
+        }
         this.updateTrackInfo(track);
         this.updatePlaylistUI();
         this.refreshDownloadButton();
+        if (recreated === false) {
+          this.handleTrackLoadFailure();
+          return;
+        }
 
         this.player.emit('playlisttrackchange', {
           index: index,
@@ -1726,16 +1782,14 @@ export class PlaylistManager {
       signLanguageMediaSources: track.signLanguageMediaSources || []
     };
 
+    let loaded = false;
     try {
-      await this.player.load(loadConfig);
+      loaded = await this.loadIntoPlayer(loadConfig);
     } catch {
-      if (loadGeneration === this._trackLoadGeneration) {
-        this.isChangingTrack = false;
-      }
-      return;
+      // Handled as a failed load below.
     }
 
-    this.finishPlayAfterLoad(loadGeneration, index, track, false);
+    this.finishPlayAfterLoad(loadGeneration, index, track, !loaded);
   }
 
   /**
@@ -1812,7 +1866,7 @@ export class PlaylistManager {
 
     // Don't auto-advance if we're in the process of changing tracks
     // This prevents a cascade of next() calls when switching between renderer types
-    if (this.isChangingTrack) {
+    if (this.isChangingTrack || this._playerLoadsInFlight > 0) {
       return;
     }
 
@@ -1880,15 +1934,15 @@ export class PlaylistManager {
         : '';
 
       // Update duration badge on thumbnail (if exists)
-      const durationBadge = item.querySelector('.vidply-playlist-duration-badge');
+      const durationBadge = item.querySelector<HTMLElement>('.vidply-playlist-duration-badge');
       if (durationBadge) {
-        durationBadge.textContent = trackDuration;
+        durationBadge.dataset.duration = trackDuration;
       }
 
       // Update inline duration (if exists)
-      const inlineDuration = item.querySelector('.vidply-playlist-item-duration');
+      const inlineDuration = item.querySelector<HTMLElement>('.vidply-playlist-item-duration');
       if (inlineDuration) {
-        inlineDuration.textContent = trackDuration;
+        inlineDuration.dataset.duration = trackDuration;
       }
     });
   }
@@ -1968,7 +2022,7 @@ export class PlaylistManager {
     // so we create this lazily in `updateTrackArtwork()` when we actually have an audio element.
 
     // Track metadata header above the media element.
-    this.trackInfoView = new TrackInfoView(this.player.options.classPrefix);
+    this.trackInfoView = new TrackInfoView(this.player.i18n, this.player.options.classPrefix);
     this.trackInfoView.mount(this.container);
 
     // Create navigation feedback live region
@@ -1988,10 +2042,10 @@ export class PlaylistManager {
       attributes: {
         id: `${this.uniqueId}-panel`,
         role: 'region',
-        'aria-label': i18n.t('playlist.title'),
-        'aria-labelledby': `${this.uniqueId}-heading`
+        'aria-label': this.player.i18n.t('playlist.title')
       }
     });
+    this.labelPlaylistPanel();
     this.playlistPanel.style.display = this.isPanelVisible ? 'none' : 'none'; // Will be shown when playlist is loaded
 
     this.container.appendChild(this.playlistPanel);
@@ -2300,6 +2354,24 @@ export class PlaylistManager {
   }
 
   /**
+   * The panel is a landmark, so its name must be unique on the page: the heading
+   * names it for the first player, a numbered label for every further one.
+   */
+  private labelPlaylistPanel(): void {
+    const panel = this.playlistPanel;
+    if (!panel) return;
+    panel.setAttribute(
+      'aria-label',
+      numberedRegionLabel(this.player, this.player.i18n.t('playlist.title'))
+    );
+    if (this.player.instanceId > 1) {
+      panel.removeAttribute('aria-labelledby');
+    } else {
+      panel.setAttribute('aria-labelledby', `${this.uniqueId}-heading`);
+    }
+  }
+
+  /**
    * Render playlist
    */
   renderPlaylist() {
@@ -2315,7 +2387,7 @@ export class PlaylistManager {
         id: `${this.uniqueId}-heading`
       }
     });
-    header.textContent = `${i18n.t('playlist.title')} (${this.tracks.length})`;
+    header.textContent = `${this.player.i18n.t('playlist.title')} (${this.tracks.length})`;
     this.playlistPanel.appendChild(header);
 
     // Add keyboard instructions (visually hidden)
@@ -2325,7 +2397,7 @@ export class PlaylistManager {
         id: `${this.uniqueId}-keyboard-instructions`
       }
     });
-    instructions.textContent = i18n.t('playlist.keyboardInstructions');
+    instructions.textContent = this.player.i18n.t('playlist.keyboardInstructions');
     this.playlistPanel.appendChild(instructions);
 
     // Create list (proper ul element)
@@ -2359,32 +2431,17 @@ export class PlaylistManager {
    * Create playlist item element
    */
   createPlaylistItem(track: PlaylistTrack, index: number) {
-    const trackTitle = track.title || i18n.t('playlist.trackUntitled', { number: index + 1 });
-    const trackArtist = track.artist ? i18n.t('playlist.by') + track.artist : '';
+    const trackTitle =
+      track.title || this.player.i18n.t('playlist.trackUntitled', { number: index + 1 });
 
     // Use effective duration (audio description duration when AD is enabled)
     const effectiveDuration = this.getEffectiveDuration(track);
     const trackDuration = effectiveDuration
       ? TimeUtils.formatTime(effectiveDuration as number)
       : '';
-    const trackDurationReadable = effectiveDuration
-      ? TimeUtils.formatDuration(effectiveDuration as number)
-      : '';
     const isActive = index === this.currentIndex;
 
-    // Build accessible label for screen readers
-    // With role="option" and aria-selected, screen reader will announce selection state
-    // Position is already announced via aria-posinset/aria-setsize
-    // Format: "Title by Artist. 3 minutes, 45 seconds."
     const trackDate = typeof track.date === 'string' ? track.date : '';
-
-    let ariaLabel = `${trackTitle}${trackArtist}`;
-    if (trackDate) {
-      ariaLabel += `. ${trackDate}`;
-    }
-    if (trackDurationReadable) {
-      ariaLabel += `. ${trackDurationReadable}`;
-    }
 
     // Create list item container
     // role="none" removes the <li> from the accessibility tree so the button with
@@ -2406,7 +2463,7 @@ export class PlaylistManager {
         type: 'button',
         role: 'option',
         tabIndex: index === 0 ? '0' : '-1',
-        'aria-label': ariaLabel,
+        'aria-label': this.getPlaylistItemLabel(track, index),
         'aria-posinset': String(index + 1),
         'aria-setsize': String(this.tracks.length),
         'aria-selected': isActive ? 'true' : 'false'
@@ -2451,7 +2508,7 @@ export class PlaylistManager {
       const durationBadge = DOMUtils.createElement('span', {
         className: 'vidply-playlist-duration-badge'
       });
-      durationBadge.textContent = trackDuration;
+      durationBadge.dataset.duration = trackDuration;
       thumbnailContainer.appendChild(durationBadge);
     }
 
@@ -2481,7 +2538,7 @@ export class PlaylistManager {
       const inlineDuration = DOMUtils.createElement('span', {
         className: 'vidply-playlist-item-duration'
       });
-      inlineDuration.textContent = trackDuration;
+      inlineDuration.dataset.duration = trackDuration;
       titleRow.appendChild(inlineDuration);
     }
 
@@ -2493,7 +2550,7 @@ export class PlaylistManager {
         className: 'vidply-playlist-item-artist'
       });
       artist.textContent = track.artist;
-      info.appendChild(artist);
+      info.append(' ', artist);
     }
 
     // Publish date (preformatted by the host application)
@@ -2502,7 +2559,7 @@ export class PlaylistManager {
         className: 'vidply-playlist-item-date'
       });
       date.textContent = trackDate;
-      info.appendChild(date);
+      info.append(' ', date);
     }
 
     // Description (truncated)
@@ -2511,7 +2568,7 @@ export class PlaylistManager {
         className: 'vidply-playlist-item-description'
       });
       description.textContent = track.description;
-      info.appendChild(description);
+      info.append(' ', description);
     }
 
     button.appendChild(info);
@@ -2549,6 +2606,25 @@ export class PlaylistManager {
     item.appendChild(button);
 
     return item;
+  }
+
+  /**
+   * Accessible name of a playlist row: its visible texts unchanged and in visual
+   * order, so speech input can use them (WCAG 2.5.3), then the spoken duration.
+   * Not taken from the content, because small fullscreen players hide the text.
+   */
+  private getPlaylistItemLabel(track: PlaylistTrack, index: number): string {
+    const duration = this.getEffectiveDuration(track);
+    return [
+      track.title || this.player.i18n.t('playlist.trackUntitled', { number: index + 1 }),
+      track.artist,
+      track.date,
+      track.description,
+      duration ? TimeUtils.formatDuration(duration as number, this.player.i18n) : ''
+    ]
+      .filter((text): text is string => typeof text === 'string' && text.trim() !== '')
+      .map((text) => text.trim())
+      .reduce((label, text) => `${label}${/[.!?…。！？]$/.test(label) ? '' : '.'} ${text}`);
   }
 
   /**
@@ -2591,7 +2667,7 @@ export class PlaylistManager {
           newIndex = index + 1;
         } else {
           // At the end, announce boundary
-          announcement = i18n.t('playlist.endOfPlaylist', {
+          announcement = this.player.i18n.t('playlist.endOfPlaylist', {
             current: buttons.length,
             total: buttons.length
           });
@@ -2606,7 +2682,9 @@ export class PlaylistManager {
           newIndex = index - 1;
         } else {
           // At the beginning, announce boundary
-          announcement = i18n.t('playlist.beginningOfPlaylist', { total: buttons.length });
+          announcement = this.player.i18n.t('playlist.beginningOfPlaylist', {
+            total: buttons.length
+          });
         }
         break;
 
@@ -2616,7 +2694,7 @@ export class PlaylistManager {
         // Move 5 items down (or to end)
         newIndex = Math.min(index + 5, buttons.length - 1);
         if (newIndex === buttons.length - 1 && index !== newIndex) {
-          announcement = i18n.t('playlist.jumpedToLastTrack', {
+          announcement = this.player.i18n.t('playlist.jumpedToLastTrack', {
             current: newIndex + 1,
             total: buttons.length
           });
@@ -2629,7 +2707,9 @@ export class PlaylistManager {
         // Move 5 items up (or to beginning)
         newIndex = Math.max(index - 5, 0);
         if (newIndex === 0 && index !== newIndex) {
-          announcement = i18n.t('playlist.jumpedToFirstTrack', { total: buttons.length });
+          announcement = this.player.i18n.t('playlist.jumpedToFirstTrack', {
+            total: buttons.length
+          });
         }
         break;
 
@@ -2639,7 +2719,7 @@ export class PlaylistManager {
         // Move to first item
         newIndex = 0;
         if (index !== 0) {
-          announcement = i18n.t('playlist.firstTrack', { total: buttons.length });
+          announcement = this.player.i18n.t('playlist.firstTrack', { total: buttons.length });
         }
         break;
 
@@ -2649,7 +2729,7 @@ export class PlaylistManager {
         // Move to last item
         newIndex = buttons.length - 1;
         if (index !== buttons.length - 1) {
-          announcement = i18n.t('playlist.lastTrack', {
+          announcement = this.player.i18n.t('playlist.lastTrack', {
             current: buttons.length,
             total: buttons.length
           });
@@ -2701,14 +2781,7 @@ export class PlaylistManager {
 
       const track = this.tracks[index];
       if (!track) return;
-      const trackTitle = track.title || i18n.t('playlist.trackUntitled', { number: index + 1 });
-      const trackArtist = track.artist ? i18n.t('playlist.by') + track.artist : '';
-
-      // Use effective duration (audio description duration when AD is enabled)
-      const effectiveDuration = this.getEffectiveDuration(track);
-      const trackDurationReadable = effectiveDuration
-        ? TimeUtils.formatDuration(effectiveDuration as number)
-        : '';
+      button.setAttribute('aria-label', this.getPlaylistItemLabel(track, index));
 
       if (index === this.currentIndex) {
         // Update list item styling
@@ -2718,13 +2791,6 @@ export class PlaylistManager {
         button.setAttribute('aria-current', 'true');
         button.setAttribute('aria-selected', 'true');
         button.setAttribute('tabIndex', '0'); // Active item should be tabbable
-
-        // Simplified aria-label - status and actions are announced via ARIA roles
-        let ariaLabel = `${trackTitle}${trackArtist}`;
-        if (trackDurationReadable) {
-          ariaLabel += `. ${trackDurationReadable}`;
-        }
-        button.setAttribute('aria-label', ariaLabel);
 
         // Runs on every UI refresh, including the initial render, so it must
         // never scroll the page — only the playlist's own scroll container.
@@ -2737,13 +2803,6 @@ export class PlaylistManager {
         button.removeAttribute('aria-current');
         button.setAttribute('aria-selected', 'false');
         button.setAttribute('tabIndex', '-1'); // Remove from tab order (use arrow keys)
-
-        // Simplified aria-label - status and actions are announced via ARIA roles
-        let ariaLabel = `${trackTitle}${trackArtist}`;
-        if (trackDurationReadable) {
-          ariaLabel += `. ${trackDurationReadable}`;
-        }
-        button.setAttribute('aria-label', ariaLabel);
       }
     });
   }
@@ -2951,6 +3010,9 @@ export class PlaylistManager {
   }
 
   destroy() {
+    // Outdates every running loadTrack()/play().
+    this._trackLoadGeneration += 1;
+
     // Cancel any pending deferred callbacks (auto-play, guard resets,
     // announcement clears, focus moves) before tearing the manager down.
     this._timers.forEach((id) => clearTimeout(id));

@@ -1,6 +1,6 @@
 /*!
  * VidPly v1.2.34 - Universal, Accessible Video Player
- * (c) 2026 Matthias Peltzer
+ * (c) 2027 Matthias Peltzer
  * Released under GPL-2.0-or-later License
  */
 "use strict";
@@ -249,1638 +249,11 @@
     }
   });
 
-  // src/i18n/languages/en.ts
-  var en;
-  var init_en = __esm({
-    "src/i18n/languages/en.ts"() {
-      "use strict";
-      en = {
-        player: {
-          label: "Video Player",
-          play: "Play",
-          pause: "Pause",
-          stop: "Stop",
-          restart: "Restart from beginning",
-          rewind: "Rewind",
-          forward: "Forward",
-          rewindSeconds: "Rewind {seconds} seconds",
-          forwardSeconds: "Forward {seconds} seconds",
-          live: "Live",
-          goLive: "Go to live broadcast",
-          goLiveShort: "Live",
-          previous: "Previous track",
-          next: "Next track",
-          playlist: "Toggle playlist",
-          volume: "Volume",
-          mute: "Mute",
-          unmute: "Unmute",
-          fullscreen: "Fullscreen",
-          exitFullscreen: "Exit Fullscreen",
-          captions: "Captions",
-          chapters: "Chapters",
-          quality: "Quality",
-          captionStyling: "Caption styling",
-          transcript: "Toggle transcript",
-          audioDescription: "Audio description",
-          signLanguage: "Sign language video",
-          settings: "Settings",
-          speed: "Playback Speed",
-          pip: "Picture in Picture",
-          floatingPlayer: "Floating player",
-          floatingPlayerClose: "Close floating player",
-          floatingPlayerEnter: "Pop out video",
-          floatingPlayerExit: "Dock video",
-          floatingPlayerDialog: "Floating video player. Press D to drag, R to resize, Escape to close.",
-          download: "Download",
-          openOnYoutube: "Open on YouTube (opens in new tab)",
-          openOnVimeo: "Open on Vimeo (opens in new tab)",
-          openOnSoundcloud: "Open on SoundCloud (opens in new tab)",
-          openOnProvider: "Open on provider site (opens in new tab)",
-          downloadWithFormat: "Download {format}",
-          downloadWithSize: "Download ({size})",
-          downloadWithFormatSize: "Download {format} ({size})",
-          currentTime: "Current time",
-          duration: "Duration",
-          progress: "Progress",
-          seekForward: "Seek forward {seconds} seconds",
-          seekBackward: "Seek backward {seconds} seconds",
-          volumeUp: "Volume up",
-          volumeDown: "Volume down",
-          loading: "Loading...",
-          loadingChapters: "Loading chapters...",
-          error: "Error loading media",
-          buffering: "Buffering...",
-          signLanguageVideo: "Sign Language Video",
-          closeSignLanguage: "Close sign language video",
-          signLanguageSettings: "Sign language settings",
-          startPlaybackFirst: "Please start playback first.",
-          startPlaybackForAudioDescription: "Please start playback first to use audio description.",
-          startPlaybackForSignLanguage: "Please start playback first to use sign language video.",
-          noChapters: "No chapters available",
-          noCaptions: "No captions available",
-          auto: "Auto",
-          autoQuality: "Auto (no quality selection available)",
-          noQuality: "Quality selection not available",
-          signLanguageDragResize: "Sign Language Video - Press D to drag with keyboard, R to resize",
-          signLanguageDragActive: "Sign Language Video - Drag mode active. Use arrow keys to move, Escape to exit.",
-          signLanguageResizeActive: "Sign Language Video - Resize mode active. Use left/right arrow keys to resize, Escape to exit.",
-          enableSignDragMode: "Enable drag mode. Shortcut: D key",
-          disableSignDragMode: "Disable drag mode. Shortcut: D key",
-          enableSignDragModeAria: "Enable toggle keyboard drag mode with arrow keys. Shortcut: D key",
-          disableSignDragModeAria: "Disable toggle keyboard drag mode with arrow keys. Shortcut: D key",
-          enableSignResizeMode: "Enable resize mode. Shortcut: R key",
-          disableSignResizeMode: "Disable resize mode. Shortcut: R key",
-          enableSignResizeModeAria: "Enable keyboard resize mode with arrow keys. Shortcut: R key",
-          disableSignResizeModeAria: "Disable keyboard resize mode with arrow keys. Shortcut: R key",
-          signDragModeHint: "Drag mode: arrow keys to move, Esc to exit",
-          signResizeModeHint: "Resize mode: arrow keys to resize, Esc to exit",
-          signDragModeDisabled: "Sign language drag mode disabled.",
-          signResizeModeDisabled: "Sign language resize mode disabled.",
-          resizeHandle: "Resize {direction} corner",
-          moreOptions: "More options",
-          noMoreOptions: "No additional options available",
-          // Screen-reader announcements (used by KeyboardManager.announceAction)
-          playing: "Playing",
-          paused: "Paused",
-          muted: "Muted",
-          unmuted: "Unmuted",
-          captionsOn: "Captions on",
-          captionsOff: "Captions off",
-          volumePercent: "Volume {percent} percent",
-          volumePercentMuted: "Muted",
-          speedRate: "Speed {rate}x"
-        },
-        captions: {
-          off: "Off",
-          select: "Select captions",
-          fontSize: "Font Size",
-          fontFamily: "Font Family",
-          color: "Text Color",
-          backgroundColor: "Background Color",
-          opacity: "Opacity"
-        },
-        fontSizes: {
-          small: "Small",
-          normal: "Normal",
-          large: "Large",
-          xlarge: "X-Large"
-        },
-        fontFamilies: {
-          sansSerif: "Sans-serif",
-          serif: "Serif",
-          monospace: "Monospace"
-        },
-        styleLabels: {
-          textColor: "Text Color",
-          background: "Background",
-          font: "Font",
-          fontSize: "Font Size",
-          opacity: "Opacity"
-        },
-        audioDescription: {
-          enable: "Enable audio description",
-          disable: "Disable audio description"
-        },
-        signLanguage: {
-          show: "Show sign language video",
-          hide: "Hide sign language video",
-          showInMainView: "Show sign language in main video",
-          hideInMainView: "Hide sign language from main video"
-        },
-        transcript: {
-          title: "Transcript",
-          ariaLabel: "Video Transcript",
-          close: "Close transcript",
-          loading: "Loading transcript...",
-          noTranscript: "No transcript available for this video.",
-          settings: "Transcript settings. Press Enter to open menu, or D to enable drag mode",
-          keyboardDragMode: "Toggle keyboard drag mode with arrow keys. Shortcut: D key",
-          keyboardDragActive: "⌨️ Keyboard Drag Mode Active (Arrow keys to move, Shift+Arrows for large steps, D or ESC to exit)",
-          dragResizePrompt: "Press D to drag or R to resize. Use Home to reset position, Esc to close.",
-          dragModeEnabled: "Keyboard drag mode enabled. Use arrow keys to move, Shift+Arrow for larger steps. Press D or Esc to exit.",
-          dragModeDisabled: "Keyboard drag mode disabled.",
-          enableDragMode: "Enable drag mode. Shortcut: D key",
-          disableDragMode: "Disable drag mode. Shortcut: D key",
-          enableDragModeAria: "Enable toggle keyboard drag mode with arrow keys. Shortcut: D key",
-          disableDragModeAria: "Disable toggle keyboard drag mode with arrow keys. Shortcut: D key",
-          resizeWindow: "Resize Window",
-          disableResizeWindow: "Disable Resize Mode",
-          enableResizeMode: "Enable resize mode. Shortcut: R key",
-          disableResizeMode: "Disable resize mode. Shortcut: R key",
-          enableResizeModeAria: "Enable keyboard resize mode with arrow keys. Shortcut: R key",
-          disableResizeModeAria: "Disable keyboard resize mode with arrow keys. Shortcut: R key",
-          resizeModeHint: "Resize handles enabled. Drag edges or corners to adjust. Press Esc or R to exit.",
-          resizeModeEnabled: "Resize mode enabled. Drag edges or corners to adjust. Press Esc or R to exit.",
-          resizeModeDisabled: "Resize mode disabled.",
-          dragModeBadge: "Drag mode: arrow keys to move, Esc to exit",
-          resizeModeBadge: "Resize mode: drag edges or corners, Esc to exit",
-          positionReset: "Transcript position reset.",
-          styleTranscript: "Open transcript style settings",
-          closeMenu: "Close Menu",
-          styleTitle: "Transcript Style",
-          autoscroll: "Autoscroll",
-          settingsMenu: "Transcript dialog settings",
-          showTimestamps: "Show timestamps",
-          hideTimestamps: "Hide timestamps",
-          showTimestampsAria: "Show timestamps in transcript",
-          hideTimestampsAria: "Hide timestamps in transcript",
-          seekTo: "Seek to {time}"
-        },
-        settings: {
-          title: "Settings",
-          quality: "Quality",
-          speed: "Speed",
-          captions: "Captions",
-          language: "Language",
-          reset: "Reset to defaults",
-          close: "Close"
-        },
-        help: {
-          title: "Keyboard shortcuts",
-          button: "Keyboard shortcuts",
-          close: "Close",
-          or: "or",
-          liveSectionTitle: "Live stream controls",
-          keys: {
-            space: "Space"
-          },
-          actions: {
-            "play-pause": "Play / Pause",
-            "seek-backward": "Seek backward",
-            "seek-forward": "Seek forward",
-            "seek-forward-live": "Seek forward (when behind live)",
-            "volume-up": "Volume up",
-            "volume-down": "Volume down",
-            mute: "Mute / Unmute",
-            captions: "Toggle captions",
-            "caption-style-menu": "Caption styling",
-            "speed-down": "Decrease speed",
-            "speed-up": "Increase speed",
-            "speed-menu": "Playback speed",
-            "quality-menu": "Quality",
-            "chapters-menu": "Chapters",
-            "transcript-toggle": "Toggle transcript",
-            fullscreen: "Toggle fullscreen",
-            help: "Keyboard shortcuts"
-          },
-          live: {
-            skipBack: "Skip back",
-            skipBackDesc: "{seconds} seconds — always available",
-            skipForward: "Skip forward",
-            skipForwardDesc: "{seconds} seconds — only when you are behind the live broadcast",
-            goLive: "Go live",
-            goLiveDesc: "Jump to the current live edge and resume playback",
-            progress: "Progress bar",
-            progressDesc: "Shows your position within the available rewind window; the right edge is live",
-            liveBadge: "LIVE badge",
-            liveBadgeDesc: "Shown at the live edge; when you rewind, the time before it shows how far behind live you are"
-          }
-        },
-        speeds: {
-          normal: "Normal"
-        },
-        time: {
-          display: "Time display",
-          durationPrefix: "Duration: ",
-          behindLive: "{time} behind live",
-          of: "of",
-          hour: "{count} hour",
-          hours: "{count} hours",
-          minute: "{count} minute",
-          minutes: "{count} minutes",
-          second: "{count} second",
-          seconds: "{count} seconds"
-        },
-        resume: {
-          prompt: "Resume from {time}?",
-          resume: "Resume",
-          startOver: "Start Over"
-        },
-        playlist: {
-          title: "Playlist",
-          trackOf: "Track {current} of {total}",
-          nowPlaying: "Now playing: Track {current} of {total}. {title}{artist}",
-          by: " by ",
-          untitled: "Untitled",
-          trackUntitled: "Track {number}",
-          currentlyPlaying: "Currently playing",
-          notPlaying: "Not playing",
-          pressEnterPlay: "Press Enter to play",
-          pressEnterRestart: "Press Enter to restart",
-          keyboardInstructions: "Playlist navigation: Use Up and Down arrow keys to move between tracks. Press Page Up or Page Down to skip 5 tracks. Press Home to go to first track, End to go to last track. Press Enter or Space to play the selected track.",
-          endOfPlaylist: "End of playlist. {current} of {total}.",
-          beginningOfPlaylist: "Beginning of playlist. 1 of {total}.",
-          jumpedToLastTrack: "Jumped to last track. {current} of {total}.",
-          jumpedToFirstTrack: "Jumped to first track. 1 of {total}.",
-          firstTrack: "First track. 1 of {total}.",
-          lastTrack: "Last track. {current} of {total}."
-        },
-        trackInfo: {
-          descriptionShow: "Show description",
-          descriptionHide: "Hide description"
-        }
-      };
-    }
-  });
-
-  // src/i18n/languages/de.ts
-  var de_exports = {};
-  __export(de_exports, {
-    de: () => de
-  });
-  var de;
-  var init_de = __esm({
-    "src/i18n/languages/de.ts"() {
-      "use strict";
-      de = {
-        player: {
-          label: "Videoplayer",
-          play: "Abspielen",
-          pause: "Pause",
-          stop: "Stopp",
-          restart: "Von vorne beginnen",
-          rewind: "Zurückspulen",
-          forward: "Vorspulen",
-          rewindSeconds: "{seconds} Sekunden zurückspulen",
-          forwardSeconds: "{seconds} Sekunden vorspulen",
-          live: "Live",
-          goLive: "Zurück zur Live-Übertragung",
-          goLiveShort: "Live",
-          previous: "Vorheriger Titel",
-          next: "Nächster Titel",
-          playlist: "Wiedergabeliste umschalten",
-          volume: "Lautstärke",
-          mute: "Stumm",
-          unmute: "Ton ein",
-          fullscreen: "Vollbild",
-          exitFullscreen: "Vollbild beenden",
-          captions: "Untertitel",
-          chapters: "Kapitel",
-          quality: "Qualität",
-          captionStyling: "Untertitel-Stil",
-          transcript: "Transkript umschalten",
-          audioDescription: "Audiodeskription",
-          signLanguage: "Gebärdensprache-Video",
-          settings: "Einstellungen",
-          speed: "Wiedergabegeschwindigkeit",
-          pip: "Bild-in-Bild",
-          floatingPlayer: "Schwebender Player",
-          floatingPlayerClose: "Schwebenden Player schließen",
-          floatingPlayerEnter: "Video ausklappen",
-          floatingPlayerExit: "Video andocken",
-          floatingPlayerDialog: "Schwebender Videoplayer. D zum Verschieben, R zum Größenändern, Escape zum Schließen.",
-          download: "Herunterladen",
-          openOnYoutube: "Auf YouTube öffnen (neuer Tab)",
-          openOnVimeo: "Auf Vimeo öffnen (neuer Tab)",
-          openOnSoundcloud: "Auf SoundCloud öffnen (neuer Tab)",
-          openOnProvider: "Beim Anbieter öffnen (neuer Tab)",
-          downloadWithFormat: "Herunterladen {format}",
-          downloadWithSize: "Herunterladen ({size})",
-          downloadWithFormatSize: "Herunterladen {format} ({size})",
-          currentTime: "Aktuelle Zeit",
-          duration: "Dauer",
-          progress: "Fortschritt",
-          seekForward: "{seconds} Sekunden vorspulen",
-          seekBackward: "{seconds} Sekunden zurückspulen",
-          volumeUp: "Lauter",
-          volumeDown: "Leiser",
-          loading: "Lädt...",
-          loadingChapters: "Kapitel werden geladen...",
-          error: "Fehler beim Laden",
-          buffering: "Puffern...",
-          signLanguageVideo: "Gebärdensprache-Video",
-          closeSignLanguage: "Gebärdensprache-Video schließen",
-          signLanguageSettings: "Gebärdensprache-Einstellungen",
-          startPlaybackFirst: "Bitte starten Sie die Wiedergabe zuerst.",
-          startPlaybackForAudioDescription: "Bitte starten Sie die Wiedergabe zuerst, um die Audiodeskription zu nutzen.",
-          startPlaybackForSignLanguage: "Bitte starten Sie die Wiedergabe zuerst, um das Gebärdensprache-Video zu nutzen.",
-          noChapters: "Keine Kapitel verfügbar",
-          noCaptions: "Keine Untertitel verfügbar",
-          auto: "Automatisch",
-          autoQuality: "Automatisch (keine Qualitätsauswahl verfügbar)",
-          noQuality: "Qualitätsauswahl nicht verfügbar",
-          signLanguageDragResize: "Gebärdensprache-Video - Drücken Sie D zum Verschieben per Tastatur, R zum Ändern der Größe",
-          signLanguageDragActive: "Gebärdensprache-Video - Verschiebemodus aktiv. Pfeiltasten zum Bewegen, Escape zum Beenden.",
-          signLanguageResizeActive: "Gebärdensprache-Video - Größenänderungsmodus aktiv. Links-/Rechts-Pfeiltasten zum Ändern der Größe, Escape zum Beenden.",
-          enableSignDragMode: "Verschiebemodus aktivieren. Tastenkombination: D-Taste",
-          disableSignDragMode: "Verschiebemodus deaktivieren. Tastenkombination: D-Taste",
-          enableSignDragModeAria: "Tastatur-Verschiebemodus mit Pfeiltasten aktivieren. Tastenkombination: D-Taste",
-          disableSignDragModeAria: "Tastatur-Verschiebemodus mit Pfeiltasten deaktivieren. Tastenkombination: D-Taste",
-          enableSignResizeMode: "Größenänderungsmodus aktivieren. Tastenkombination: R-Taste",
-          disableSignResizeMode: "Größenänderungsmodus deaktivieren. Tastenkombination: R-Taste",
-          enableSignResizeModeAria: "Tastatur-Größenänderungsmodus mit Pfeiltasten aktivieren. Tastenkombination: R-Taste",
-          disableSignResizeModeAria: "Tastatur-Größenänderungsmodus mit Pfeiltasten deaktivieren. Tastenkombination: R-Taste",
-          signDragModeHint: "Verschiebemodus: Pfeiltasten zum Bewegen, Esc zum Beenden",
-          signResizeModeHint: "Größenänderungsmodus: Pfeiltasten zum Ändern, Esc zum Beenden",
-          signDragModeDisabled: "Verschiebemodus für Gebärdensprache-Video deaktiviert.",
-          signResizeModeDisabled: "Größenänderungsmodus für Gebärdensprache-Video deaktiviert.",
-          resizeHandle: "Größenänderung {direction}-Ecke",
-          moreOptions: "Weitere Optionen",
-          noMoreOptions: "Keine weiteren Optionen verfügbar",
-          playing: "Wird abgespielt",
-          paused: "Pausiert",
-          muted: "Stummgeschaltet",
-          unmuted: "Ton an",
-          captionsOn: "Untertitel an",
-          captionsOff: "Untertitel aus",
-          volumePercent: "Lautstärke {percent} Prozent",
-          volumePercentMuted: "Stummgeschaltet",
-          speedRate: "Geschwindigkeit {rate}x"
-        },
-        captions: {
-          off: "Aus",
-          select: "Untertitel auswählen",
-          fontSize: "Schriftgröße",
-          fontFamily: "Schriftart",
-          color: "Textfarbe",
-          backgroundColor: "Hintergrundfarbe",
-          opacity: "Deckkraft"
-        },
-        fontSizes: {
-          small: "Klein",
-          normal: "Normal",
-          large: "Groß",
-          xlarge: "Sehr groß"
-        },
-        fontFamilies: {
-          sansSerif: "Sans-serif",
-          serif: "Serif",
-          monospace: "Monospace"
-        },
-        styleLabels: {
-          textColor: "Textfarbe",
-          background: "Hintergrund",
-          font: "Schrift",
-          fontSize: "Schriftgröße",
-          opacity: "Deckkraft"
-        },
-        audioDescription: {
-          enable: "Audiodeskription aktivieren",
-          disable: "Audiodeskription deaktivieren"
-        },
-        signLanguage: {
-          show: "Gebärdensprache-Video anzeigen",
-          hide: "Gebärdensprache-Video ausblenden",
-          showInMainView: "Gebärdensprache im Hauptvideo anzeigen",
-          hideInMainView: "Gebärdensprache aus Hauptvideo entfernen"
-        },
-        transcript: {
-          title: "Transkript",
-          ariaLabel: "Video-Transkript",
-          close: "Transkript schließen",
-          loading: "Transkript wird geladen...",
-          noTranscript: "Kein Transkript für dieses Video verfügbar.",
-          settings: "Transkript-Einstellungen. Eingabetaste zum Öffnen des Menüs drücken oder D zum Aktivieren des Verschiebemodus",
-          keyboardDragMode: "Tastatur-Verschiebemodus mit Pfeiltasten umschalten. Tastenkombination: D-Taste",
-          keyboardDragActive: "⌨️ Tastatur-Verschiebemodus aktiv (Pfeiltasten zum Bewegen, Umschalt+Pfeiltasten für große Schritte, D oder ESC zum Beenden)",
-          dragResizePrompt: "Drücken Sie D zum Verschieben oder R zur Größenänderung. Home setzt die Position zurück, Esc schließt.",
-          dragModeEnabled: "Tastatur-Verschiebemodus aktiviert. Pfeiltasten zum Bewegen, Umschalt+Pfeiltasten für größere Schritte. D oder Esc zum Beenden.",
-          dragModeDisabled: "Tastatur-Verschiebemodus deaktiviert.",
-          enableDragMode: "Verschiebemodus aktivieren. Tastenkombination: D-Taste",
-          disableDragMode: "Verschiebemodus deaktivieren. Tastenkombination: D-Taste",
-          enableDragModeAria: "Tastatur-Verschiebemodus mit Pfeiltasten aktivieren. Tastenkombination: D-Taste",
-          disableDragModeAria: "Tastatur-Verschiebemodus mit Pfeiltasten deaktivieren. Tastenkombination: D-Taste",
-          resizeWindow: "Fenster vergrößern/verkleinern",
-          disableResizeWindow: "Resize-Modus deaktivieren",
-          enableResizeMode: "Größenänderungsmodus aktivieren. Tastenkombination: R-Taste",
-          disableResizeMode: "Größenänderungsmodus deaktivieren. Tastenkombination: R-Taste",
-          enableResizeModeAria: "Tastatur-Größenänderungsmodus mit Pfeiltasten aktivieren. Tastenkombination: R-Taste",
-          disableResizeModeAria: "Tastatur-Größenänderungsmodus mit Pfeiltasten deaktivieren. Tastenkombination: R-Taste",
-          resizeModeHint: "Griffe aktiviert. Ziehen Sie Kanten oder Ecken zum Anpassen. Esc oder R zum Beenden.",
-          resizeModeEnabled: "Resize-Modus aktiviert. Kanten oder Ecken ziehen; Esc oder R beendet.",
-          resizeModeDisabled: "Resize-Modus deaktiviert.",
-          dragModeBadge: "Verschiebemodus: Pfeiltasten zum Bewegen, Esc zum Beenden",
-          resizeModeBadge: "Resize-Modus: Kanten oder Ecken ziehen, Esc zum Beenden",
-          positionReset: "Transkriptposition zurückgesetzt.",
-          styleTranscript: "Transkript-Stileinstellungen öffnen",
-          closeMenu: "Menü schließen",
-          styleTitle: "Transkript-Stil",
-          autoscroll: "Auto-Scroll",
-          settingsMenu: "Transkript-Dialog-Einstellungen",
-          showTimestamps: "Zeitstempel anzeigen",
-          hideTimestamps: "Zeitstempel ausblenden",
-          showTimestampsAria: "Zeitstempel im Transkript anzeigen",
-          hideTimestampsAria: "Zeitstempel im Transkript ausblenden",
-          seekTo: "Springe zu {time}"
-        },
-        settings: {
-          title: "Einstellungen",
-          quality: "Qualität",
-          speed: "Geschwindigkeit",
-          captions: "Untertitel",
-          language: "Sprache",
-          reset: "Zurücksetzen",
-          close: "Schließen"
-        },
-        help: {
-          title: "Tastaturkürzel",
-          button: "Tastaturkürzel",
-          close: "Schließen",
-          or: "oder",
-          liveSectionTitle: "Livestream-Steuerung",
-          keys: {
-            space: "Leertaste"
-          },
-          actions: {
-            "play-pause": "Wiedergabe / Pause",
-            "seek-backward": "Zurückspulen",
-            "seek-forward": "Vorspulen",
-            "seek-forward-live": "Vorspulen (wenn hinter Live)",
-            "volume-up": "Lauter",
-            "volume-down": "Leiser",
-            mute: "Stumm / Ton an",
-            captions: "Untertitel umschalten",
-            "caption-style-menu": "Untertitel-Stil",
-            "speed-down": "Langsamer",
-            "speed-up": "Schneller",
-            "speed-menu": "Wiedergabegeschwindigkeit",
-            "quality-menu": "Qualität",
-            "chapters-menu": "Kapitel",
-            "transcript-toggle": "Transkript umschalten",
-            fullscreen: "Vollbild umschalten",
-            help: "Tastaturkürzel"
-          },
-          live: {
-            skipBack: "Zurückspringen",
-            skipBackDesc: "{seconds} Sekunden — immer verfügbar",
-            skipForward: "Vorspringen",
-            skipForwardDesc: "{seconds} Sekunden — nur wenn Sie hinter der Live-Übertragung sind",
-            goLive: "Zurück zur Live-Übertragung",
-            goLiveDesc: "Springt zur aktuellen Live-Position und setzt die Wiedergabe fort",
-            progress: "Fortschrittsbalken",
-            progressDesc: "Zeigt Ihre Position im verfügbaren Zurückspul-Fenster; der rechte Rand ist live",
-            liveBadge: "LIVE-Kennzeichnung",
-            liveBadgeDesc: "An der Live-Position sichtbar; nach dem Zurückspulen zeigt die Zeit davor, wie weit Sie hinter Live sind"
-          }
-        },
-        speeds: {
-          normal: "Normal"
-        },
-        time: {
-          display: "Zeitanzeige",
-          durationPrefix: "Dauer: ",
-          behindLive: "{time} hinter Live",
-          of: "von",
-          hour: "{count} Stunde",
-          hours: "{count} Stunden",
-          minute: "{count} Minute",
-          minutes: "{count} Minuten",
-          second: "{count} Sekunde",
-          seconds: "{count} Sekunden"
-        },
-        resume: {
-          prompt: "Bei {time} fortsetzen?",
-          resume: "Fortsetzen",
-          startOver: "Von vorne"
-        },
-        playlist: {
-          title: "Wiedergabeliste",
-          trackOf: "Titel {current} von {total}",
-          nowPlaying: "Läuft gerade: Titel {current} von {total}. {title}{artist}",
-          by: " von ",
-          untitled: "Ohne Titel",
-          trackUntitled: "Titel {number}",
-          currentlyPlaying: "Wird gerade abgespielt",
-          notPlaying: "Nicht aktiv",
-          pressEnterPlay: "Eingabetaste zum Abspielen",
-          pressEnterRestart: "Eingabetaste zum Neustart",
-          keyboardInstructions: "Wiedergabelisten-Navigation: Verwenden Sie die Pfeiltasten nach oben und unten, um zwischen Titeln zu wechseln. Drücken Sie Bild auf oder Bild ab, um 5 Titel zu überspringen. Drücken Sie Pos1, um zum ersten Titel zu springen, Ende für den letzten Titel. Drücken Sie die Eingabetaste oder Leertaste, um den ausgewählten Titel abzuspielen.",
-          endOfPlaylist: "Ende der Wiedergabeliste. {current} von {total}.",
-          beginningOfPlaylist: "Anfang der Wiedergabeliste. 1 von {total}.",
-          jumpedToLastTrack: "Zum letzten Titel gesprungen. {current} von {total}.",
-          jumpedToFirstTrack: "Zum ersten Titel gesprungen. 1 von {total}.",
-          firstTrack: "Erster Titel. 1 von {total}.",
-          lastTrack: "Letzter Titel. {current} von {total}."
-        },
-        trackInfo: {
-          descriptionShow: "Beschreibung anzeigen",
-          descriptionHide: "Beschreibung ausblenden"
-        }
-      };
-    }
-  });
-
-  // src/i18n/languages/es.ts
-  var es_exports = {};
-  __export(es_exports, {
-    es: () => es
-  });
-  var es;
-  var init_es = __esm({
-    "src/i18n/languages/es.ts"() {
-      "use strict";
-      es = {
-        player: {
-          label: "Reproductor de video",
-          play: "Reproducir",
-          pause: "Pausa",
-          stop: "Detener",
-          restart: "Reiniciar desde el principio",
-          rewind: "Retroceder",
-          forward: "Avanzar",
-          rewindSeconds: "Retroceder {seconds} segundos",
-          forwardSeconds: "Avanzar {seconds} segundos",
-          live: "En directo",
-          goLive: "Ir a la emisión en directo",
-          goLiveShort: "Directo",
-          previous: "Pista anterior",
-          next: "Siguiente pista",
-          playlist: "Alternar lista de reproducción",
-          volume: "Volumen",
-          mute: "Silenciar",
-          unmute: "Activar sonido",
-          fullscreen: "Pantalla completa",
-          exitFullscreen: "Salir de pantalla completa",
-          captions: "Subtítulos",
-          chapters: "Capítulos",
-          quality: "Calidad",
-          captionStyling: "Estilo de subtítulos",
-          transcript: "Alternar transcripción",
-          audioDescription: "Audiodescripción",
-          signLanguage: "Video en lengua de señas",
-          settings: "Configuración",
-          speed: "Velocidad de reproducción",
-          pip: "Imagen en imagen",
-          floatingPlayer: "Reproductor flotante",
-          floatingPlayerClose: "Cerrar reproductor flotante",
-          floatingPlayerEnter: "Sacar el vídeo",
-          floatingPlayerExit: "Anclar el vídeo",
-          floatingPlayerDialog: "Reproductor de vídeo flotante. Pulsa D para mover, R para redimensionar, Escape para cerrar.",
-          download: "Descargar",
-          openOnYoutube: "Abrir en YouTube (nueva pestaña)",
-          openOnVimeo: "Abrir en Vimeo (nueva pestaña)",
-          openOnSoundcloud: "Abrir en SoundCloud (nueva pestaña)",
-          openOnProvider: "Abrir en el sitio del proveedor (nueva pestaña)",
-          downloadWithFormat: "Descargar {format}",
-          downloadWithSize: "Descargar ({size})",
-          downloadWithFormatSize: "Descargar {format} ({size})",
-          currentTime: "Tiempo actual",
-          duration: "Duración",
-          progress: "Progreso",
-          seekForward: "Avanzar {seconds} segundos",
-          seekBackward: "Retroceder {seconds} segundos",
-          volumeUp: "Subir volumen",
-          volumeDown: "Bajar volumen",
-          loading: "Cargando...",
-          loadingChapters: "Cargando capítulos...",
-          error: "Error al cargar",
-          buffering: "Almacenando en búfer...",
-          signLanguageVideo: "Video en Lengua de Señas",
-          closeSignLanguage: "Cerrar video en lengua de señas",
-          signLanguageSettings: "Configuración de lengua de señas",
-          startPlaybackFirst: "Inicie primero la reproducción.",
-          startPlaybackForAudioDescription: "Inicie primero la reproducción para usar la audiodescripción.",
-          startPlaybackForSignLanguage: "Inicie primero la reproducción para usar el video en lengua de señas.",
-          noChapters: "No hay capítulos disponibles",
-          noCaptions: "No hay subtítulos disponibles",
-          auto: "Automático",
-          autoQuality: "Automático (selección de calidad no disponible)",
-          noQuality: "Selección de calidad no disponible",
-          signLanguageDragResize: "Video en Lengua de Señas - Presione D para arrastrar con el teclado, R para cambiar el tamaño",
-          signLanguageDragActive: "Video en Lengua de Señas - Modo de arrastre activo. Use las teclas de flecha para mover, Escape para salir.",
-          signLanguageResizeActive: "Video en Lengua de Señas - Modo de cambio de tamaño activo. Use las teclas de flecha izquierda/derecha para cambiar el tamaño, Escape para salir.",
-          enableSignDragMode: "Activar modo de arrastre. Atajo: tecla D",
-          disableSignDragMode: "Desactivar modo de arrastre. Atajo: tecla D",
-          enableSignDragModeAria: "Activar modo de arrastre con teclado usando teclas de flecha. Atajo: tecla D",
-          disableSignDragModeAria: "Desactivar modo de arrastre con teclado usando teclas de flecha. Atajo: tecla D",
-          enableSignResizeMode: "Activar modo de cambio de tamaño. Atajo: tecla R",
-          disableSignResizeMode: "Desactivar modo de cambio de tamaño. Atajo: tecla R",
-          enableSignResizeModeAria: "Activar modo de cambio de tamaño con teclado usando teclas de flecha. Atajo: tecla R",
-          disableSignResizeModeAria: "Desactivar modo de cambio de tamaño con teclado usando teclas de flecha. Atajo: tecla R",
-          signDragModeHint: "Modo de arrastre: flechas para mover, Esc para salir",
-          signResizeModeHint: "Modo de cambio de tamaño: flechas para redimensionar, Esc para salir",
-          signDragModeDisabled: "Modo de arrastre del video en lengua de señas desactivado.",
-          signResizeModeDisabled: "Modo de cambio de tamaño del video en lengua de señas desactivado.",
-          resizeHandle: "Cambiar tamaño esquina {direction}",
-          moreOptions: "Más opciones",
-          noMoreOptions: "No hay opciones adicionales disponibles",
-          playing: "Reproduciendo",
-          paused: "En pausa",
-          muted: "Silenciado",
-          unmuted: "Sonido activado",
-          captionsOn: "Subtítulos activados",
-          captionsOff: "Subtítulos desactivados",
-          volumePercent: "Volumen {percent} por ciento",
-          volumePercentMuted: "Silenciado",
-          speedRate: "Velocidad {rate}x"
-        },
-        captions: {
-          off: "Desactivado",
-          select: "Seleccionar subtítulos",
-          fontSize: "Tamaño de fuente",
-          fontFamily: "Familia de fuente",
-          color: "Color de texto",
-          backgroundColor: "Color de fondo",
-          opacity: "Opacidad"
-        },
-        fontSizes: {
-          small: "Pequeño",
-          normal: "Normal",
-          large: "Grande",
-          xlarge: "Muy grande"
-        },
-        fontFamilies: {
-          sansSerif: "Sans-serif",
-          serif: "Serif",
-          monospace: "Monospace"
-        },
-        styleLabels: {
-          textColor: "Color de texto",
-          background: "Fondo",
-          font: "Fuente",
-          fontSize: "Tamaño de fuente",
-          opacity: "Opacidad"
-        },
-        audioDescription: {
-          enable: "Activar audiodescripción",
-          disable: "Desactivar audiodescripción"
-        },
-        signLanguage: {
-          show: "Mostrar video en lengua de señas",
-          hide: "Ocultar video en lengua de señas",
-          showInMainView: "Mostrar lengua de señas en video principal",
-          hideInMainView: "Ocultar lengua de señas del video principal"
-        },
-        transcript: {
-          title: "Transcripción",
-          ariaLabel: "Transcripción de video",
-          close: "Cerrar transcripción",
-          loading: "Cargando transcripción...",
-          noTranscript: "No hay transcripción disponible para este video.",
-          settings: "Configuración de transcripción. Presione Enter para abrir el menú o D para activar el modo de arrastre",
-          keyboardDragMode: "Alternar modo de arrastre con teclado usando teclas de flecha. Atajo: tecla D",
-          keyboardDragActive: "⌨️ Modo de Arrastre con Teclado Activo (Teclas de flecha para mover, Mayús+Flechas para pasos grandes, D o ESC para salir)",
-          dragResizePrompt: "Pulsa D para mover o R para cambiar el tamaño. Home restablece la posición; Esc cierra.",
-          dragModeEnabled: "Modo de arrastre con teclado activado. Usa flechas para mover, Mayús+Flechas para pasos grandes. Pulsa D o Esc para salir.",
-          dragModeDisabled: "Modo de arrastre con teclado desactivado.",
-          enableDragMode: "Activar modo de arrastre. Atajo: tecla D",
-          disableDragMode: "Desactivar modo de arrastre. Atajo: tecla D",
-          enableDragModeAria: "Activar modo de arrastre con teclado usando teclas de flecha. Atajo: tecla D",
-          disableDragModeAria: "Desactivar modo de arrastre con teclado usando teclas de flecha. Atajo: tecla D",
-          resizeWindow: "Cambiar tamaño de ventana",
-          disableResizeWindow: "Desactivar modo de cambio de tamaño",
-          enableResizeMode: "Activar modo de cambio de tamaño. Atajo: tecla R",
-          disableResizeMode: "Desactivar modo de cambio de tamaño. Atajo: tecla R",
-          enableResizeModeAria: "Activar modo de cambio de tamaño con teclado usando teclas de flecha. Atajo: tecla R",
-          disableResizeModeAria: "Desactivar modo de cambio de tamaño con teclado usando teclas de flecha. Atajo: tecla R",
-          resizeModeHint: "Controladores habilitados. Arrastra bordes o esquinas para ajustar. Pulsa Esc o R para salir.",
-          resizeModeEnabled: "Modo de cambio de tamaño activado. Arrastra bordes o esquinas. Pulsa Esc o R para salir.",
-          resizeModeDisabled: "Modo de cambio de tamaño desactivado.",
-          dragModeBadge: "Modo mover: flechas para mover, Esc para salir",
-          resizeModeBadge: "Modo redimensionar: arrastra bordes o esquinas, Esc para salir",
-          positionReset: "Posición de la transcripción restablecida.",
-          styleTranscript: "Abrir configuración de estilo de transcripción",
-          closeMenu: "Cerrar menú",
-          styleTitle: "Estilo de Transcripción",
-          autoscroll: "Desplazamiento automático",
-          settingsMenu: "Configuración del diálogo de transcripción",
-          showTimestamps: "Mostrar marcas de tiempo",
-          hideTimestamps: "Ocultar marcas de tiempo",
-          showTimestampsAria: "Mostrar marcas de tiempo en la transcripción",
-          hideTimestampsAria: "Ocultar marcas de tiempo en la transcripción",
-          seekTo: "Saltar a {time}"
-        },
-        settings: {
-          title: "Configuración",
-          quality: "Calidad",
-          speed: "Velocidad",
-          captions: "Subtítulos",
-          language: "Idioma",
-          reset: "Restablecer",
-          close: "Cerrar"
-        },
-        help: {
-          title: "Atajos de teclado",
-          button: "Atajos de teclado",
-          close: "Cerrar",
-          or: "o",
-          liveSectionTitle: "Controles de emisión en directo",
-          keys: {
-            space: "Espacio"
-          },
-          actions: {
-            "play-pause": "Reproducir / Pausar",
-            "seek-backward": "Retroceder",
-            "seek-forward": "Avanzar",
-            "seek-forward-live": "Avanzar (cuando va retrasado respecto al directo)",
-            "volume-up": "Subir volumen",
-            "volume-down": "Bajar volumen",
-            mute: "Silenciar / Activar sonido",
-            captions: "Alternar subtítulos",
-            "caption-style-menu": "Estilo de subtítulos",
-            "speed-down": "Reducir velocidad",
-            "speed-up": "Aumentar velocidad",
-            "speed-menu": "Velocidad de reproducción",
-            "quality-menu": "Calidad",
-            "chapters-menu": "Capítulos",
-            "transcript-toggle": "Alternar transcripción",
-            fullscreen: "Alternar pantalla completa",
-            help: "Atajos de teclado"
-          },
-          live: {
-            skipBack: "Retroceder",
-            skipBackDesc: "{seconds} segundos — siempre disponible",
-            skipForward: "Avanzar",
-            skipForwardDesc: "{seconds} segundos — solo cuando va retrasado respecto al directo",
-            goLive: "Ir al directo",
-            goLiveDesc: "Salta al punto en directo actual y reanuda la reproducción",
-            progress: "Barra de progreso",
-            progressDesc: "Muestra su posición dentro de la ventana de rebobinado; el borde derecho es el directo",
-            liveBadge: "Indicador EN DIRECTO",
-            liveBadgeDesc: "Visible en el directo; al rebobinar, la hora anterior muestra el retraso respecto al directo"
-          }
-        },
-        speeds: {
-          normal: "Normal"
-        },
-        time: {
-          display: "Visualización de tiempo",
-          durationPrefix: "Duración: ",
-          behindLive: "{time} de retraso respecto al directo",
-          of: "de",
-          hour: "{count} hora",
-          hours: "{count} horas",
-          minute: "{count} minuto",
-          minutes: "{count} minutos",
-          second: "{count} segundo",
-          seconds: "{count} segundos"
-        },
-        resume: {
-          prompt: "¿Continuar desde {time}?",
-          resume: "Continuar",
-          startOver: "Empezar de nuevo"
-        },
-        playlist: {
-          title: "Lista de reproducción",
-          trackOf: "Pista {current} de {total}",
-          nowPlaying: "Reproduciendo ahora: Pista {current} de {total}. {title}{artist}",
-          by: " por ",
-          untitled: "Sin título",
-          trackUntitled: "Pista {number}",
-          currentlyPlaying: "Reproduciendo actualmente",
-          notPlaying: "Sin reproducir",
-          pressEnterPlay: "Pulsa Enter para reproducir",
-          pressEnterRestart: "Pulsa Enter para reiniciar",
-          keyboardInstructions: "Navegación de lista de reproducción: Use las teclas de flecha arriba y abajo para moverse entre pistas. Pulse Retroceder página o Avanzar página para saltar 5 pistas. Pulse Inicio para ir a la primera pista, Fin para la última pista. Pulse Intro o Espacio para reproducir la pista seleccionada.",
-          endOfPlaylist: "Fin de la lista de reproducción. {current} de {total}.",
-          beginningOfPlaylist: "Inicio de la lista de reproducción. 1 de {total}.",
-          jumpedToLastTrack: "Saltó a la última pista. {current} de {total}.",
-          jumpedToFirstTrack: "Saltó a la primera pista. 1 de {total}.",
-          firstTrack: "Primera pista. 1 de {total}.",
-          lastTrack: "Última pista. {current} de {total}."
-        },
-        trackInfo: {
-          descriptionShow: "Mostrar descripción",
-          descriptionHide: "Ocultar descripción"
-        }
-      };
-    }
-  });
-
-  // src/i18n/languages/fr.ts
-  var fr_exports = {};
-  __export(fr_exports, {
-    fr: () => fr
-  });
-  var fr;
-  var init_fr = __esm({
-    "src/i18n/languages/fr.ts"() {
-      "use strict";
-      fr = {
-        player: {
-          label: "Lecteur vidéo",
-          play: "Lecture",
-          pause: "Pause",
-          stop: "Arrêt",
-          restart: "Redémarrer du début",
-          rewind: "Reculer",
-          forward: "Avancer",
-          rewindSeconds: "Reculer de {seconds} secondes",
-          forwardSeconds: "Avancer de {seconds} secondes",
-          live: "Direct",
-          goLive: "Revenir au direct",
-          goLiveShort: "Direct",
-          previous: "Piste précédente",
-          next: "Piste suivante",
-          playlist: "Basculer la liste de lecture",
-          volume: "Volume",
-          mute: "Muet",
-          unmute: "Activer le son",
-          fullscreen: "Plein écran",
-          exitFullscreen: "Quitter le plein écran",
-          captions: "Sous-titres",
-          chapters: "Chapitres",
-          quality: "Qualité",
-          captionStyling: "Style des sous-titres",
-          transcript: "Activer/désactiver la transcription",
-          audioDescription: "Audiodescription",
-          signLanguage: "Vidéo en langue des signes",
-          settings: "Paramètres",
-          speed: "Vitesse de lecture",
-          pip: "Image dans l'image",
-          floatingPlayer: "Lecteur flottant",
-          floatingPlayerClose: "Fermer le lecteur flottant",
-          floatingPlayerEnter: "Détacher la vidéo",
-          floatingPlayerExit: "Rattacher la vidéo",
-          floatingPlayerDialog: "Lecteur vidéo flottant. Appuyez sur D pour déplacer, R pour redimensionner, Échap pour fermer.",
-          download: "Télécharger",
-          openOnYoutube: "Ouvrir sur YouTube (nouvel onglet)",
-          openOnVimeo: "Ouvrir sur Vimeo (nouvel onglet)",
-          openOnSoundcloud: "Ouvrir sur SoundCloud (nouvel onglet)",
-          openOnProvider: "Ouvrir sur le site du fournisseur (nouvel onglet)",
-          downloadWithFormat: "Télécharger {format}",
-          downloadWithSize: "Télécharger ({size})",
-          downloadWithFormatSize: "Télécharger {format} ({size})",
-          currentTime: "Temps actuel",
-          duration: "Durée",
-          progress: "Progression",
-          seekForward: "Avancer de {seconds} secondes",
-          seekBackward: "Reculer de {seconds} secondes",
-          volumeUp: "Augmenter le volume",
-          volumeDown: "Diminuer le volume",
-          loading: "Chargement...",
-          loadingChapters: "Chargement des chapitres...",
-          error: "Erreur de chargement",
-          buffering: "Mise en mémoire tampon...",
-          signLanguageVideo: "Vidéo en Langue des Signes",
-          closeSignLanguage: "Fermer la vidéo en langue des signes",
-          signLanguageSettings: "Paramètres de la langue des signes",
-          startPlaybackFirst: "Veuillez d'abord lancer la lecture.",
-          startPlaybackForAudioDescription: "Veuillez d'abord lancer la lecture pour utiliser l'audiodescription.",
-          startPlaybackForSignLanguage: "Veuillez d'abord lancer la lecture pour utiliser la vidéo en langue des signes.",
-          noChapters: "Aucun chapitre disponible",
-          noCaptions: "Aucun sous-titre disponible",
-          auto: "Automatique",
-          autoQuality: "Automatique (sélection de qualité non disponible)",
-          noQuality: "Sélection de qualité non disponible",
-          signLanguageDragResize: "Vidéo en Langue des Signes - Appuyez sur D pour déplacer avec le clavier, R pour redimensionner",
-          signLanguageDragActive: "Vidéo en Langue des Signes - Mode glissement actif. Utilisez les touches fléchées pour déplacer, Échap pour quitter.",
-          signLanguageResizeActive: "Vidéo en Langue des Signes - Mode redimensionnement actif. Utilisez les touches fléchées gauche/droite pour redimensionner, Échap pour quitter.",
-          enableSignDragMode: "Activer le mode glissement. Raccourci : touche D",
-          disableSignDragMode: "Désactiver le mode glissement. Raccourci : touche D",
-          enableSignDragModeAria: "Activer le mode glissement clavier avec les touches fléchées. Raccourci : touche D",
-          disableSignDragModeAria: "Désactiver le mode glissement clavier avec les touches fléchées. Raccourci : touche D",
-          enableSignResizeMode: "Activer le mode redimensionnement. Raccourci : touche R",
-          disableSignResizeMode: "Désactiver le mode redimensionnement. Raccourci : touche R",
-          enableSignResizeModeAria: "Activer le mode redimensionnement clavier avec les touches fléchées. Raccourci : touche R",
-          disableSignResizeModeAria: "Désactiver le mode redimensionnement clavier avec les touches fléchées. Raccourci : touche R",
-          signDragModeHint: "Mode glissement : flèches pour déplacer, Échap pour quitter",
-          signResizeModeHint: "Mode redimensionnement : flèches pour redimensionner, Échap pour quitter",
-          signDragModeDisabled: "Mode glissement de la vidéo en langue des signes désactivé.",
-          signResizeModeDisabled: "Mode redimensionnement de la vidéo en langue des signes désactivé.",
-          resizeHandle: "Redimensionner coin {direction}",
-          moreOptions: "Plus d'options",
-          noMoreOptions: "Aucune option supplémentaire disponible",
-          playing: "Lecture en cours",
-          paused: "En pause",
-          muted: "Muet",
-          unmuted: "Son activé",
-          captionsOn: "Sous-titres activés",
-          captionsOff: "Sous-titres désactivés",
-          volumePercent: "Volume {percent} pour cent",
-          volumePercentMuted: "Muet",
-          speedRate: "Vitesse {rate}x"
-        },
-        captions: {
-          off: "Désactivé",
-          select: "Sélectionner les sous-titres",
-          fontSize: "Taille de police",
-          fontFamily: "Police",
-          color: "Couleur du texte",
-          backgroundColor: "Couleur de fond",
-          opacity: "Opacité"
-        },
-        fontSizes: {
-          small: "Petit",
-          normal: "Normal",
-          large: "Grand",
-          xlarge: "Très grand"
-        },
-        fontFamilies: {
-          sansSerif: "Sans-serif",
-          serif: "Serif",
-          monospace: "Monospace"
-        },
-        styleLabels: {
-          textColor: "Couleur du texte",
-          background: "Arrière-plan",
-          font: "Police",
-          fontSize: "Taille de police",
-          opacity: "Opacité"
-        },
-        audioDescription: {
-          enable: "Activer l'audiodescription",
-          disable: "Désactiver l'audiodescription"
-        },
-        signLanguage: {
-          show: "Afficher la vidéo en langue des signes",
-          hide: "Masquer la vidéo en langue des signes",
-          showInMainView: "Afficher langue des signes dans la vidéo principale",
-          hideInMainView: "Masquer langue des signes de la vidéo principale"
-        },
-        transcript: {
-          title: "Transcription",
-          ariaLabel: "Transcription vidéo",
-          close: "Fermer la transcription",
-          loading: "Chargement de la transcription...",
-          noTranscript: "Aucune transcription disponible pour cette vidéo.",
-          settings: "Paramètres de transcription. Appuyez sur Entrée pour ouvrir le menu ou D pour activer le mode glissement",
-          keyboardDragMode: "Basculer le mode glissement avec les touches fléchées. Raccourci: touche D",
-          keyboardDragActive: "⌨️ Mode Glissement Clavier Actif (Touches fléchées pour déplacer, Maj+Fléchées pour grands pas, D ou Échap pour quitter)",
-          dragResizePrompt: "Appuyez sur D pour déplacer ou R pour redimensionner. Home réinitialise la position, Échap ferme.",
-          dragModeEnabled: "Mode glissement clavier activé. Utilisez les flèches pour déplacer, Maj+Flèches pour de grands pas. Appuyez sur D ou Échap pour quitter.",
-          dragModeDisabled: "Mode glissement clavier désactivé.",
-          enableDragMode: "Activer le mode glissement. Raccourci : touche D",
-          disableDragMode: "Désactiver le mode glissement. Raccourci : touche D",
-          enableDragModeAria: "Activer le mode glissement clavier avec les touches fléchées. Raccourci : touche D",
-          disableDragModeAria: "Désactiver le mode glissement clavier avec les touches fléchées. Raccourci : touche D",
-          resizeWindow: "Redimensionner la fenêtre",
-          disableResizeWindow: "Désactiver le mode de redimensionnement",
-          enableResizeMode: "Activer le mode redimensionnement. Raccourci : touche R",
-          disableResizeMode: "Désactiver le mode redimensionnement. Raccourci : touche R",
-          enableResizeModeAria: "Activer le mode redimensionnement clavier avec les touches fléchées. Raccourci : touche R",
-          disableResizeModeAria: "Désactiver le mode redimensionnement clavier avec les touches fléchées. Raccourci : touche R",
-          resizeModeHint: "Poignées activées. Faites glisser les bords ou les coins pour ajuster. Appuyez sur Échap ou R pour quitter.",
-          resizeModeEnabled: "Mode redimensionnement activé. Faites glisser les bords ou coins. Appuyez sur Échap ou R pour quitter.",
-          resizeModeDisabled: "Mode redimensionnement désactivé.",
-          dragModeBadge: "Mode déplacement : flèches pour déplacer, Échap pour quitter",
-          resizeModeBadge: "Mode redimensionnement : faites glisser les bords ou les coins, Échap pour quitter",
-          positionReset: "Position de la transcription réinitialisée.",
-          styleTranscript: "Ouvrir les paramètres de style de transcription",
-          closeMenu: "Fermer le menu",
-          styleTitle: "Style de Transcription",
-          autoscroll: "Défilement automatique",
-          settingsMenu: "Paramètres de dialogue de transcription",
-          showTimestamps: "Afficher les horodatages",
-          hideTimestamps: "Masquer les horodatages",
-          showTimestampsAria: "Afficher les horodatages dans la transcription",
-          hideTimestampsAria: "Masquer les horodatages dans la transcription",
-          seekTo: "Aller à {time}"
-        },
-        settings: {
-          title: "Paramètres",
-          quality: "Qualité",
-          speed: "Vitesse",
-          captions: "Sous-titres",
-          language: "Langue",
-          reset: "Réinitialiser",
-          close: "Fermer"
-        },
-        help: {
-          title: "Raccourcis clavier",
-          button: "Raccourcis clavier",
-          close: "Fermer",
-          or: "ou",
-          liveSectionTitle: "Commandes du direct",
-          keys: {
-            space: "Espace"
-          },
-          actions: {
-            "play-pause": "Lecture / Pause",
-            "seek-backward": "Reculer",
-            "seek-forward": "Avancer",
-            "seek-forward-live": "Avancer (en retard sur le direct)",
-            "volume-up": "Augmenter le volume",
-            "volume-down": "Baisser le volume",
-            mute: "Couper / Activer le son",
-            captions: "Activer/désactiver les sous-titres",
-            "caption-style-menu": "Style des sous-titres",
-            "speed-down": "Ralentir",
-            "speed-up": "Accélérer",
-            "speed-menu": "Vitesse de lecture",
-            "quality-menu": "Qualité",
-            "chapters-menu": "Chapitres",
-            "transcript-toggle": "Activer/désactiver la transcription",
-            fullscreen: "Activer/désactiver le plein écran",
-            help: "Raccourcis clavier"
-          },
-          live: {
-            skipBack: "Reculer",
-            skipBackDesc: "{seconds} secondes — toujours disponible",
-            skipForward: "Avancer",
-            skipForwardDesc: "{seconds} secondes — uniquement en retard sur le direct",
-            goLive: "Revenir au direct",
-            goLiveDesc: "Rejoint le point live actuel et reprend la lecture",
-            progress: "Barre de progression",
-            progressDesc: "Indique votre position dans la fenêtre de retour arrière ; le bord droit est le direct",
-            liveBadge: "Badge DIRECT",
-            liveBadgeDesc: "Affiché au direct ; après un retour arrière, l’heure indique le retard sur le direct"
-          }
-        },
-        speeds: {
-          normal: "Normal"
-        },
-        time: {
-          display: "Affichage du temps",
-          durationPrefix: "Durée : ",
-          behindLive: "{time} de retard sur le direct",
-          of: "sur",
-          hour: "{count} heure",
-          hours: "{count} heures",
-          minute: "{count} minute",
-          minutes: "{count} minutes",
-          second: "{count} seconde",
-          seconds: "{count} secondes"
-        },
-        resume: {
-          prompt: "Reprendre à {time} ?",
-          resume: "Reprendre",
-          startOver: "Recommencer"
-        },
-        playlist: {
-          title: "Liste de lecture",
-          trackOf: "Piste {current} sur {total}",
-          nowPlaying: "Lecture en cours : Piste {current} sur {total}. {title}{artist}",
-          by: " par ",
-          untitled: "Sans titre",
-          trackUntitled: "Piste {number}",
-          currentlyPlaying: "En cours de lecture",
-          notPlaying: "Non en lecture",
-          pressEnterPlay: "Appuyez sur Entrée pour lire",
-          pressEnterRestart: "Appuyez sur Entrée pour recommencer",
-          keyboardInstructions: "Navigation de la liste de lecture : Utilisez les touches fléchées haut et bas pour naviguer entre les pistes. Appuyez sur Page précédente ou Page suivante pour sauter 5 pistes. Appuyez sur Début pour aller à la première piste, Fin pour la dernière piste. Appuyez sur Entrée ou Espace pour lire la piste sélectionnée.",
-          endOfPlaylist: "Fin de la liste de lecture. {current} sur {total}.",
-          beginningOfPlaylist: "Début de la liste de lecture. 1 sur {total}.",
-          jumpedToLastTrack: "Sauté à la dernière piste. {current} sur {total}.",
-          jumpedToFirstTrack: "Sauté à la première piste. 1 sur {total}.",
-          firstTrack: "Première piste. 1 sur {total}.",
-          lastTrack: "Dernière piste. {current} sur {total}."
-        },
-        trackInfo: {
-          descriptionShow: "Afficher la description",
-          descriptionHide: "Masquer la description"
-        }
-      };
-    }
-  });
-
-  // src/i18n/languages/ja.ts
-  var ja_exports = {};
-  __export(ja_exports, {
-    ja: () => ja
-  });
-  var ja;
-  var init_ja = __esm({
-    "src/i18n/languages/ja.ts"() {
-      "use strict";
-      ja = {
-        player: {
-          label: "ビデオプレーヤー",
-          play: "再生",
-          pause: "一時停止",
-          stop: "停止",
-          restart: "最初から再生",
-          rewind: "巻き戻し",
-          forward: "早送り",
-          rewindSeconds: "{seconds}秒戻す",
-          forwardSeconds: "{seconds}秒進める",
-          live: "ライブ",
-          goLive: "ライブ放送に戻る",
-          goLiveShort: "ライブ",
-          previous: "前のトラック",
-          next: "次のトラック",
-          playlist: "プレイリストの切り替え",
-          volume: "音量",
-          mute: "ミュート",
-          unmute: "ミュート解除",
-          fullscreen: "全画面表示",
-          exitFullscreen: "全画面表示を終了",
-          captions: "字幕",
-          chapters: "チャプター",
-          quality: "画質",
-          captionStyling: "字幕スタイル",
-          transcript: "文字起こし切り替え",
-          audioDescription: "音声解説",
-          signLanguage: "手話動画",
-          settings: "設定",
-          speed: "再生速度",
-          pip: "ピクチャーインピクチャー",
-          floatingPlayer: "フローティングプレーヤー",
-          floatingPlayerClose: "フローティングプレーヤーを閉じる",
-          floatingPlayerEnter: "ビデオを切り離す",
-          floatingPlayerExit: "ビデオを戻す",
-          floatingPlayerDialog: "フローティング動画プレーヤー。Dキーで移動、Rキーでサイズ変更、Escで閉じる。",
-          download: "ダウンロード",
-          openOnYoutube: "YouTubeで開く（新しいタブ）",
-          openOnVimeo: "Vimeoで開く（新しいタブ）",
-          openOnSoundcloud: "SoundCloudで開く（新しいタブ）",
-          openOnProvider: "提供サイトで開く（新しいタブ）",
-          downloadWithFormat: "{format} をダウンロード",
-          downloadWithSize: "ダウンロード ({size})",
-          downloadWithFormatSize: "{format} をダウンロード ({size})",
-          currentTime: "現在の時間",
-          duration: "再生時間",
-          progress: "進行状況",
-          seekForward: "{seconds}秒進める",
-          seekBackward: "{seconds}秒戻す",
-          volumeUp: "音量を上げる",
-          volumeDown: "音量を下げる",
-          loading: "読み込み中...",
-          loadingChapters: "チャプター読み込み中...",
-          error: "読み込みエラー",
-          buffering: "バッファリング中...",
-          signLanguageVideo: "手話動画",
-          closeSignLanguage: "手話動画を閉じる",
-          signLanguageSettings: "手話設定",
-          startPlaybackFirst: "まず再生を開始してください。",
-          startPlaybackForAudioDescription: "音声解説を使用するには、まず再生を開始してください。",
-          startPlaybackForSignLanguage: "手話動画を使用するには、まず再生を開始してください。",
-          noChapters: "チャプターがありません",
-          noCaptions: "字幕がありません",
-          auto: "自動",
-          autoQuality: "自動（画質選択不可）",
-          noQuality: "画質選択不可",
-          signLanguageDragResize: "手話動画 - キーボードでドラッグするにはDキーを、サイズ変更するにはRキーを押してください",
-          signLanguageDragActive: "手話動画 - ドラッグモードが有効です。矢印キーで移動、Escapeで終了します。",
-          signLanguageResizeActive: "手話動画 - サイズ変更モードが有効です。左右の矢印キーでサイズ変更、Escapeで終了します。",
-          enableSignDragMode: "ドラッグモードを有効にする。ショートカット：Dキー",
-          disableSignDragMode: "ドラッグモードを無効にする。ショートカット：Dキー",
-          enableSignDragModeAria: "矢印キーでキーボードドラッグモードを有効にする。ショートカット：Dキー",
-          disableSignDragModeAria: "矢印キーでキーボードドラッグモードを無効にする。ショートカット：Dキー",
-          enableSignResizeMode: "サイズ変更モードを有効にする。ショートカット：Rキー",
-          disableSignResizeMode: "サイズ変更モードを無効にする。ショートカット：Rキー",
-          enableSignResizeModeAria: "矢印キーでキーボードサイズ変更モードを有効にする。ショートカット：Rキー",
-          disableSignResizeModeAria: "矢印キーでキーボードサイズ変更モードを無効にする。ショートカット：Rキー",
-          signDragModeHint: "ドラッグモード：矢印キーで移動、Escで終了",
-          signResizeModeHint: "サイズ変更モード：矢印キーでサイズ変更、Escで終了",
-          signDragModeDisabled: "手話動画のドラッグモードを無効にしました。",
-          signResizeModeDisabled: "手話動画のサイズ変更モードを無効にしました。",
-          resizeHandle: "{direction}コーナーのサイズ変更",
-          moreOptions: "その他のオプション",
-          noMoreOptions: "追加のオプションはありません",
-          playing: "再生中",
-          paused: "一時停止中",
-          muted: "ミュート中",
-          unmuted: "ミュート解除",
-          captionsOn: "字幕オン",
-          captionsOff: "字幕オフ",
-          volumePercent: "音量 {percent} パーセント",
-          volumePercentMuted: "ミュート",
-          speedRate: "速度 {rate}x"
-        },
-        captions: {
-          off: "オフ",
-          select: "字幕を選択",
-          fontSize: "フォントサイズ",
-          fontFamily: "フォント",
-          color: "テキストの色",
-          backgroundColor: "背景色",
-          opacity: "不透明度"
-        },
-        fontSizes: {
-          small: "小",
-          normal: "標準",
-          large: "大",
-          xlarge: "特大"
-        },
-        fontFamilies: {
-          sansSerif: "サンセリフ",
-          serif: "セリフ",
-          monospace: "等幅"
-        },
-        styleLabels: {
-          textColor: "テキストの色",
-          background: "背景",
-          font: "フォント",
-          fontSize: "フォントサイズ",
-          opacity: "不透明度"
-        },
-        audioDescription: {
-          enable: "音声解説を有効にする",
-          disable: "音声解説を無効にする"
-        },
-        signLanguage: {
-          show: "手話動画を表示",
-          hide: "手話動画を非表示",
-          showInMainView: "メイン動画に手話を表示",
-          hideInMainView: "メイン動画から手話を削除"
-        },
-        transcript: {
-          title: "文字起こし",
-          ariaLabel: "ビデオ文字起こし",
-          close: "文字起こしを閉じる",
-          loading: "文字起こしを読み込み中...",
-          noTranscript: "このビデオの文字起こしはありません。",
-          settings: "文字起こし設定。Enterキーでメニューを開く、またはDキーでドラッグモードを有効にする",
-          keyboardDragMode: "矢印キーでキーボードドラッグモードを切り替え。ショートカット：Dキー",
-          keyboardDragActive: "⌨️ キーボードドラッグモード有効（矢印キーで移動、Shift+矢印キーで大きく移動、DまたはESCで終了）",
-          dragResizePrompt: "Dキーで移動、Rキーでサイズ変更。Homeで位置をリセット、Escで閉じます。",
-          dragModeEnabled: "キーボードドラッグモードを有効にしました。矢印キーで移動、Shift+矢印キーで大きく移動できます。終了するには D または Esc を押します。",
-          dragModeDisabled: "キーボードドラッグモードを無効にしました。",
-          enableDragMode: "ドラッグモードを有効にする。ショートカット：Dキー",
-          disableDragMode: "ドラッグモードを無効にする。ショートカット：Dキー",
-          enableDragModeAria: "矢印キーでキーボードドラッグモードを有効にする。ショートカット：Dキー",
-          disableDragModeAria: "矢印キーでキーボードドラッグモードを無効にする。ショートカット：Dキー",
-          resizeWindow: "ウィンドウのサイズ変更",
-          disableResizeWindow: "サイズ変更モードを無効にする",
-          enableResizeMode: "サイズ変更モードを有効にする。ショートカット：Rキー",
-          disableResizeMode: "サイズ変更モードを無効にする。ショートカット：Rキー",
-          enableResizeModeAria: "矢印キーでキーボードサイズ変更モードを有効にする。ショートカット：Rキー",
-          disableResizeModeAria: "矢印キーでキーボードサイズ変更モードを無効にする。ショートカット：Rキー",
-          resizeModeHint: "リサイズハンドルが有効になりました。辺や角をドラッグして調整します。Esc または R で終了します。",
-          resizeModeEnabled: "サイズ変更モードを有効にしました。辺や角をドラッグして調整します。Esc または R で終了します。",
-          resizeModeDisabled: "サイズ変更モードを無効にしました。",
-          dragModeBadge: "移動モード：矢印キーで移動、Escで終了",
-          resizeModeBadge: "サイズ変更モード：辺や角をドラッグ、Escで終了",
-          positionReset: "文字起こしの位置をリセットしました。",
-          styleTranscript: "文字起こしスタイル設定を開く",
-          closeMenu: "メニューを閉じる",
-          styleTitle: "文字起こしスタイル",
-          autoscroll: "自動スクロール",
-          settingsMenu: "文字起こしダイアログ設定",
-          showTimestamps: "タイムスタンプを表示",
-          hideTimestamps: "タイムスタンプを非表示",
-          showTimestampsAria: "文字起こしにタイムスタンプを表示",
-          hideTimestampsAria: "文字起こしのタイムスタンプを非表示",
-          seekTo: "{time} へ移動"
-        },
-        settings: {
-          title: "設定",
-          quality: "画質",
-          speed: "速度",
-          captions: "字幕",
-          language: "言語",
-          reset: "リセット",
-          close: "閉じる"
-        },
-        help: {
-          title: "キーボードショートカット",
-          button: "キーボードショートカット",
-          close: "閉じる",
-          or: "または",
-          liveSectionTitle: "ライブストリームの操作",
-          keys: {
-            space: "スペース"
-          },
-          actions: {
-            "play-pause": "再生 / 一時停止",
-            "seek-backward": "巻き戻し",
-            "seek-forward": "早送り",
-            "seek-forward-live": "早送り（ライブより遅れているとき）",
-            "volume-up": "音量を上げる",
-            "volume-down": "音量を下げる",
-            mute: "ミュート / ミュート解除",
-            captions: "字幕の切り替え",
-            "caption-style-menu": "字幕スタイル",
-            "speed-down": "速度を下げる",
-            "speed-up": "速度を上げる",
-            "speed-menu": "再生速度",
-            "quality-menu": "画質",
-            "chapters-menu": "チャプター",
-            "transcript-toggle": "文字起こしの切り替え",
-            fullscreen: "全画面表示の切り替え",
-            help: "キーボードショートカット"
-          },
-          live: {
-            skipBack: "巻き戻し",
-            skipBackDesc: "{seconds} 秒 — 常に利用可能",
-            skipForward: "早送り",
-            skipForwardDesc: "{seconds} 秒 — ライブより遅れているときのみ",
-            goLive: "ライブに戻る",
-            goLiveDesc: "現在のライブ位置に移動して再生を再開します",
-            progress: "プログレスバー",
-            progressDesc: "巻き戻し可能な範囲内の位置を示します。右端がライブです",
-            liveBadge: "LIVE 表示",
-            liveBadgeDesc: "ライブ位置では LIVE のみ表示。巻き戻すと、その前にライブからの遅れが表示されます"
-          }
-        },
-        speeds: {
-          normal: "通常"
-        },
-        time: {
-          display: "時間表示",
-          durationPrefix: "再生時間: ",
-          behindLive: "ライブより {time} 遅れ",
-          of: "/",
-          hour: "{count}時間",
-          hours: "{count}時間",
-          minute: "{count}分",
-          minutes: "{count}分",
-          second: "{count}秒",
-          seconds: "{count}秒"
-        },
-        resume: {
-          prompt: "{time}から再開しますか？",
-          resume: "再開",
-          startOver: "最初から"
-        },
-        playlist: {
-          title: "プレイリスト",
-          trackOf: "トラック {current}/{total}",
-          nowPlaying: "再生中: トラック {current}/{total}. {title}{artist}",
-          by: " - ",
-          untitled: "タイトルなし",
-          trackUntitled: "トラック {number}",
-          currentlyPlaying: "再生中",
-          notPlaying: "停止中",
-          pressEnterPlay: "Enterキーで再生",
-          pressEnterRestart: "Enterキーで最初から再生",
-          keyboardInstructions: "プレイリストナビゲーション：上下の矢印キーでトラック間を移動します。Page UpまたはPage Downで5トラックをスキップします。Homeで最初のトラックへ、Endで最後のトラックへ移動します。EnterまたはSpaceで選択したトラックを再生します。",
-          endOfPlaylist: "プレイリストの終わりです。{current}/{total}。",
-          beginningOfPlaylist: "プレイリストの始めです。1/{total}。",
-          jumpedToLastTrack: "最後のトラックにジャンプしました。{current}/{total}。",
-          jumpedToFirstTrack: "最初のトラックにジャンプしました。1/{total}。",
-          firstTrack: "最初のトラックです。1/{total}。",
-          lastTrack: "最後のトラックです。{current}/{total}。"
-        },
-        trackInfo: {
-          descriptionShow: "説明を表示",
-          descriptionHide: "説明を非表示"
-        }
-      };
-    }
-  });
-
-  // src/i18n/translations.ts
-  function getBaseTranslations() {
-    return { en };
-  }
-  function getBuiltInLanguageLoaders() {
-    return builtInLanguageLoaders;
-  }
-  async function loadBuiltInTranslation(lang) {
-    const loader = builtInLanguageLoaders[lang];
-    if (!loader) return null;
-    const module = await loader();
-    return module[lang] || module.default || null;
-  }
-  var builtInLanguageLoaders, translations;
-  var init_translations = __esm({
-    "src/i18n/translations.ts"() {
-      "use strict";
-      init_en();
-      builtInLanguageLoaders = {
-        de: () => Promise.resolve().then(() => (init_de(), de_exports)),
-        es: () => Promise.resolve().then(() => (init_es(), es_exports)),
-        fr: () => Promise.resolve().then(() => (init_fr(), fr_exports)),
-        ja: () => Promise.resolve().then(() => (init_ja(), ja_exports))
-      };
-      translations = getBaseTranslations();
-    }
-  });
-
-  // src/utils/Sanitize.ts
-  function isForbiddenKey(key) {
-    return PROTO_FORBIDDEN_KEYS.has(String(key));
-  }
-  function shallowSanitize(input) {
-    const out = /* @__PURE__ */ Object.create(null);
-    for (const [key, value] of Object.entries(input)) {
-      if (isForbiddenKey(key)) continue;
-      out[key] = value;
-    }
-    return out;
-  }
-  function deepSanitize(input) {
-    if (!input || typeof input !== "object" || Array.isArray(input)) {
-      if (input && typeof input === "object") {
-        return input;
-      }
-      return /* @__PURE__ */ Object.create(null);
-    }
-    const out = /* @__PURE__ */ Object.create(null);
-    for (const [key, value] of Object.entries(input)) {
-      if (isForbiddenKey(key)) continue;
-      if (value && typeof value === "object" && !Array.isArray(value)) {
-        out[key] = deepSanitize(value);
-      } else {
-        out[key] = value;
-      }
-    }
-    return out;
-  }
-  var PROTO_FORBIDDEN_KEYS;
-  var init_Sanitize = __esm({
-    "src/utils/Sanitize.ts"() {
-      "use strict";
-      PROTO_FORBIDDEN_KEYS = Object.freeze(
-        /* @__PURE__ */ new Set(["__proto__", "prototype", "constructor"])
-      );
-    }
-  });
-
-  // src/i18n/i18n.ts
-  function escapeRegExp(input) {
-    return input.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  }
-  function deepSanitizeTranslations(input) {
-    return deepSanitize(input);
-  }
-  var I18n, i18n;
-  var init_i18n = __esm({
-    "src/i18n/i18n.ts"() {
-      "use strict";
-      init_translations();
-      init_Sanitize();
-      I18n = class {
-        constructor() {
-          __publicField(this, "currentLanguage");
-          __publicField(this, "translations");
-          __publicField(this, "loadingPromises");
-          __publicField(this, "builtInLanguageLoaders");
-          this.currentLanguage = "en";
-          this.translations = /* @__PURE__ */ Object.create(null);
-          Object.assign(this.translations, getBaseTranslations());
-          this.loadingPromises = /* @__PURE__ */ new Map();
-          this.builtInLanguageLoaders = getBuiltInLanguageLoaders();
-        }
-        setLanguage(lang) {
-          if (this.translations[lang]) {
-            this.currentLanguage = lang;
-          } else {
-            console.warn(`Language "${lang}" not found, falling back to English`);
-            this.currentLanguage = "en";
-          }
-        }
-        getLanguage() {
-          return this.currentLanguage;
-        }
-        async ensureLanguage(lang) {
-          const normalizedLang = (lang || "").toLowerCase();
-          if (!normalizedLang) return this.currentLanguage;
-          if (this.translations[normalizedLang]) {
-            return normalizedLang;
-          }
-          if (this.loadingPromises.has(normalizedLang)) {
-            await this.loadingPromises.get(normalizedLang);
-            return this.translations[normalizedLang] ? normalizedLang : null;
-          }
-          if (!this.builtInLanguageLoaders[normalizedLang]) {
-            return null;
-          }
-          const loadPromise = (async () => {
-            try {
-              const loaded = await loadBuiltInTranslation(normalizedLang);
-              if (loaded) {
-                this.translations[normalizedLang] = deepSanitizeTranslations(loaded);
-              }
-            } catch (error) {
-              console.warn(`Language "${normalizedLang}" failed to load:`, error);
-            } finally {
-              this.loadingPromises.delete(normalizedLang);
-            }
-          })();
-          this.loadingPromises.set(normalizedLang, loadPromise);
-          await loadPromise;
-          return this.translations[normalizedLang] ? normalizedLang : null;
-        }
-        t(key, replacements = {}) {
-          const keys = key.split(".");
-          let value = this.translations[this.currentLanguage];
-          for (const k of keys) {
-            if (value && typeof value === "object" && k in value) {
-              value = value[k];
-            } else {
-              value = this.translations.en;
-              for (const fallbackKey of keys) {
-                if (value && typeof value === "object" && fallbackKey in value) {
-                  value = value[fallbackKey];
-                } else {
-                  return key;
-                }
-              }
-              break;
-            }
-          }
-          if (typeof value === "string") {
-            let result = value;
-            for (const [placeholder, replacement] of Object.entries(replacements)) {
-              if (isForbiddenKey(placeholder)) continue;
-              const safe = escapeRegExp(placeholder);
-              const value2 = String(replacement);
-              result = result.replace(new RegExp(`\\{${safe}\\}`, "g"), () => value2);
-            }
-            return result;
-          }
-          return typeof value === "string" ? value : key;
-        }
-        addTranslation(lang, newTranslations) {
-          if (isForbiddenKey(lang)) {
-            console.warn(`[VidPly] Refusing to register language with forbidden name "${lang}"`);
-            return;
-          }
-          if (!this.translations[lang]) {
-            this.translations[lang] = /* @__PURE__ */ Object.create(null);
-          }
-          const sanitized = deepSanitizeTranslations(newTranslations);
-          Object.assign(this.translations[lang], sanitized);
-        }
-        /**
-         * Load a translation file from a URL. Bounded by an `AbortSignal.timeout`
-         * (default 8s) plus an optional caller-supplied signal — typically the
-         * Player's lifecycle controller — so a torn-down player does not keep
-         * the request alive.
-         */
-        async loadLanguageFromUrl(langCode, url, options = {}) {
-          if (this.loadingPromises.has(url)) {
-            return this.loadingPromises.get(url);
-          }
-          const loadPromise = (async () => {
-            var _a;
-            const signals = [];
-            if (options.signal) signals.push(options.signal);
-            if (typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function") {
-              signals.push(AbortSignal.timeout(options.timeoutMs ?? 8e3));
-            }
-            const signal = signals.length === 0 ? void 0 : signals.length === 1 ? signals[0] : ((_a = AbortSignal.any) == null ? void 0 : _a.call(AbortSignal, signals)) ?? signals[0];
-            try {
-              const response = await fetch(url, { signal });
-              if (!response.ok) {
-                throw new Error(`Failed to load language file: ${response.statusText}`);
-              }
-              const contentType = response.headers.get("content-type") || "";
-              let loadedTranslations;
-              const buffer = await response.arrayBuffer();
-              const utf8Text = new TextDecoder("utf-8").decode(buffer);
-              if (contentType.includes("application/json") || url.endsWith(".json")) {
-                loadedTranslations = JSON.parse(utf8Text);
-              } else if (contentType.includes("text/yaml") || contentType.includes("application/x-yaml") || url.endsWith(".yaml") || url.endsWith(".yml")) {
-                try {
-                  loadedTranslations = JSON.parse(utf8Text);
-                } catch {
-                  if (typeof window !== "undefined" && window.jsyaml) {
-                    loadedTranslations = window.jsyaml.load(utf8Text);
-                  } else {
-                    console.warn(
-                      "YAML parsing requires js-yaml library. Please include it or use JSON format."
-                    );
-                    throw new Error(
-                      "YAML parsing not available. Please use JSON format or include js-yaml library."
-                    );
-                  }
-                }
-              } else {
-                loadedTranslations = JSON.parse(utf8Text);
-              }
-              this.addTranslation(langCode, loadedTranslations);
-              return loadedTranslations;
-            } catch (error) {
-              console.error(`Error loading language file from ${url}:`, error);
-              throw error;
-            } finally {
-              this.loadingPromises.delete(url);
-            }
-          })();
-          this.loadingPromises.set(url, loadPromise);
-          return loadPromise;
-        }
-        async loadLanguagesFromUrls(languageMap, options = {}) {
-          const promises = Object.entries(languageMap).map(
-            ([langCode, url]) => this.loadLanguageFromUrl(langCode, url, options)
-          );
-          await Promise.all(promises);
-        }
-      };
-      i18n = new I18n();
-    }
-  });
-
   // src/utils/TimeUtils.ts
   var TimeUtils;
   var init_TimeUtils = __esm({
     "src/utils/TimeUtils.ts"() {
       "use strict";
-      init_i18n();
       TimeUtils = {
         formatTime(seconds, alwaysShowHours = false) {
           if (!isFinite(seconds) || seconds < 0) {
@@ -1906,9 +279,9 @@
           }
           return 0;
         },
-        formatDuration(seconds) {
+        formatDuration(seconds, i18n2) {
           if (!isFinite(seconds) || seconds < 0) {
-            return i18n.t("time.seconds", { count: 0 });
+            return i18n2.t("time.seconds", { count: 0 });
           }
           const hours = Math.floor(seconds / 3600);
           const minutes = Math.floor(seconds % 3600 / 60);
@@ -1916,15 +289,15 @@
           const parts = [];
           if (hours > 0) {
             const key = hours === 1 ? "time.hour" : "time.hours";
-            parts.push(i18n.t(key, { count: hours }));
+            parts.push(i18n2.t(key, { count: hours }));
           }
           if (minutes > 0) {
             const key = minutes === 1 ? "time.minute" : "time.minutes";
-            parts.push(i18n.t(key, { count: minutes }));
+            parts.push(i18n2.t(key, { count: minutes }));
           }
           if (secs > 0 || parts.length === 0) {
             const key = secs === 1 ? "time.second" : "time.seconds";
-            parts.push(i18n.t(key, { count: secs }));
+            parts.push(i18n2.t(key, { count: secs }));
           }
           return parts.join(", ");
         },
@@ -1940,6 +313,16 @@
           return `−${TimeUtils.formatTime(seconds)}`;
         }
       };
+    }
+  });
+
+  // src/utils/RegionLabel.ts
+  function numberedRegionLabel(player, label) {
+    return player.instanceId > 1 ? `${label} ${player.instanceId}` : label;
+  }
+  var init_RegionLabel = __esm({
+    "src/utils/RegionLabel.ts"() {
+      "use strict";
     }
   });
 
@@ -2602,7 +985,7 @@
       }
     });
     const visuallyHiddenLabel = DOMUtils.createElement("h2", {
-      textContent: i18n.t("player.captionStyling"),
+      textContent: player.i18n.t("player.captionStyling"),
       attributes: { id: menuLabelId, class: `${player.options.classPrefix}-sr-only` }
     });
     menu.appendChild(visuallyHiddenLabel);
@@ -2612,7 +995,7 @@
     if (!player.captionManager || player.captionManager.tracks.length === 0) {
       const noTracksItem = DOMUtils.createElement("div", {
         className: `${player.options.classPrefix}-menu-item`,
-        textContent: i18n.t("player.noCaptions"),
+        textContent: player.i18n.t("player.noCaptions"),
         attributes: {
           role: "status"
         },
@@ -2630,25 +1013,29 @@
       return;
     }
     menu.appendChild(
-      createStyleControl(player, i18n.t("styleLabels.fontSize"), "captionsFontSize", [
-        { label: i18n.t("fontSizes.small"), value: "87.5%" },
-        { label: i18n.t("fontSizes.normal"), value: "100%" },
-        { label: i18n.t("fontSizes.large"), value: "125%" },
-        { label: i18n.t("fontSizes.xlarge"), value: "150%" }
+      createStyleControl(player, player.i18n.t("styleLabels.fontSize"), "captionsFontSize", [
+        { label: player.i18n.t("fontSizes.small"), value: "87.5%" },
+        { label: player.i18n.t("fontSizes.normal"), value: "100%" },
+        { label: player.i18n.t("fontSizes.large"), value: "125%" },
+        { label: player.i18n.t("fontSizes.xlarge"), value: "150%" }
       ])
     );
     menu.appendChild(
-      createStyleControl(player, i18n.t("styleLabels.font"), "captionsFontFamily", [
-        { label: i18n.t("fontFamilies.sansSerif"), value: "sans-serif" },
-        { label: i18n.t("fontFamilies.serif"), value: "serif" },
-        { label: i18n.t("fontFamilies.monospace"), value: "monospace" }
+      createStyleControl(player, player.i18n.t("styleLabels.font"), "captionsFontFamily", [
+        { label: player.i18n.t("fontFamilies.sansSerif"), value: "sans-serif" },
+        { label: player.i18n.t("fontFamilies.serif"), value: "serif" },
+        { label: player.i18n.t("fontFamilies.monospace"), value: "monospace" }
       ])
     );
-    menu.appendChild(createColorControl(player, i18n.t("styleLabels.textColor"), "captionsColor"));
     menu.appendChild(
-      createColorControl(player, i18n.t("styleLabels.background"), "captionsBackgroundColor")
+      createColorControl(player, player.i18n.t("styleLabels.textColor"), "captionsColor")
     );
-    menu.appendChild(createOpacityControl(player, i18n.t("styleLabels.opacity"), "captionsOpacity"));
+    menu.appendChild(
+      createColorControl(player, player.i18n.t("styleLabels.background"), "captionsBackgroundColor")
+    );
+    menu.appendChild(
+      createOpacityControl(player, player.i18n.t("styleLabels.opacity"), "captionsOpacity")
+    );
     menu.style.visibility = "hidden";
     menu.style.display = "block";
     controlBar.insertMenuIntoDOM(menu, button);
@@ -2668,8 +1055,47 @@
     "src/controls/CaptionStyleMenu.ts"() {
       "use strict";
       init_DOMUtils();
-      init_i18n();
       init_FocusUtils();
+    }
+  });
+
+  // src/utils/Sanitize.ts
+  function isForbiddenKey(key) {
+    return PROTO_FORBIDDEN_KEYS.has(String(key));
+  }
+  function shallowSanitize(input) {
+    const out = /* @__PURE__ */ Object.create(null);
+    for (const [key, value] of Object.entries(input)) {
+      if (isForbiddenKey(key)) continue;
+      out[key] = value;
+    }
+    return out;
+  }
+  function deepSanitize(input) {
+    if (!input || typeof input !== "object" || Array.isArray(input)) {
+      if (input && typeof input === "object") {
+        return input;
+      }
+      return /* @__PURE__ */ Object.create(null);
+    }
+    const out = /* @__PURE__ */ Object.create(null);
+    for (const [key, value] of Object.entries(input)) {
+      if (isForbiddenKey(key)) continue;
+      if (value && typeof value === "object" && !Array.isArray(value)) {
+        out[key] = deepSanitize(value);
+      } else {
+        out[key] = value;
+      }
+    }
+    return out;
+  }
+  var PROTO_FORBIDDEN_KEYS;
+  var init_Sanitize = __esm({
+    "src/utils/Sanitize.ts"() {
+      "use strict";
+      PROTO_FORBIDDEN_KEYS = Object.freeze(
+        /* @__PURE__ */ new Set(["__proto__", "prototype", "constructor"])
+      );
     }
   });
 
@@ -2918,7 +1344,7 @@
   });
 
   // src/utils/TrackLabelUtils.ts
-  function deriveTrackLabel(rawLabel, language, fallbackKey = "player.captions") {
+  function deriveTrackLabel(rawLabel, language, i18n2, fallbackKey = "player.captions") {
     const cleanLabel = (rawLabel ?? "").trim();
     const cleanLang = (language ?? "").trim();
     const looksLikePlaceholder = cleanLabel === "" || /^\d+$/.test(cleanLabel) || /^(null|undefined)$/i.test(cleanLabel);
@@ -2937,12 +1363,11 @@
       }
       return cleanLang.toUpperCase();
     }
-    return i18n.t(fallbackKey);
+    return i18n2.t(fallbackKey);
   }
   var init_TrackLabelUtils = __esm({
     "src/utils/TrackLabelUtils.ts"() {
       "use strict";
-      init_i18n();
     }
   });
 
@@ -2952,10 +1377,10 @@
     "src/controls/CaptionManager.ts"() {
       "use strict";
       init_DOMUtils();
-      init_i18n();
       init_StorageManager();
       init_PerformanceUtils();
       init_TrackLabelUtils();
+      init_RegionLabel();
       EMBED_CLOCK_RENDERERS = /* @__PURE__ */ new Set(["youtube", "vimeo", "soundcloud"]);
       CaptionManager = class {
         constructor(player) {
@@ -3067,7 +1492,7 @@
             className: `${this.player.options.classPrefix}-captions`,
             attributes: {
               role: "region",
-              "aria-label": i18n.t("player.captions"),
+              "aria-label": numberedRegionLabel(this.player, this.player.i18n.t("player.captions")),
               "aria-live": "polite"
             }
           });
@@ -3095,7 +1520,7 @@
               const entry = {
                 track,
                 language: track.language,
-                label: deriveTrackLabel(track.label, track.language),
+                label: deriveTrackLabel(track.label, track.language, this.player.i18n),
                 kind: track.kind,
                 index: i,
                 isDefault,
@@ -3750,10 +2175,22 @@
           );
           this.media.addEventListener(
             "error",
-            (_e) => {
+            () => {
               this.player.handleError(this.media.error);
             },
             { signal }
+          );
+          this.media.addEventListener(
+            "error",
+            (e) => {
+              if (!(e.target instanceof HTMLSourceElement) || isIOS()) return;
+              setTimeout(() => {
+                if (!signal.aborted && this.media.networkState === HTMLMediaElement.NETWORK_NO_SOURCE && this.player._hasFallbackFor(this.player.currentSource)) {
+                  this.player.handleError(new Error("No supported <source>"), this);
+                }
+              }, 0);
+            },
+            { signal, capture: true }
           );
           this.media.addEventListener(
             "emptied",
@@ -3803,10 +2240,14 @@
               this.media.src = fallback;
             }
           }
+          this.player._playRequested = true;
           const promise = this.media.play();
           if (promise !== void 0) {
             promise.catch((error) => {
               var _a, _b;
+              if (error.name === "NotAllowedError") {
+                this.player._playRequested = false;
+              }
               this.player.state.buffering = false;
               this.player.state.playing = false;
               this.player.state.paused = true;
@@ -3949,6 +2390,1126 @@
         }
         destroy() {
           this._listenerController.abort();
+        }
+      };
+    }
+  });
+
+  // src/i18n/languages/de.ts
+  var de_exports = {};
+  __export(de_exports, {
+    de: () => de
+  });
+  var de;
+  var init_de = __esm({
+    "src/i18n/languages/de.ts"() {
+      "use strict";
+      de = {
+        player: {
+          label: "Videoplayer",
+          controlsLabel: "Videoplayer-Steuerung",
+          play: "Abspielen",
+          pause: "Pause",
+          stop: "Stopp",
+          restart: "Von vorne beginnen",
+          rewind: "Zurückspulen",
+          forward: "Vorspulen",
+          rewindSeconds: "{seconds} Sekunden zurückspulen",
+          forwardSeconds: "{seconds} Sekunden vorspulen",
+          live: "Live",
+          goLive: "Zurück zur Live-Übertragung",
+          goLiveShort: "Live",
+          previous: "Vorheriger Titel",
+          next: "Nächster Titel",
+          playlist: "Wiedergabeliste umschalten",
+          volume: "Lautstärke",
+          mute: "Stumm",
+          unmute: "Ton ein",
+          fullscreen: "Vollbild",
+          exitFullscreen: "Vollbild beenden",
+          captions: "Untertitel",
+          chapters: "Kapitel",
+          quality: "Qualität",
+          captionStyling: "Untertitel-Stil",
+          transcript: "Transkript umschalten",
+          audioDescription: "Audiodeskription",
+          signLanguage: "Gebärdensprache-Video",
+          settings: "Einstellungen",
+          speed: "Wiedergabegeschwindigkeit",
+          pip: "Bild-in-Bild",
+          floatingPlayer: "Schwebender Player",
+          floatingPlayerClose: "Schwebenden Player schließen",
+          floatingPlayerEnter: "Video ausklappen",
+          floatingPlayerExit: "Video andocken",
+          floatingPlayerDialog: "Schwebender Videoplayer. D zum Verschieben, R zum Größenändern, Escape zum Schließen.",
+          download: "Herunterladen",
+          openOnYoutube: "Auf YouTube öffnen (neuer Tab)",
+          openOnVimeo: "Auf Vimeo öffnen (neuer Tab)",
+          openOnSoundcloud: "Auf SoundCloud öffnen (neuer Tab)",
+          openOnProvider: "Beim Anbieter öffnen (neuer Tab)",
+          soundcloudPlayer: "SoundCloud-Audioplayer",
+          vimeoPlayer: "Vimeo-Videoplayer",
+          downloadWithFormat: "Herunterladen {format}",
+          downloadWithSize: "Herunterladen ({size})",
+          downloadWithFormatSize: "Herunterladen {format} ({size})",
+          currentTime: "Aktuelle Zeit",
+          duration: "Dauer",
+          progress: "Fortschritt",
+          seekForward: "{seconds} Sekunden vorspulen",
+          seekBackward: "{seconds} Sekunden zurückspulen",
+          volumeUp: "Lauter",
+          volumeDown: "Leiser",
+          loading: "Lädt...",
+          loadingChapters: "Kapitel werden geladen...",
+          error: "Fehler beim Laden",
+          buffering: "Puffern...",
+          signLanguageVideo: "Gebärdensprache-Video",
+          closeSignLanguage: "Gebärdensprache-Video schließen",
+          signLanguageSettings: "Gebärdensprache-Einstellungen",
+          startPlaybackFirst: "Bitte starten Sie die Wiedergabe zuerst.",
+          startPlaybackForAudioDescription: "Bitte starten Sie die Wiedergabe zuerst, um die Audiodeskription zu nutzen.",
+          startPlaybackForSignLanguage: "Bitte starten Sie die Wiedergabe zuerst, um das Gebärdensprache-Video zu nutzen.",
+          noChapters: "Keine Kapitel verfügbar",
+          noCaptions: "Keine Untertitel verfügbar",
+          auto: "Automatisch",
+          autoQuality: "Automatisch (keine Qualitätsauswahl verfügbar)",
+          noQuality: "Qualitätsauswahl nicht verfügbar",
+          signLanguageDragResize: "Gebärdensprache-Video - Drücken Sie D zum Verschieben per Tastatur, R zum Ändern der Größe",
+          signLanguageDragActive: "Gebärdensprache-Video - Verschiebemodus aktiv. Pfeiltasten zum Bewegen, Escape zum Beenden.",
+          signLanguageResizeActive: "Gebärdensprache-Video - Größenänderungsmodus aktiv. Links-/Rechts-Pfeiltasten zum Ändern der Größe, Escape zum Beenden.",
+          enableSignDragMode: "Verschiebemodus aktivieren. Tastenkombination: D-Taste",
+          disableSignDragMode: "Verschiebemodus deaktivieren. Tastenkombination: D-Taste",
+          enableSignDragModeAria: "Tastatur-Verschiebemodus mit Pfeiltasten aktivieren. Tastenkombination: D-Taste",
+          disableSignDragModeAria: "Tastatur-Verschiebemodus mit Pfeiltasten deaktivieren. Tastenkombination: D-Taste",
+          enableSignResizeMode: "Größenänderungsmodus aktivieren. Tastenkombination: R-Taste",
+          disableSignResizeMode: "Größenänderungsmodus deaktivieren. Tastenkombination: R-Taste",
+          enableSignResizeModeAria: "Tastatur-Größenänderungsmodus mit Pfeiltasten aktivieren. Tastenkombination: R-Taste",
+          disableSignResizeModeAria: "Tastatur-Größenänderungsmodus mit Pfeiltasten deaktivieren. Tastenkombination: R-Taste",
+          signDragModeHint: "Verschiebemodus: Pfeiltasten zum Bewegen, Esc zum Beenden",
+          signResizeModeHint: "Größenänderungsmodus: Pfeiltasten zum Ändern, Esc zum Beenden",
+          signDragModeDisabled: "Verschiebemodus für Gebärdensprache-Video deaktiviert.",
+          signResizeModeDisabled: "Größenänderungsmodus für Gebärdensprache-Video deaktiviert.",
+          resizeHandle: "Größenänderung {direction}-Ecke",
+          moreOptions: "Weitere Optionen",
+          noMoreOptions: "Keine weiteren Optionen verfügbar",
+          playing: "Wird abgespielt",
+          paused: "Pausiert",
+          muted: "Stummgeschaltet",
+          unmuted: "Ton an",
+          captionsOn: "Untertitel an",
+          captionsOff: "Untertitel aus",
+          volumePercent: "Lautstärke {percent} Prozent",
+          volumePercentMuted: "Stummgeschaltet",
+          speedRate: "Geschwindigkeit {rate}x"
+        },
+        captions: {
+          off: "Aus",
+          select: "Untertitel auswählen",
+          fontSize: "Schriftgröße",
+          fontFamily: "Schriftart",
+          color: "Textfarbe",
+          backgroundColor: "Hintergrundfarbe",
+          opacity: "Deckkraft"
+        },
+        fontSizes: {
+          small: "Klein",
+          normal: "Normal",
+          large: "Groß",
+          xlarge: "Sehr groß"
+        },
+        fontFamilies: {
+          sansSerif: "Sans-serif",
+          serif: "Serif",
+          monospace: "Monospace"
+        },
+        styleLabels: {
+          textColor: "Textfarbe",
+          background: "Hintergrund",
+          font: "Schrift",
+          fontSize: "Schriftgröße",
+          opacity: "Deckkraft"
+        },
+        audioDescription: {
+          enable: "Audiodeskription aktivieren",
+          disable: "Audiodeskription deaktivieren"
+        },
+        signLanguage: {
+          show: "Gebärdensprache-Video anzeigen",
+          hide: "Gebärdensprache-Video ausblenden",
+          showInMainView: "Gebärdensprache im Hauptvideo anzeigen",
+          hideInMainView: "Gebärdensprache aus Hauptvideo entfernen"
+        },
+        transcript: {
+          title: "Transkript",
+          ariaLabel: "Video-Transkript",
+          close: "Transkript schließen",
+          loading: "Transkript wird geladen...",
+          noTranscript: "Kein Transkript für dieses Video verfügbar.",
+          settings: "Transkript-Einstellungen. Eingabetaste zum Öffnen des Menüs drücken oder D zum Aktivieren des Verschiebemodus",
+          keyboardDragMode: "Tastatur-Verschiebemodus mit Pfeiltasten umschalten. Tastenkombination: D-Taste",
+          keyboardDragActive: "⌨️ Tastatur-Verschiebemodus aktiv (Pfeiltasten zum Bewegen, Umschalt+Pfeiltasten für große Schritte, D oder ESC zum Beenden)",
+          dragResizePrompt: "Drücken Sie D zum Verschieben oder R zur Größenänderung. Home setzt die Position zurück, Esc schließt.",
+          dragModeEnabled: "Tastatur-Verschiebemodus aktiviert. Pfeiltasten zum Bewegen, Umschalt+Pfeiltasten für größere Schritte. D oder Esc zum Beenden.",
+          dragModeDisabled: "Tastatur-Verschiebemodus deaktiviert.",
+          enableDragMode: "Verschiebemodus aktivieren. Tastenkombination: D-Taste",
+          disableDragMode: "Verschiebemodus deaktivieren. Tastenkombination: D-Taste",
+          enableDragModeAria: "Tastatur-Verschiebemodus mit Pfeiltasten aktivieren. Tastenkombination: D-Taste",
+          disableDragModeAria: "Tastatur-Verschiebemodus mit Pfeiltasten deaktivieren. Tastenkombination: D-Taste",
+          resizeWindow: "Fenster vergrößern/verkleinern",
+          disableResizeWindow: "Resize-Modus deaktivieren",
+          enableResizeMode: "Größenänderungsmodus aktivieren. Tastenkombination: R-Taste",
+          disableResizeMode: "Größenänderungsmodus deaktivieren. Tastenkombination: R-Taste",
+          enableResizeModeAria: "Tastatur-Größenänderungsmodus mit Pfeiltasten aktivieren. Tastenkombination: R-Taste",
+          disableResizeModeAria: "Tastatur-Größenänderungsmodus mit Pfeiltasten deaktivieren. Tastenkombination: R-Taste",
+          resizeModeHint: "Griffe aktiviert. Ziehen Sie Kanten oder Ecken zum Anpassen. Esc oder R zum Beenden.",
+          resizeModeEnabled: "Resize-Modus aktiviert. Kanten oder Ecken ziehen; Esc oder R beendet.",
+          resizeModeDisabled: "Resize-Modus deaktiviert.",
+          dragModeBadge: "Verschiebemodus: Pfeiltasten zum Bewegen, Esc zum Beenden",
+          resizeModeBadge: "Resize-Modus: Kanten oder Ecken ziehen, Esc zum Beenden",
+          positionReset: "Transkriptposition zurückgesetzt.",
+          styleTranscript: "Transkript-Stileinstellungen öffnen",
+          closeMenu: "Menü schließen",
+          styleTitle: "Transkript-Stil",
+          autoscroll: "Auto-Scroll",
+          settingsMenu: "Transkript-Dialog-Einstellungen",
+          showTimestamps: "Zeitstempel anzeigen",
+          hideTimestamps: "Zeitstempel ausblenden",
+          showTimestampsAria: "Zeitstempel im Transkript anzeigen",
+          hideTimestampsAria: "Zeitstempel im Transkript ausblenden",
+          seekTo: "Springe zu {time}"
+        },
+        settings: {
+          title: "Einstellungen",
+          quality: "Qualität",
+          speed: "Geschwindigkeit",
+          captions: "Untertitel",
+          language: "Sprache",
+          reset: "Zurücksetzen",
+          close: "Schließen"
+        },
+        help: {
+          title: "Tastaturkürzel",
+          button: "Tastaturkürzel",
+          close: "Schließen",
+          or: "oder",
+          liveSectionTitle: "Livestream-Steuerung",
+          keys: {
+            space: "Leertaste"
+          },
+          actions: {
+            "play-pause": "Wiedergabe / Pause",
+            "seek-backward": "Zurückspulen",
+            "seek-forward": "Vorspulen",
+            "seek-forward-live": "Vorspulen (wenn hinter Live)",
+            "volume-up": "Lauter",
+            "volume-down": "Leiser",
+            mute: "Stumm / Ton an",
+            captions: "Untertitel umschalten",
+            "caption-style-menu": "Untertitel-Stil",
+            "speed-down": "Langsamer",
+            "speed-up": "Schneller",
+            "speed-menu": "Wiedergabegeschwindigkeit",
+            "quality-menu": "Qualität",
+            "chapters-menu": "Kapitel",
+            "transcript-toggle": "Transkript umschalten",
+            fullscreen: "Vollbild umschalten",
+            help: "Tastaturkürzel"
+          },
+          live: {
+            skipBack: "Zurückspringen",
+            skipBackDesc: "{seconds} Sekunden — immer verfügbar",
+            skipForward: "Vorspringen",
+            skipForwardDesc: "{seconds} Sekunden — nur wenn Sie hinter der Live-Übertragung sind",
+            goLive: "Zurück zur Live-Übertragung",
+            goLiveDesc: "Springt zur aktuellen Live-Position und setzt die Wiedergabe fort",
+            progress: "Fortschrittsbalken",
+            progressDesc: "Zeigt Ihre Position im verfügbaren Zurückspul-Fenster; der rechte Rand ist live",
+            liveBadge: "LIVE-Kennzeichnung",
+            liveBadgeDesc: "An der Live-Position sichtbar; nach dem Zurückspulen zeigt die Zeit davor, wie weit Sie hinter Live sind"
+          }
+        },
+        speeds: {
+          normal: "Normal"
+        },
+        time: {
+          display: "Zeitanzeige",
+          durationPrefix: "Dauer: ",
+          behindLive: "{time} hinter Live",
+          of: "von",
+          hour: "{count} Stunde",
+          hours: "{count} Stunden",
+          minute: "{count} Minute",
+          minutes: "{count} Minuten",
+          second: "{count} Sekunde",
+          seconds: "{count} Sekunden"
+        },
+        resume: {
+          prompt: "Bei {time} fortsetzen?",
+          resume: "Fortsetzen",
+          startOver: "Von vorne"
+        },
+        playlist: {
+          title: "Wiedergabeliste",
+          trackOf: "Titel {current} von {total}",
+          nowPlaying: "Läuft gerade: Titel {current} von {total}. {title}{artist}",
+          by: " von ",
+          untitled: "Ohne Titel",
+          trackUntitled: "Titel {number}",
+          currentlyPlaying: "Wird gerade abgespielt",
+          notPlaying: "Nicht aktiv",
+          pressEnterPlay: "Eingabetaste zum Abspielen",
+          pressEnterRestart: "Eingabetaste zum Neustart",
+          keyboardInstructions: "Wiedergabelisten-Navigation: Verwenden Sie die Pfeiltasten nach oben und unten, um zwischen Titeln zu wechseln. Drücken Sie Bild auf oder Bild ab, um 5 Titel zu überspringen. Drücken Sie Pos1, um zum ersten Titel zu springen, Ende für den letzten Titel. Drücken Sie die Eingabetaste oder Leertaste, um den ausgewählten Titel abzuspielen.",
+          endOfPlaylist: "Ende der Wiedergabeliste. {current} von {total}.",
+          beginningOfPlaylist: "Anfang der Wiedergabeliste. 1 von {total}.",
+          jumpedToLastTrack: "Zum letzten Titel gesprungen. {current} von {total}.",
+          jumpedToFirstTrack: "Zum ersten Titel gesprungen. 1 von {total}.",
+          firstTrack: "Erster Titel. 1 von {total}.",
+          lastTrack: "Letzter Titel. {current} von {total}."
+        },
+        trackInfo: {
+          descriptionShow: "Beschreibung anzeigen",
+          descriptionHide: "Beschreibung ausblenden"
+        }
+      };
+    }
+  });
+
+  // src/i18n/languages/es.ts
+  var es_exports = {};
+  __export(es_exports, {
+    es: () => es
+  });
+  var es;
+  var init_es = __esm({
+    "src/i18n/languages/es.ts"() {
+      "use strict";
+      es = {
+        player: {
+          label: "Reproductor de video",
+          controlsLabel: "Controles del reproductor de video",
+          play: "Reproducir",
+          pause: "Pausa",
+          stop: "Detener",
+          restart: "Reiniciar desde el principio",
+          rewind: "Retroceder",
+          forward: "Avanzar",
+          rewindSeconds: "Retroceder {seconds} segundos",
+          forwardSeconds: "Avanzar {seconds} segundos",
+          live: "En directo",
+          goLive: "Ir a la emisión en directo",
+          goLiveShort: "Directo",
+          previous: "Pista anterior",
+          next: "Siguiente pista",
+          playlist: "Alternar lista de reproducción",
+          volume: "Volumen",
+          mute: "Silenciar",
+          unmute: "Activar sonido",
+          fullscreen: "Pantalla completa",
+          exitFullscreen: "Salir de pantalla completa",
+          captions: "Subtítulos",
+          chapters: "Capítulos",
+          quality: "Calidad",
+          captionStyling: "Estilo de subtítulos",
+          transcript: "Alternar transcripción",
+          audioDescription: "Audiodescripción",
+          signLanguage: "Video en lengua de señas",
+          settings: "Configuración",
+          speed: "Velocidad de reproducción",
+          pip: "Imagen en imagen",
+          floatingPlayer: "Reproductor flotante",
+          floatingPlayerClose: "Cerrar reproductor flotante",
+          floatingPlayerEnter: "Sacar el vídeo",
+          floatingPlayerExit: "Anclar el vídeo",
+          floatingPlayerDialog: "Reproductor de vídeo flotante. Pulsa D para mover, R para redimensionar, Escape para cerrar.",
+          download: "Descargar",
+          openOnYoutube: "Abrir en YouTube (nueva pestaña)",
+          openOnVimeo: "Abrir en Vimeo (nueva pestaña)",
+          openOnSoundcloud: "Abrir en SoundCloud (nueva pestaña)",
+          openOnProvider: "Abrir en el sitio del proveedor (nueva pestaña)",
+          soundcloudPlayer: "Reproductor de audio de SoundCloud",
+          vimeoPlayer: "Reproductor de video de Vimeo",
+          downloadWithFormat: "Descargar {format}",
+          downloadWithSize: "Descargar ({size})",
+          downloadWithFormatSize: "Descargar {format} ({size})",
+          currentTime: "Tiempo actual",
+          duration: "Duración",
+          progress: "Progreso",
+          seekForward: "Avanzar {seconds} segundos",
+          seekBackward: "Retroceder {seconds} segundos",
+          volumeUp: "Subir volumen",
+          volumeDown: "Bajar volumen",
+          loading: "Cargando...",
+          loadingChapters: "Cargando capítulos...",
+          error: "Error al cargar",
+          buffering: "Almacenando en búfer...",
+          signLanguageVideo: "Video en Lengua de Señas",
+          closeSignLanguage: "Cerrar video en lengua de señas",
+          signLanguageSettings: "Configuración de lengua de señas",
+          startPlaybackFirst: "Inicie primero la reproducción.",
+          startPlaybackForAudioDescription: "Inicie primero la reproducción para usar la audiodescripción.",
+          startPlaybackForSignLanguage: "Inicie primero la reproducción para usar el video en lengua de señas.",
+          noChapters: "No hay capítulos disponibles",
+          noCaptions: "No hay subtítulos disponibles",
+          auto: "Automático",
+          autoQuality: "Automático (selección de calidad no disponible)",
+          noQuality: "Selección de calidad no disponible",
+          signLanguageDragResize: "Video en Lengua de Señas - Presione D para arrastrar con el teclado, R para cambiar el tamaño",
+          signLanguageDragActive: "Video en Lengua de Señas - Modo de arrastre activo. Use las teclas de flecha para mover, Escape para salir.",
+          signLanguageResizeActive: "Video en Lengua de Señas - Modo de cambio de tamaño activo. Use las teclas de flecha izquierda/derecha para cambiar el tamaño, Escape para salir.",
+          enableSignDragMode: "Activar modo de arrastre. Atajo: tecla D",
+          disableSignDragMode: "Desactivar modo de arrastre. Atajo: tecla D",
+          enableSignDragModeAria: "Activar modo de arrastre con teclado usando teclas de flecha. Atajo: tecla D",
+          disableSignDragModeAria: "Desactivar modo de arrastre con teclado usando teclas de flecha. Atajo: tecla D",
+          enableSignResizeMode: "Activar modo de cambio de tamaño. Atajo: tecla R",
+          disableSignResizeMode: "Desactivar modo de cambio de tamaño. Atajo: tecla R",
+          enableSignResizeModeAria: "Activar modo de cambio de tamaño con teclado usando teclas de flecha. Atajo: tecla R",
+          disableSignResizeModeAria: "Desactivar modo de cambio de tamaño con teclado usando teclas de flecha. Atajo: tecla R",
+          signDragModeHint: "Modo de arrastre: flechas para mover, Esc para salir",
+          signResizeModeHint: "Modo de cambio de tamaño: flechas para redimensionar, Esc para salir",
+          signDragModeDisabled: "Modo de arrastre del video en lengua de señas desactivado.",
+          signResizeModeDisabled: "Modo de cambio de tamaño del video en lengua de señas desactivado.",
+          resizeHandle: "Cambiar tamaño esquina {direction}",
+          moreOptions: "Más opciones",
+          noMoreOptions: "No hay opciones adicionales disponibles",
+          playing: "Reproduciendo",
+          paused: "En pausa",
+          muted: "Silenciado",
+          unmuted: "Sonido activado",
+          captionsOn: "Subtítulos activados",
+          captionsOff: "Subtítulos desactivados",
+          volumePercent: "Volumen {percent} por ciento",
+          volumePercentMuted: "Silenciado",
+          speedRate: "Velocidad {rate}x"
+        },
+        captions: {
+          off: "Desactivado",
+          select: "Seleccionar subtítulos",
+          fontSize: "Tamaño de fuente",
+          fontFamily: "Familia de fuente",
+          color: "Color de texto",
+          backgroundColor: "Color de fondo",
+          opacity: "Opacidad"
+        },
+        fontSizes: {
+          small: "Pequeño",
+          normal: "Normal",
+          large: "Grande",
+          xlarge: "Muy grande"
+        },
+        fontFamilies: {
+          sansSerif: "Sans-serif",
+          serif: "Serif",
+          monospace: "Monospace"
+        },
+        styleLabels: {
+          textColor: "Color de texto",
+          background: "Fondo",
+          font: "Fuente",
+          fontSize: "Tamaño de fuente",
+          opacity: "Opacidad"
+        },
+        audioDescription: {
+          enable: "Activar audiodescripción",
+          disable: "Desactivar audiodescripción"
+        },
+        signLanguage: {
+          show: "Mostrar video en lengua de señas",
+          hide: "Ocultar video en lengua de señas",
+          showInMainView: "Mostrar lengua de señas en video principal",
+          hideInMainView: "Ocultar lengua de señas del video principal"
+        },
+        transcript: {
+          title: "Transcripción",
+          ariaLabel: "Transcripción de video",
+          close: "Cerrar transcripción",
+          loading: "Cargando transcripción...",
+          noTranscript: "No hay transcripción disponible para este video.",
+          settings: "Configuración de transcripción. Presione Enter para abrir el menú o D para activar el modo de arrastre",
+          keyboardDragMode: "Alternar modo de arrastre con teclado usando teclas de flecha. Atajo: tecla D",
+          keyboardDragActive: "⌨️ Modo de Arrastre con Teclado Activo (Teclas de flecha para mover, Mayús+Flechas para pasos grandes, D o ESC para salir)",
+          dragResizePrompt: "Pulsa D para mover o R para cambiar el tamaño. Home restablece la posición; Esc cierra.",
+          dragModeEnabled: "Modo de arrastre con teclado activado. Usa flechas para mover, Mayús+Flechas para pasos grandes. Pulsa D o Esc para salir.",
+          dragModeDisabled: "Modo de arrastre con teclado desactivado.",
+          enableDragMode: "Activar modo de arrastre. Atajo: tecla D",
+          disableDragMode: "Desactivar modo de arrastre. Atajo: tecla D",
+          enableDragModeAria: "Activar modo de arrastre con teclado usando teclas de flecha. Atajo: tecla D",
+          disableDragModeAria: "Desactivar modo de arrastre con teclado usando teclas de flecha. Atajo: tecla D",
+          resizeWindow: "Cambiar tamaño de ventana",
+          disableResizeWindow: "Desactivar modo de cambio de tamaño",
+          enableResizeMode: "Activar modo de cambio de tamaño. Atajo: tecla R",
+          disableResizeMode: "Desactivar modo de cambio de tamaño. Atajo: tecla R",
+          enableResizeModeAria: "Activar modo de cambio de tamaño con teclado usando teclas de flecha. Atajo: tecla R",
+          disableResizeModeAria: "Desactivar modo de cambio de tamaño con teclado usando teclas de flecha. Atajo: tecla R",
+          resizeModeHint: "Controladores habilitados. Arrastra bordes o esquinas para ajustar. Pulsa Esc o R para salir.",
+          resizeModeEnabled: "Modo de cambio de tamaño activado. Arrastra bordes o esquinas. Pulsa Esc o R para salir.",
+          resizeModeDisabled: "Modo de cambio de tamaño desactivado.",
+          dragModeBadge: "Modo mover: flechas para mover, Esc para salir",
+          resizeModeBadge: "Modo redimensionar: arrastra bordes o esquinas, Esc para salir",
+          positionReset: "Posición de la transcripción restablecida.",
+          styleTranscript: "Abrir configuración de estilo de transcripción",
+          closeMenu: "Cerrar menú",
+          styleTitle: "Estilo de Transcripción",
+          autoscroll: "Desplazamiento automático",
+          settingsMenu: "Configuración del diálogo de transcripción",
+          showTimestamps: "Mostrar marcas de tiempo",
+          hideTimestamps: "Ocultar marcas de tiempo",
+          showTimestampsAria: "Mostrar marcas de tiempo en la transcripción",
+          hideTimestampsAria: "Ocultar marcas de tiempo en la transcripción",
+          seekTo: "Saltar a {time}"
+        },
+        settings: {
+          title: "Configuración",
+          quality: "Calidad",
+          speed: "Velocidad",
+          captions: "Subtítulos",
+          language: "Idioma",
+          reset: "Restablecer",
+          close: "Cerrar"
+        },
+        help: {
+          title: "Atajos de teclado",
+          button: "Atajos de teclado",
+          close: "Cerrar",
+          or: "o",
+          liveSectionTitle: "Controles de emisión en directo",
+          keys: {
+            space: "Espacio"
+          },
+          actions: {
+            "play-pause": "Reproducir / Pausar",
+            "seek-backward": "Retroceder",
+            "seek-forward": "Avanzar",
+            "seek-forward-live": "Avanzar (cuando va retrasado respecto al directo)",
+            "volume-up": "Subir volumen",
+            "volume-down": "Bajar volumen",
+            mute: "Silenciar / Activar sonido",
+            captions: "Alternar subtítulos",
+            "caption-style-menu": "Estilo de subtítulos",
+            "speed-down": "Reducir velocidad",
+            "speed-up": "Aumentar velocidad",
+            "speed-menu": "Velocidad de reproducción",
+            "quality-menu": "Calidad",
+            "chapters-menu": "Capítulos",
+            "transcript-toggle": "Alternar transcripción",
+            fullscreen: "Alternar pantalla completa",
+            help: "Atajos de teclado"
+          },
+          live: {
+            skipBack: "Retroceder",
+            skipBackDesc: "{seconds} segundos — siempre disponible",
+            skipForward: "Avanzar",
+            skipForwardDesc: "{seconds} segundos — solo cuando va retrasado respecto al directo",
+            goLive: "Ir al directo",
+            goLiveDesc: "Salta al punto en directo actual y reanuda la reproducción",
+            progress: "Barra de progreso",
+            progressDesc: "Muestra su posición dentro de la ventana de rebobinado; el borde derecho es el directo",
+            liveBadge: "Indicador EN DIRECTO",
+            liveBadgeDesc: "Visible en el directo; al rebobinar, la hora anterior muestra el retraso respecto al directo"
+          }
+        },
+        speeds: {
+          normal: "Normal"
+        },
+        time: {
+          display: "Visualización de tiempo",
+          durationPrefix: "Duración: ",
+          behindLive: "{time} de retraso respecto al directo",
+          of: "de",
+          hour: "{count} hora",
+          hours: "{count} horas",
+          minute: "{count} minuto",
+          minutes: "{count} minutos",
+          second: "{count} segundo",
+          seconds: "{count} segundos"
+        },
+        resume: {
+          prompt: "¿Continuar desde {time}?",
+          resume: "Continuar",
+          startOver: "Empezar de nuevo"
+        },
+        playlist: {
+          title: "Lista de reproducción",
+          trackOf: "Pista {current} de {total}",
+          nowPlaying: "Reproduciendo ahora: Pista {current} de {total}. {title}{artist}",
+          by: " por ",
+          untitled: "Sin título",
+          trackUntitled: "Pista {number}",
+          currentlyPlaying: "Reproduciendo actualmente",
+          notPlaying: "Sin reproducir",
+          pressEnterPlay: "Pulsa Enter para reproducir",
+          pressEnterRestart: "Pulsa Enter para reiniciar",
+          keyboardInstructions: "Navegación de lista de reproducción: Use las teclas de flecha arriba y abajo para moverse entre pistas. Pulse Retroceder página o Avanzar página para saltar 5 pistas. Pulse Inicio para ir a la primera pista, Fin para la última pista. Pulse Intro o Espacio para reproducir la pista seleccionada.",
+          endOfPlaylist: "Fin de la lista de reproducción. {current} de {total}.",
+          beginningOfPlaylist: "Inicio de la lista de reproducción. 1 de {total}.",
+          jumpedToLastTrack: "Saltó a la última pista. {current} de {total}.",
+          jumpedToFirstTrack: "Saltó a la primera pista. 1 de {total}.",
+          firstTrack: "Primera pista. 1 de {total}.",
+          lastTrack: "Última pista. {current} de {total}."
+        },
+        trackInfo: {
+          descriptionShow: "Mostrar descripción",
+          descriptionHide: "Ocultar descripción"
+        }
+      };
+    }
+  });
+
+  // src/i18n/languages/fr.ts
+  var fr_exports = {};
+  __export(fr_exports, {
+    fr: () => fr
+  });
+  var fr;
+  var init_fr = __esm({
+    "src/i18n/languages/fr.ts"() {
+      "use strict";
+      fr = {
+        player: {
+          label: "Lecteur vidéo",
+          controlsLabel: "Commandes du lecteur vidéo",
+          play: "Lecture",
+          pause: "Pause",
+          stop: "Arrêt",
+          restart: "Redémarrer du début",
+          rewind: "Reculer",
+          forward: "Avancer",
+          rewindSeconds: "Reculer de {seconds} secondes",
+          forwardSeconds: "Avancer de {seconds} secondes",
+          live: "Direct",
+          goLive: "Revenir au direct",
+          goLiveShort: "Direct",
+          previous: "Piste précédente",
+          next: "Piste suivante",
+          playlist: "Basculer la liste de lecture",
+          volume: "Volume",
+          mute: "Muet",
+          unmute: "Activer le son",
+          fullscreen: "Plein écran",
+          exitFullscreen: "Quitter le plein écran",
+          captions: "Sous-titres",
+          chapters: "Chapitres",
+          quality: "Qualité",
+          captionStyling: "Style des sous-titres",
+          transcript: "Activer/désactiver la transcription",
+          audioDescription: "Audiodescription",
+          signLanguage: "Vidéo en langue des signes",
+          settings: "Paramètres",
+          speed: "Vitesse de lecture",
+          pip: "Image dans l'image",
+          floatingPlayer: "Lecteur flottant",
+          floatingPlayerClose: "Fermer le lecteur flottant",
+          floatingPlayerEnter: "Détacher la vidéo",
+          floatingPlayerExit: "Rattacher la vidéo",
+          floatingPlayerDialog: "Lecteur vidéo flottant. Appuyez sur D pour déplacer, R pour redimensionner, Échap pour fermer.",
+          download: "Télécharger",
+          openOnYoutube: "Ouvrir sur YouTube (nouvel onglet)",
+          openOnVimeo: "Ouvrir sur Vimeo (nouvel onglet)",
+          openOnSoundcloud: "Ouvrir sur SoundCloud (nouvel onglet)",
+          openOnProvider: "Ouvrir sur le site du fournisseur (nouvel onglet)",
+          soundcloudPlayer: "Lecteur audio SoundCloud",
+          vimeoPlayer: "Lecteur vidéo Vimeo",
+          downloadWithFormat: "Télécharger {format}",
+          downloadWithSize: "Télécharger ({size})",
+          downloadWithFormatSize: "Télécharger {format} ({size})",
+          currentTime: "Temps actuel",
+          duration: "Durée",
+          progress: "Progression",
+          seekForward: "Avancer de {seconds} secondes",
+          seekBackward: "Reculer de {seconds} secondes",
+          volumeUp: "Augmenter le volume",
+          volumeDown: "Diminuer le volume",
+          loading: "Chargement...",
+          loadingChapters: "Chargement des chapitres...",
+          error: "Erreur de chargement",
+          buffering: "Mise en mémoire tampon...",
+          signLanguageVideo: "Vidéo en Langue des Signes",
+          closeSignLanguage: "Fermer la vidéo en langue des signes",
+          signLanguageSettings: "Paramètres de la langue des signes",
+          startPlaybackFirst: "Veuillez d'abord lancer la lecture.",
+          startPlaybackForAudioDescription: "Veuillez d'abord lancer la lecture pour utiliser l'audiodescription.",
+          startPlaybackForSignLanguage: "Veuillez d'abord lancer la lecture pour utiliser la vidéo en langue des signes.",
+          noChapters: "Aucun chapitre disponible",
+          noCaptions: "Aucun sous-titre disponible",
+          auto: "Automatique",
+          autoQuality: "Automatique (sélection de qualité non disponible)",
+          noQuality: "Sélection de qualité non disponible",
+          signLanguageDragResize: "Vidéo en Langue des Signes - Appuyez sur D pour déplacer avec le clavier, R pour redimensionner",
+          signLanguageDragActive: "Vidéo en Langue des Signes - Mode glissement actif. Utilisez les touches fléchées pour déplacer, Échap pour quitter.",
+          signLanguageResizeActive: "Vidéo en Langue des Signes - Mode redimensionnement actif. Utilisez les touches fléchées gauche/droite pour redimensionner, Échap pour quitter.",
+          enableSignDragMode: "Activer le mode glissement. Raccourci : touche D",
+          disableSignDragMode: "Désactiver le mode glissement. Raccourci : touche D",
+          enableSignDragModeAria: "Activer le mode glissement clavier avec les touches fléchées. Raccourci : touche D",
+          disableSignDragModeAria: "Désactiver le mode glissement clavier avec les touches fléchées. Raccourci : touche D",
+          enableSignResizeMode: "Activer le mode redimensionnement. Raccourci : touche R",
+          disableSignResizeMode: "Désactiver le mode redimensionnement. Raccourci : touche R",
+          enableSignResizeModeAria: "Activer le mode redimensionnement clavier avec les touches fléchées. Raccourci : touche R",
+          disableSignResizeModeAria: "Désactiver le mode redimensionnement clavier avec les touches fléchées. Raccourci : touche R",
+          signDragModeHint: "Mode glissement : flèches pour déplacer, Échap pour quitter",
+          signResizeModeHint: "Mode redimensionnement : flèches pour redimensionner, Échap pour quitter",
+          signDragModeDisabled: "Mode glissement de la vidéo en langue des signes désactivé.",
+          signResizeModeDisabled: "Mode redimensionnement de la vidéo en langue des signes désactivé.",
+          resizeHandle: "Redimensionner coin {direction}",
+          moreOptions: "Plus d'options",
+          noMoreOptions: "Aucune option supplémentaire disponible",
+          playing: "Lecture en cours",
+          paused: "En pause",
+          muted: "Muet",
+          unmuted: "Son activé",
+          captionsOn: "Sous-titres activés",
+          captionsOff: "Sous-titres désactivés",
+          volumePercent: "Volume {percent} pour cent",
+          volumePercentMuted: "Muet",
+          speedRate: "Vitesse {rate}x"
+        },
+        captions: {
+          off: "Désactivé",
+          select: "Sélectionner les sous-titres",
+          fontSize: "Taille de police",
+          fontFamily: "Police",
+          color: "Couleur du texte",
+          backgroundColor: "Couleur de fond",
+          opacity: "Opacité"
+        },
+        fontSizes: {
+          small: "Petit",
+          normal: "Normal",
+          large: "Grand",
+          xlarge: "Très grand"
+        },
+        fontFamilies: {
+          sansSerif: "Sans-serif",
+          serif: "Serif",
+          monospace: "Monospace"
+        },
+        styleLabels: {
+          textColor: "Couleur du texte",
+          background: "Arrière-plan",
+          font: "Police",
+          fontSize: "Taille de police",
+          opacity: "Opacité"
+        },
+        audioDescription: {
+          enable: "Activer l'audiodescription",
+          disable: "Désactiver l'audiodescription"
+        },
+        signLanguage: {
+          show: "Afficher la vidéo en langue des signes",
+          hide: "Masquer la vidéo en langue des signes",
+          showInMainView: "Afficher langue des signes dans la vidéo principale",
+          hideInMainView: "Masquer langue des signes de la vidéo principale"
+        },
+        transcript: {
+          title: "Transcription",
+          ariaLabel: "Transcription vidéo",
+          close: "Fermer la transcription",
+          loading: "Chargement de la transcription...",
+          noTranscript: "Aucune transcription disponible pour cette vidéo.",
+          settings: "Paramètres de transcription. Appuyez sur Entrée pour ouvrir le menu ou D pour activer le mode glissement",
+          keyboardDragMode: "Basculer le mode glissement avec les touches fléchées. Raccourci: touche D",
+          keyboardDragActive: "⌨️ Mode Glissement Clavier Actif (Touches fléchées pour déplacer, Maj+Fléchées pour grands pas, D ou Échap pour quitter)",
+          dragResizePrompt: "Appuyez sur D pour déplacer ou R pour redimensionner. Home réinitialise la position, Échap ferme.",
+          dragModeEnabled: "Mode glissement clavier activé. Utilisez les flèches pour déplacer, Maj+Flèches pour de grands pas. Appuyez sur D ou Échap pour quitter.",
+          dragModeDisabled: "Mode glissement clavier désactivé.",
+          enableDragMode: "Activer le mode glissement. Raccourci : touche D",
+          disableDragMode: "Désactiver le mode glissement. Raccourci : touche D",
+          enableDragModeAria: "Activer le mode glissement clavier avec les touches fléchées. Raccourci : touche D",
+          disableDragModeAria: "Désactiver le mode glissement clavier avec les touches fléchées. Raccourci : touche D",
+          resizeWindow: "Redimensionner la fenêtre",
+          disableResizeWindow: "Désactiver le mode de redimensionnement",
+          enableResizeMode: "Activer le mode redimensionnement. Raccourci : touche R",
+          disableResizeMode: "Désactiver le mode redimensionnement. Raccourci : touche R",
+          enableResizeModeAria: "Activer le mode redimensionnement clavier avec les touches fléchées. Raccourci : touche R",
+          disableResizeModeAria: "Désactiver le mode redimensionnement clavier avec les touches fléchées. Raccourci : touche R",
+          resizeModeHint: "Poignées activées. Faites glisser les bords ou les coins pour ajuster. Appuyez sur Échap ou R pour quitter.",
+          resizeModeEnabled: "Mode redimensionnement activé. Faites glisser les bords ou coins. Appuyez sur Échap ou R pour quitter.",
+          resizeModeDisabled: "Mode redimensionnement désactivé.",
+          dragModeBadge: "Mode déplacement : flèches pour déplacer, Échap pour quitter",
+          resizeModeBadge: "Mode redimensionnement : faites glisser les bords ou les coins, Échap pour quitter",
+          positionReset: "Position de la transcription réinitialisée.",
+          styleTranscript: "Ouvrir les paramètres de style de transcription",
+          closeMenu: "Fermer le menu",
+          styleTitle: "Style de Transcription",
+          autoscroll: "Défilement automatique",
+          settingsMenu: "Paramètres de dialogue de transcription",
+          showTimestamps: "Afficher les horodatages",
+          hideTimestamps: "Masquer les horodatages",
+          showTimestampsAria: "Afficher les horodatages dans la transcription",
+          hideTimestampsAria: "Masquer les horodatages dans la transcription",
+          seekTo: "Aller à {time}"
+        },
+        settings: {
+          title: "Paramètres",
+          quality: "Qualité",
+          speed: "Vitesse",
+          captions: "Sous-titres",
+          language: "Langue",
+          reset: "Réinitialiser",
+          close: "Fermer"
+        },
+        help: {
+          title: "Raccourcis clavier",
+          button: "Raccourcis clavier",
+          close: "Fermer",
+          or: "ou",
+          liveSectionTitle: "Commandes du direct",
+          keys: {
+            space: "Espace"
+          },
+          actions: {
+            "play-pause": "Lecture / Pause",
+            "seek-backward": "Reculer",
+            "seek-forward": "Avancer",
+            "seek-forward-live": "Avancer (en retard sur le direct)",
+            "volume-up": "Augmenter le volume",
+            "volume-down": "Baisser le volume",
+            mute: "Couper / Activer le son",
+            captions: "Activer/désactiver les sous-titres",
+            "caption-style-menu": "Style des sous-titres",
+            "speed-down": "Ralentir",
+            "speed-up": "Accélérer",
+            "speed-menu": "Vitesse de lecture",
+            "quality-menu": "Qualité",
+            "chapters-menu": "Chapitres",
+            "transcript-toggle": "Activer/désactiver la transcription",
+            fullscreen: "Activer/désactiver le plein écran",
+            help: "Raccourcis clavier"
+          },
+          live: {
+            skipBack: "Reculer",
+            skipBackDesc: "{seconds} secondes — toujours disponible",
+            skipForward: "Avancer",
+            skipForwardDesc: "{seconds} secondes — uniquement en retard sur le direct",
+            goLive: "Revenir au direct",
+            goLiveDesc: "Rejoint le point live actuel et reprend la lecture",
+            progress: "Barre de progression",
+            progressDesc: "Indique votre position dans la fenêtre de retour arrière ; le bord droit est le direct",
+            liveBadge: "Badge DIRECT",
+            liveBadgeDesc: "Affiché au direct ; après un retour arrière, l’heure indique le retard sur le direct"
+          }
+        },
+        speeds: {
+          normal: "Normal"
+        },
+        time: {
+          display: "Affichage du temps",
+          durationPrefix: "Durée : ",
+          behindLive: "{time} de retard sur le direct",
+          of: "sur",
+          hour: "{count} heure",
+          hours: "{count} heures",
+          minute: "{count} minute",
+          minutes: "{count} minutes",
+          second: "{count} seconde",
+          seconds: "{count} secondes"
+        },
+        resume: {
+          prompt: "Reprendre à {time} ?",
+          resume: "Reprendre",
+          startOver: "Recommencer"
+        },
+        playlist: {
+          title: "Liste de lecture",
+          trackOf: "Piste {current} sur {total}",
+          nowPlaying: "Lecture en cours : Piste {current} sur {total}. {title}{artist}",
+          by: " par ",
+          untitled: "Sans titre",
+          trackUntitled: "Piste {number}",
+          currentlyPlaying: "En cours de lecture",
+          notPlaying: "Non en lecture",
+          pressEnterPlay: "Appuyez sur Entrée pour lire",
+          pressEnterRestart: "Appuyez sur Entrée pour recommencer",
+          keyboardInstructions: "Navigation de la liste de lecture : Utilisez les touches fléchées haut et bas pour naviguer entre les pistes. Appuyez sur Page précédente ou Page suivante pour sauter 5 pistes. Appuyez sur Début pour aller à la première piste, Fin pour la dernière piste. Appuyez sur Entrée ou Espace pour lire la piste sélectionnée.",
+          endOfPlaylist: "Fin de la liste de lecture. {current} sur {total}.",
+          beginningOfPlaylist: "Début de la liste de lecture. 1 sur {total}.",
+          jumpedToLastTrack: "Sauté à la dernière piste. {current} sur {total}.",
+          jumpedToFirstTrack: "Sauté à la première piste. 1 sur {total}.",
+          firstTrack: "Première piste. 1 sur {total}.",
+          lastTrack: "Dernière piste. {current} sur {total}."
+        },
+        trackInfo: {
+          descriptionShow: "Afficher la description",
+          descriptionHide: "Masquer la description"
+        }
+      };
+    }
+  });
+
+  // src/i18n/languages/ja.ts
+  var ja_exports = {};
+  __export(ja_exports, {
+    ja: () => ja
+  });
+  var ja;
+  var init_ja = __esm({
+    "src/i18n/languages/ja.ts"() {
+      "use strict";
+      ja = {
+        player: {
+          label: "ビデオプレーヤー",
+          controlsLabel: "ビデオプレーヤーのコントロール",
+          play: "再生",
+          pause: "一時停止",
+          stop: "停止",
+          restart: "最初から再生",
+          rewind: "巻き戻し",
+          forward: "早送り",
+          rewindSeconds: "{seconds}秒戻す",
+          forwardSeconds: "{seconds}秒進める",
+          live: "ライブ",
+          goLive: "ライブ放送に戻る",
+          goLiveShort: "ライブ",
+          previous: "前のトラック",
+          next: "次のトラック",
+          playlist: "プレイリストの切り替え",
+          volume: "音量",
+          mute: "ミュート",
+          unmute: "ミュート解除",
+          fullscreen: "全画面表示",
+          exitFullscreen: "全画面表示を終了",
+          captions: "字幕",
+          chapters: "チャプター",
+          quality: "画質",
+          captionStyling: "字幕スタイル",
+          transcript: "文字起こし切り替え",
+          audioDescription: "音声解説",
+          signLanguage: "手話動画",
+          settings: "設定",
+          speed: "再生速度",
+          pip: "ピクチャーインピクチャー",
+          floatingPlayer: "フローティングプレーヤー",
+          floatingPlayerClose: "フローティングプレーヤーを閉じる",
+          floatingPlayerEnter: "ビデオを切り離す",
+          floatingPlayerExit: "ビデオを戻す",
+          floatingPlayerDialog: "フローティング動画プレーヤー。Dキーで移動、Rキーでサイズ変更、Escで閉じる。",
+          download: "ダウンロード",
+          openOnYoutube: "YouTubeで開く（新しいタブ）",
+          openOnVimeo: "Vimeoで開く（新しいタブ）",
+          openOnSoundcloud: "SoundCloudで開く（新しいタブ）",
+          openOnProvider: "提供サイトで開く（新しいタブ）",
+          soundcloudPlayer: "SoundCloudオーディオプレーヤー",
+          vimeoPlayer: "Vimeoビデオプレーヤー",
+          downloadWithFormat: "{format} をダウンロード",
+          downloadWithSize: "ダウンロード ({size})",
+          downloadWithFormatSize: "{format} をダウンロード ({size})",
+          currentTime: "現在の時間",
+          duration: "再生時間",
+          progress: "進行状況",
+          seekForward: "{seconds}秒進める",
+          seekBackward: "{seconds}秒戻す",
+          volumeUp: "音量を上げる",
+          volumeDown: "音量を下げる",
+          loading: "読み込み中...",
+          loadingChapters: "チャプター読み込み中...",
+          error: "読み込みエラー",
+          buffering: "バッファリング中...",
+          signLanguageVideo: "手話動画",
+          closeSignLanguage: "手話動画を閉じる",
+          signLanguageSettings: "手話設定",
+          startPlaybackFirst: "まず再生を開始してください。",
+          startPlaybackForAudioDescription: "音声解説を使用するには、まず再生を開始してください。",
+          startPlaybackForSignLanguage: "手話動画を使用するには、まず再生を開始してください。",
+          noChapters: "チャプターがありません",
+          noCaptions: "字幕がありません",
+          auto: "自動",
+          autoQuality: "自動（画質選択不可）",
+          noQuality: "画質選択不可",
+          signLanguageDragResize: "手話動画 - キーボードでドラッグするにはDキーを、サイズ変更するにはRキーを押してください",
+          signLanguageDragActive: "手話動画 - ドラッグモードが有効です。矢印キーで移動、Escapeで終了します。",
+          signLanguageResizeActive: "手話動画 - サイズ変更モードが有効です。左右の矢印キーでサイズ変更、Escapeで終了します。",
+          enableSignDragMode: "ドラッグモードを有効にする。ショートカット：Dキー",
+          disableSignDragMode: "ドラッグモードを無効にする。ショートカット：Dキー",
+          enableSignDragModeAria: "矢印キーでキーボードドラッグモードを有効にする。ショートカット：Dキー",
+          disableSignDragModeAria: "矢印キーでキーボードドラッグモードを無効にする。ショートカット：Dキー",
+          enableSignResizeMode: "サイズ変更モードを有効にする。ショートカット：Rキー",
+          disableSignResizeMode: "サイズ変更モードを無効にする。ショートカット：Rキー",
+          enableSignResizeModeAria: "矢印キーでキーボードサイズ変更モードを有効にする。ショートカット：Rキー",
+          disableSignResizeModeAria: "矢印キーでキーボードサイズ変更モードを無効にする。ショートカット：Rキー",
+          signDragModeHint: "ドラッグモード：矢印キーで移動、Escで終了",
+          signResizeModeHint: "サイズ変更モード：矢印キーでサイズ変更、Escで終了",
+          signDragModeDisabled: "手話動画のドラッグモードを無効にしました。",
+          signResizeModeDisabled: "手話動画のサイズ変更モードを無効にしました。",
+          resizeHandle: "{direction}コーナーのサイズ変更",
+          moreOptions: "その他のオプション",
+          noMoreOptions: "追加のオプションはありません",
+          playing: "再生中",
+          paused: "一時停止中",
+          muted: "ミュート中",
+          unmuted: "ミュート解除",
+          captionsOn: "字幕オン",
+          captionsOff: "字幕オフ",
+          volumePercent: "音量 {percent} パーセント",
+          volumePercentMuted: "ミュート",
+          speedRate: "速度 {rate}x"
+        },
+        captions: {
+          off: "オフ",
+          select: "字幕を選択",
+          fontSize: "フォントサイズ",
+          fontFamily: "フォント",
+          color: "テキストの色",
+          backgroundColor: "背景色",
+          opacity: "不透明度"
+        },
+        fontSizes: {
+          small: "小",
+          normal: "標準",
+          large: "大",
+          xlarge: "特大"
+        },
+        fontFamilies: {
+          sansSerif: "サンセリフ",
+          serif: "セリフ",
+          monospace: "等幅"
+        },
+        styleLabels: {
+          textColor: "テキストの色",
+          background: "背景",
+          font: "フォント",
+          fontSize: "フォントサイズ",
+          opacity: "不透明度"
+        },
+        audioDescription: {
+          enable: "音声解説を有効にする",
+          disable: "音声解説を無効にする"
+        },
+        signLanguage: {
+          show: "手話動画を表示",
+          hide: "手話動画を非表示",
+          showInMainView: "メイン動画に手話を表示",
+          hideInMainView: "メイン動画から手話を削除"
+        },
+        transcript: {
+          title: "文字起こし",
+          ariaLabel: "ビデオ文字起こし",
+          close: "文字起こしを閉じる",
+          loading: "文字起こしを読み込み中...",
+          noTranscript: "このビデオの文字起こしはありません。",
+          settings: "文字起こし設定。Enterキーでメニューを開く、またはDキーでドラッグモードを有効にする",
+          keyboardDragMode: "矢印キーでキーボードドラッグモードを切り替え。ショートカット：Dキー",
+          keyboardDragActive: "⌨️ キーボードドラッグモード有効（矢印キーで移動、Shift+矢印キーで大きく移動、DまたはESCで終了）",
+          dragResizePrompt: "Dキーで移動、Rキーでサイズ変更。Homeで位置をリセット、Escで閉じます。",
+          dragModeEnabled: "キーボードドラッグモードを有効にしました。矢印キーで移動、Shift+矢印キーで大きく移動できます。終了するには D または Esc を押します。",
+          dragModeDisabled: "キーボードドラッグモードを無効にしました。",
+          enableDragMode: "ドラッグモードを有効にする。ショートカット：Dキー",
+          disableDragMode: "ドラッグモードを無効にする。ショートカット：Dキー",
+          enableDragModeAria: "矢印キーでキーボードドラッグモードを有効にする。ショートカット：Dキー",
+          disableDragModeAria: "矢印キーでキーボードドラッグモードを無効にする。ショートカット：Dキー",
+          resizeWindow: "ウィンドウのサイズ変更",
+          disableResizeWindow: "サイズ変更モードを無効にする",
+          enableResizeMode: "サイズ変更モードを有効にする。ショートカット：Rキー",
+          disableResizeMode: "サイズ変更モードを無効にする。ショートカット：Rキー",
+          enableResizeModeAria: "矢印キーでキーボードサイズ変更モードを有効にする。ショートカット：Rキー",
+          disableResizeModeAria: "矢印キーでキーボードサイズ変更モードを無効にする。ショートカット：Rキー",
+          resizeModeHint: "リサイズハンドルが有効になりました。辺や角をドラッグして調整します。Esc または R で終了します。",
+          resizeModeEnabled: "サイズ変更モードを有効にしました。辺や角をドラッグして調整します。Esc または R で終了します。",
+          resizeModeDisabled: "サイズ変更モードを無効にしました。",
+          dragModeBadge: "移動モード：矢印キーで移動、Escで終了",
+          resizeModeBadge: "サイズ変更モード：辺や角をドラッグ、Escで終了",
+          positionReset: "文字起こしの位置をリセットしました。",
+          styleTranscript: "文字起こしスタイル設定を開く",
+          closeMenu: "メニューを閉じる",
+          styleTitle: "文字起こしスタイル",
+          autoscroll: "自動スクロール",
+          settingsMenu: "文字起こしダイアログ設定",
+          showTimestamps: "タイムスタンプを表示",
+          hideTimestamps: "タイムスタンプを非表示",
+          showTimestampsAria: "文字起こしにタイムスタンプを表示",
+          hideTimestampsAria: "文字起こしのタイムスタンプを非表示",
+          seekTo: "{time} へ移動"
+        },
+        settings: {
+          title: "設定",
+          quality: "画質",
+          speed: "速度",
+          captions: "字幕",
+          language: "言語",
+          reset: "リセット",
+          close: "閉じる"
+        },
+        help: {
+          title: "キーボードショートカット",
+          button: "キーボードショートカット",
+          close: "閉じる",
+          or: "または",
+          liveSectionTitle: "ライブストリームの操作",
+          keys: {
+            space: "スペース"
+          },
+          actions: {
+            "play-pause": "再生 / 一時停止",
+            "seek-backward": "巻き戻し",
+            "seek-forward": "早送り",
+            "seek-forward-live": "早送り（ライブより遅れているとき）",
+            "volume-up": "音量を上げる",
+            "volume-down": "音量を下げる",
+            mute: "ミュート / ミュート解除",
+            captions: "字幕の切り替え",
+            "caption-style-menu": "字幕スタイル",
+            "speed-down": "速度を下げる",
+            "speed-up": "速度を上げる",
+            "speed-menu": "再生速度",
+            "quality-menu": "画質",
+            "chapters-menu": "チャプター",
+            "transcript-toggle": "文字起こしの切り替え",
+            fullscreen: "全画面表示の切り替え",
+            help: "キーボードショートカット"
+          },
+          live: {
+            skipBack: "巻き戻し",
+            skipBackDesc: "{seconds} 秒 — 常に利用可能",
+            skipForward: "早送り",
+            skipForwardDesc: "{seconds} 秒 — ライブより遅れているときのみ",
+            goLive: "ライブに戻る",
+            goLiveDesc: "現在のライブ位置に移動して再生を再開します",
+            progress: "プログレスバー",
+            progressDesc: "巻き戻し可能な範囲内の位置を示します。右端がライブです",
+            liveBadge: "LIVE 表示",
+            liveBadgeDesc: "ライブ位置では LIVE のみ表示。巻き戻すと、その前にライブからの遅れが表示されます"
+          }
+        },
+        speeds: {
+          normal: "通常"
+        },
+        time: {
+          display: "時間表示",
+          durationPrefix: "再生時間: ",
+          behindLive: "ライブより {time} 遅れ",
+          of: "/",
+          hour: "{count}時間",
+          hours: "{count}時間",
+          minute: "{count}分",
+          minutes: "{count}分",
+          second: "{count}秒",
+          seconds: "{count}秒"
+        },
+        resume: {
+          prompt: "{time}から再開しますか？",
+          resume: "再開",
+          startOver: "最初から"
+        },
+        playlist: {
+          title: "プレイリスト",
+          trackOf: "トラック {current}/{total}",
+          nowPlaying: "再生中: トラック {current}/{total}. {title}{artist}",
+          by: " - ",
+          untitled: "タイトルなし",
+          trackUntitled: "トラック {number}",
+          currentlyPlaying: "再生中",
+          notPlaying: "停止中",
+          pressEnterPlay: "Enterキーで再生",
+          pressEnterRestart: "Enterキーで最初から再生",
+          keyboardInstructions: "プレイリストナビゲーション：上下の矢印キーでトラック間を移動します。Page UpまたはPage Downで5トラックをスキップします。Homeで最初のトラックへ、Endで最後のトラックへ移動します。EnterまたはSpaceで選択したトラックを再生します。",
+          endOfPlaylist: "プレイリストの終わりです。{current}/{total}。",
+          beginningOfPlaylist: "プレイリストの始めです。1/{total}。",
+          jumpedToLastTrack: "最後のトラックにジャンプしました。{current}/{total}。",
+          jumpedToFirstTrack: "最初のトラックにジャンプしました。1/{total}。",
+          firstTrack: "最初のトラックです。1/{total}。",
+          lastTrack: "最後のトラックです。{current}/{total}。"
+        },
+        trackInfo: {
+          descriptionShow: "説明を表示",
+          descriptionHide: "説明を非表示"
         }
       };
     }
@@ -5756,6 +5317,7 @@
 
   // src/utils/FormUtils.ts
   function createLabeledSelect({
+    i18n: i18n2,
     classPrefix: _classPrefix,
     labelClass,
     selectClass,
@@ -5766,7 +5328,7 @@
     options = []
   }) {
     const isI18nKey = typeof labelText === "string" && (labelText.startsWith("transcript.") || labelText.startsWith("player.") || labelText.startsWith("settings.") || labelText.startsWith("captions."));
-    const labelTextContent = isI18nKey ? i18n.t(labelText) || labelText : labelText;
+    const labelTextContent = isI18nKey ? i18n2.t(labelText) || labelText : labelText;
     const label = DOMUtils.createElement("label", {
       className: labelClass,
       textContent: labelTextContent,
@@ -5809,12 +5371,12 @@
     "src/utils/FormUtils.ts"() {
       "use strict";
       init_DOMUtils();
-      init_i18n();
     }
   });
 
   // src/utils/MenuUtils.ts
   function createMenuItem({
+    i18n: i18n2,
     classPrefix,
     itemClass,
     icon,
@@ -5824,7 +5386,7 @@
     hasTextClass = false
   }) {
     const isI18nKeyForAria = typeof label === "string" && (label.startsWith("transcript.") || label.startsWith("player.") || label.startsWith("settings."));
-    const ariaLabelText = ariaLabel || (isI18nKeyForAria ? i18n.t(label) || label : label);
+    const ariaLabelText = ariaLabel || (isI18nKeyForAria ? i18n2.t(label) || label : label);
     const button = DOMUtils.createElement("button", {
       className: itemClass,
       attributes: {
@@ -5837,7 +5399,7 @@
       button.appendChild(createIconElement(icon));
     }
     const isI18nKey = typeof label === "string" && (label.startsWith("transcript.") || label.startsWith("player.") || label.startsWith("settings."));
-    const textContent = isI18nKey ? i18n.t(label) || label : label;
+    const textContent = isI18nKey ? i18n2.t(label) || label : label;
     const text = DOMUtils.createElement("span", {
       textContent,
       className: hasTextClass ? `${classPrefix}-settings-text` : void 0,
@@ -5962,7 +5524,6 @@
       "use strict";
       init_DOMUtils();
       init_Icons();
-      init_i18n();
       init_FocusUtils();
       init_PerformanceUtils();
     }
@@ -6058,7 +5619,6 @@
     "src/utils/DraggablePanel.ts"() {
       "use strict";
       init_DOMUtils();
-      init_i18n();
       init_MenuUtils();
       init_DraggablePanelMenu();
       DraggablePanel = class {
@@ -6158,20 +5718,20 @@
           const draggable = this.opts.getDraggable();
           updateToggleMenuItem(this.dragOptionButton, this.dragOptionText, {
             enabled: Boolean(draggable == null ? void 0 : draggable.keyboardDragMode),
-            enabledText: i18n.t(this.opts.i18nKeys.disableDrag),
-            disabledText: i18n.t(this.opts.i18nKeys.enableDrag),
-            enabledAria: i18n.t(this.opts.i18nKeys.disableDragAria),
-            disabledAria: i18n.t(this.opts.i18nKeys.enableDragAria)
+            enabledText: this.opts.player.i18n.t(this.opts.i18nKeys.disableDrag),
+            disabledText: this.opts.player.i18n.t(this.opts.i18nKeys.enableDrag),
+            enabledAria: this.opts.player.i18n.t(this.opts.i18nKeys.disableDragAria),
+            disabledAria: this.opts.player.i18n.t(this.opts.i18nKeys.enableDragAria)
           });
         }
         refreshResizeState() {
           const draggable = this.opts.getDraggable();
           updateToggleMenuItem(this.resizeOptionButton, this.resizeOptionText, {
             enabled: Boolean(draggable == null ? void 0 : draggable.pointerResizeMode),
-            enabledText: i18n.t(this.opts.i18nKeys.disableResize),
-            disabledText: i18n.t(this.opts.i18nKeys.enableResize),
-            enabledAria: i18n.t(this.opts.i18nKeys.disableResizeAria),
-            disabledAria: i18n.t(this.opts.i18nKeys.enableResizeAria)
+            enabledText: this.opts.player.i18n.t(this.opts.i18nKeys.disableResize),
+            disabledText: this.opts.player.i18n.t(this.opts.i18nKeys.enableResize),
+            enabledAria: this.opts.player.i18n.t(this.opts.i18nKeys.disableResizeAria),
+            disabledAria: this.opts.player.i18n.t(this.opts.i18nKeys.enableResizeAria)
           });
         }
         /**
@@ -6250,6 +5810,7 @@
           });
           this.settingsMenu = menu;
           const dragOption = createMenuItem({
+            i18n: this.opts.player.i18n,
             classPrefix: this.classPrefix,
             itemClass: this.itemClass,
             icon: "move",
@@ -6269,6 +5830,7 @@
           this.dragOptionButton = dragOption;
           this.dragOptionText = dragOption.querySelector(`.${this.classPrefix}-settings-text`);
           const resizeOption = createMenuItem({
+            i18n: this.opts.player.i18n,
             classPrefix: this.classPrefix,
             itemClass: this.itemClass,
             icon: "resize",
@@ -6297,6 +5859,7 @@
             });
           }
           const closeOption = createMenuItem({
+            i18n: this.opts.player.i18n,
             classPrefix: this.classPrefix,
             itemClass: this.itemClass,
             icon: "close",
@@ -6418,7 +5981,6 @@
       "use strict";
       init_DOMUtils();
       init_Icons();
-      init_i18n();
       init_DraggableResizable();
       init_FormUtils();
       init_DraggablePanel();
@@ -7158,7 +6720,7 @@
           this.wrapper = document.createElement("div");
           this.wrapper.className = "vidply-sign-language-wrapper";
           this.wrapper.setAttribute("tabindex", "0");
-          this.wrapper.setAttribute("aria-label", i18n.t("player.signLanguageDragResize"));
+          this.wrapper.setAttribute("aria-label", this.player.i18n.t("player.signLanguageDragResize"));
         }
         /**
          * Create header element
@@ -7173,7 +6735,7 @@
             className: `${classPrefix}-sign-language-header-left`
           });
           const title = DOMUtils.createElement("h3", {
-            textContent: i18n.t("player.signLanguageVideo")
+            textContent: this.player.i18n.t("player.signLanguageVideo")
           });
           this._createSettingsButton(headerLeft);
           if (hasMultipleSources) {
@@ -7190,7 +6752,7 @@
          */
         _createSettingsButton(container) {
           const classPrefix = this.player.options.classPrefix;
-          const ariaLabel = i18n.t("player.signLanguageSettings");
+          const ariaLabel = this.player.i18n.t("player.signLanguageSettings");
           this.settingsButton = DOMUtils.createElement("button", {
             className: `${classPrefix}-sign-language-settings`,
             attributes: {
@@ -7288,6 +6850,7 @@
             selected: langCode === initialLang
           }));
           const { label, select } = createLabeledSelect({
+            i18n: this.player.i18n,
             classPrefix,
             labelClass: `${classPrefix}-sign-language-label`,
             selectClass: `${classPrefix}-sign-language-select`,
@@ -7313,7 +6876,7 @@
          */
         _createCloseButton() {
           const classPrefix = this.player.options.classPrefix;
-          const ariaLabel = i18n.t("player.closeSignLanguage");
+          const ariaLabel = this.player.i18n.t("player.closeSignLanguage");
           const closeButton = DOMUtils.createElement("button", {
             className: `${classPrefix}-sign-language-close`,
             attributes: {
@@ -7345,7 +6908,7 @@
         _createVideo(sources) {
           this.video = document.createElement("video");
           this.video.className = "vidply-sign-language-video";
-          this.video.setAttribute("aria-label", i18n.t("player.signLanguage"));
+          this.video.setAttribute("aria-label", this.player.i18n.t("player.signLanguage"));
           this.video.muted = true;
           this.video.setAttribute("playsinline", "");
           this._mountSignSourcesOnVideo(this.video, sources);
@@ -7414,7 +6977,7 @@
             keyboardResizeKey: "r",
             keyboardStep: 10,
             keyboardStepLarge: 50,
-            pointerResizeIndicatorText: i18n.t("player.signLanguageResizeActive"),
+            pointerResizeIndicatorText: this.player.i18n.t("player.signLanguageResizeActive"),
             onResizeEnd: () => this.savePreferences(),
             onPointerResizeToggle: (enabled) => {
               var _a2, _b2;
@@ -7422,11 +6985,15 @@
                 handle.style.display = enabled ? "block" : "none";
               });
               if (enabled) {
-                this._showModeBadge(i18n.t("player.signResizeModeHint"));
-                (_a2 = this.player.keyboardManager) == null ? void 0 : _a2.announce(i18n.t("player.signLanguageResizeActive"));
+                this._showModeBadge(this.player.i18n.t("player.signResizeModeHint"));
+                (_a2 = this.player.keyboardManager) == null ? void 0 : _a2.announce(
+                  this.player.i18n.t("player.signLanguageResizeActive")
+                );
               } else {
                 this._hideModeBadge();
-                (_b2 = this.player.keyboardManager) == null ? void 0 : _b2.announce(i18n.t("player.signResizeModeDisabled"));
+                (_b2 = this.player.keyboardManager) == null ? void 0 : _b2.announce(
+                  this.player.i18n.t("player.signResizeModeDisabled")
+                );
                 this.savePreferences();
               }
             },
@@ -7484,7 +7051,7 @@
                 this.draggable.disableKeyboardDragMode();
                 this._hideModeBadge();
                 this._updateDragOptionState();
-                (_d = this.player.keyboardManager) == null ? void 0 : _d.announce(i18n.t("player.signDragModeDisabled"));
+                (_d = this.player.keyboardManager) == null ? void 0 : _d.announce(this.player.i18n.t("player.signDragModeDisabled"));
                 return;
               }
               this.disable();
@@ -7658,11 +7225,11 @@
           const isEnabled = this.draggable.keyboardDragMode;
           if (!wasEnabled && isEnabled) {
             this._enableMoveMode();
-            this._showModeBadge(i18n.t("player.signDragModeHint"));
-            (_a = this.player.keyboardManager) == null ? void 0 : _a.announce(i18n.t("player.signLanguageDragActive"));
+            this._showModeBadge(this.player.i18n.t("player.signDragModeHint"));
+            (_a = this.player.keyboardManager) == null ? void 0 : _a.announce(this.player.i18n.t("player.signLanguageDragActive"));
           } else if (wasEnabled && !isEnabled) {
             this._hideModeBadge();
-            (_b = this.player.keyboardManager) == null ? void 0 : _b.announce(i18n.t("player.signDragModeDisabled"));
+            (_b = this.player.keyboardManager) == null ? void 0 : _b.announce(this.player.i18n.t("player.signDragModeDisabled"));
           }
           this._updateDragOptionState();
         }
@@ -7826,7 +7393,6 @@
       init_DOMUtils();
       init_DraggableResizable();
       init_Icons();
-      init_i18n();
       FLOATING_CLAIM_EVENT = "vidply:floating-claim";
       DEFAULT_WIDTH = 400;
       MIN_WIDTH = 240;
@@ -7912,17 +7478,19 @@
             return;
           }
           this._claimSingleton();
+          const focused = this._focusInside(this.player.container);
           this._ensureShell();
           this._mountIntoShell();
           this._applyInitialGeometry();
           this.player.state.floating = reason;
           this.player.emit("floatingchange", reason);
+          if (reason === "auto") {
+            this._focus(focused);
+            return;
+          }
           queueMicrotask(() => {
-            if (this.closeButton && this.player.state.floating) {
-              try {
-                this.closeButton.focus({ preventScroll: true });
-              } catch {
-              }
+            if (this.player.state.floating) {
+              this._focus(this.closeButton);
             }
           });
         }
@@ -7932,17 +7500,28 @@
           if (reason === "auto") {
             this._lastAutoExitTime = Date.now();
           }
+          const { container } = this.player;
+          const focused = this._focusInside(container) ?? (this._focusInside(this.shell) ? container : null);
           this._unmountFromShell();
           this._teardownShell();
           const priorTrigger = this._triggerFocusEl;
           this._triggerFocusEl = null;
           this.player.state.floating = null;
           this.player.emit("floatingchange", null);
-          if ((reason === "manual" || reason === "dismiss") && priorTrigger) {
-            try {
-              priorTrigger.focus({ preventScroll: true });
-            } catch {
-            }
+          if (reason === "destroy") return;
+          const returnToTrigger = reason === "manual" || reason === "dismiss";
+          this._focus(returnToTrigger && priorTrigger || focused);
+        }
+        /** The focused element when it is `root` or inside it. */
+        _focusInside(root) {
+          const active = document.activeElement;
+          return active instanceof HTMLElement && (root == null ? void 0 : root.contains(active)) ? active : null;
+        }
+        _focus(target) {
+          if (!target) return;
+          try {
+            target.focus({ preventScroll: true });
+          } catch {
           }
         }
         /**
@@ -8133,7 +7712,7 @@
             attributes: {
               role: "dialog",
               "aria-modal": "false",
-              "aria-label": i18n.t("player.floatingPlayer"),
+              "aria-label": this.player.i18n.t("player.floatingPlayer"),
               "data-vidply-floating": "true",
               tabindex: "-1"
             }
@@ -8147,8 +7726,8 @@
             className: `${this.classPrefix}-floating-close`,
             attributes: {
               type: "button",
-              "aria-label": i18n.t("player.floatingPlayerClose"),
-              title: i18n.t("player.floatingPlayerClose")
+              "aria-label": this.player.i18n.t("player.floatingPlayerClose"),
+              title: this.player.i18n.t("player.floatingPlayerClose")
             }
           });
           this.closeButton.appendChild(createIconElement("close"));
@@ -8328,7 +7907,7 @@
             keyboardResizeKey: "r",
             keyboardStep: 10,
             keyboardStepLarge: 50,
-            pointerResizeIndicatorText: i18n.t("player.floatingPlayerDialog"),
+            pointerResizeIndicatorText: this.player.i18n.t("player.floatingPlayerDialog"),
             onDragEnd: () => this._savePrefs(),
             onResizeEnd: () => this._savePrefs(),
             onDragStart: (event) => {
@@ -8372,7 +7951,6 @@
       init_DOMUtils();
       init_TimeUtils();
       init_Icons();
-      init_i18n();
       init_StorageManager();
       init_FocusUtils();
       init_MenuUtils();
@@ -8708,7 +8286,7 @@
             className: `${this.player.options.classPrefix}-transcript-window`,
             attributes: {
               role: "dialog",
-              "aria-label": i18n.t("transcript.ariaLabel"),
+              "aria-label": this.player.i18n.t("transcript.ariaLabel"),
               "aria-modal": "false",
               tabindex: "-1"
             }
@@ -8722,7 +8300,7 @@
           this.headerLeft = DOMUtils.createElement("div", {
             className: `${this.player.options.classPrefix}-transcript-header-left`
           });
-          const settingsAriaLabel = i18n.t("transcript.settingsMenu");
+          const settingsAriaLabel = this.player.i18n.t("transcript.settingsMenu");
           this.settingsButton = DOMUtils.createElement("button", {
             className: `${this.player.options.classPrefix}-transcript-settings`,
             attributes: {
@@ -8774,6 +8352,7 @@
             },
             buildExtraItems: ({ menu, itemClass, classPrefix, stripInlineTooltip }) => {
               const styleOption = createMenuItem({
+                i18n: this.player.i18n,
                 classPrefix,
                 itemClass,
                 icon: "settings",
@@ -8791,6 +8370,7 @@
               stripInlineTooltip(styleOption);
               menu.appendChild(styleOption);
               const timestampsOption = createMenuItem({
+                i18n: this.player.i18n,
                 classPrefix,
                 itemClass,
                 icon: "clock",
@@ -8834,7 +8414,7 @@
           };
           this.settingsButton.addEventListener("keydown", this.handlers.settingsKeydown);
           const title = DOMUtils.createElement("h3", {
-            textContent: `${i18n.t("transcript.title")}. ${i18n.t("transcript.dragResizePrompt")}`
+            textContent: `${this.player.i18n.t("transcript.title")}. ${this.player.i18n.t("transcript.dragResizePrompt")}`
           });
           const autoscrollId = `${this.player.options.classPrefix}-transcript-autoscroll-${Date.now()}`;
           const autoscrollLabel = DOMUtils.createElement("label", {
@@ -8853,7 +8433,7 @@
             this.autoscrollCheckbox.checked = true;
           }
           const autoscrollText = DOMUtils.createElement("span", {
-            textContent: i18n.t("transcript.autoscroll"),
+            textContent: this.player.i18n.t("transcript.autoscroll"),
             className: `${this.player.options.classPrefix}-transcript-autoscroll-text`
           });
           autoscrollLabel.appendChild(this.autoscrollCheckbox);
@@ -8868,6 +8448,7 @@
           this.headerLeft.appendChild(autoscrollLabel);
           const selectId = `${this.player.options.classPrefix}-transcript-language-select-${Date.now()}`;
           const { label: languageLabel, select: languageSelector } = createLabeledSelect({
+            i18n: this.player.i18n,
             classPrefix: this.player.options.classPrefix,
             labelClass: `${this.player.options.classPrefix}-transcript-language-label`,
             selectClass: `${this.player.options.classPrefix}-transcript-language-select`,
@@ -8891,7 +8472,7 @@
           if (this.headerLeft) {
             this.headerLeft.appendChild(languageSelectorWrapper);
           }
-          const closeAriaLabel = i18n.t("transcript.close");
+          const closeAriaLabel = this.player.i18n.t("transcript.close");
           const closeButton = DOMUtils.createElement("button", {
             className: `${this.player.options.classPrefix}-transcript-close`,
             attributes: {
@@ -8967,7 +8548,7 @@
               attributes: {
                 "data-direction": direction,
                 "data-vidply-managed-resize": "true",
-                "aria-label": i18n.t("player.resizeHandle", { direction }),
+                "aria-label": this.player.i18n.t("player.resizeHandle", { direction }),
                 "aria-hidden": "true"
               }
             });
@@ -9149,7 +8730,7 @@
           textTracks.forEach((track) => {
             if ((track.kind === "captions" || track.kind === "subtitles") && !track._vidplyStale) {
               const lang = (track.language ?? "").trim();
-              const label = deriveTrackLabel(track.label, track.language, "player.captions");
+              const label = deriveTrackLabel(track.label, track.language, this.player.i18n);
               const key = lang || label;
               if (key && !languages.has(key)) {
                 languages.set(key, {
@@ -9343,14 +8924,13 @@
           if (captionTrack && !this.currentTranscriptLanguage) {
             this.currentTranscriptLanguage = captionTrack.language;
           }
+          const descriptionTracks = this.player.options.audioDescription === false ? [] : textTracks.filter((track) => track.kind === "descriptions");
           let descriptionTrack = null;
           if (this.currentTranscriptLanguage) {
-            descriptionTrack = textTracks.find(
-              (track) => track.kind === "descriptions" && track.language === this.currentTranscriptLanguage
-            ) || null;
+            descriptionTrack = descriptionTracks.find((track) => track.language === this.currentTranscriptLanguage) || null;
           }
           if (!descriptionTrack) {
-            descriptionTrack = textTracks.find((track) => track.kind === "descriptions") || null;
+            descriptionTrack = descriptionTracks[0] || null;
           }
           const metadataTrack = textTracks.find((track) => track.kind === "metadata");
           if (!captionTrack && !descriptionTrack && !metadataTrack) {
@@ -9372,7 +8952,7 @@
           if (isStreaming && lang && !isLiveStream) {
             const loadingMessage = DOMUtils.createElement("div", {
               className: `${this.player.options.classPrefix}-transcript-loading`,
-              textContent: i18n.t("transcript.loading")
+              textContent: this.player.i18n.t("transcript.loading")
             });
             (_a = this.transcriptContent) == null ? void 0 : _a.appendChild(loadingMessage);
             void this._loadVttTranscript(lang).then((vttCues) => {
@@ -9390,7 +8970,7 @@
             if (!((_b = captionTrack == null ? void 0 : captionTrack.cues) == null ? void 0 : _b.length)) {
               const loadingMessage = DOMUtils.createElement("div", {
                 className: `${this.player.options.classPrefix}-transcript-loading`,
-                textContent: i18n.t("transcript.loading")
+                textContent: this.player.i18n.t("transcript.loading")
               });
               (_c = this.transcriptContent) == null ? void 0 : _c.appendChild(loadingMessage);
               return;
@@ -9403,7 +8983,7 @@
           if (primaryNeedsCues) {
             const loadingMessage = DOMUtils.createElement("div", {
               className: `${this.player.options.classPrefix}-transcript-loading`,
-              textContent: i18n.t("transcript.loading")
+              textContent: this.player.i18n.t("transcript.loading")
             });
             (_d = this.transcriptContent) == null ? void 0 : _d.appendChild(loadingMessage);
             const hasSidecarElement = (_f = (_e = this.player).findTrackElement) == null ? void 0 : _f.call(_e, primaryTrack);
@@ -9496,7 +9076,7 @@
          */
         createTranscriptEntry(cue, index, type = "caption") {
           const entryText = this.stripVTTFormatting(cue.text || "");
-          const seekLabelTemplate = i18n.t("transcript.seekTo") || "Seek to {time}";
+          const seekLabelTemplate = this.player.i18n.t("transcript.seekTo") || "Seek to {time}";
           const ariaLabel = seekLabelTemplate.replace("{time}", TimeUtils.formatTime(cue.startTime)).replace("{text}", entryText);
           const entry = DOMUtils.createElement("button", {
             className: `${this.player.options.classPrefix}-transcript-entry ${this.player.options.classPrefix}-transcript-${type}`,
@@ -9787,7 +9367,7 @@
           var _a;
           const message = DOMUtils.createElement("div", {
             className: `${this.player.options.classPrefix}-transcript-empty`,
-            textContent: i18n.t("transcript.noTranscript")
+            textContent: this.player.i18n.t("transcript.noTranscript")
           });
           (_a = this.transcriptContent) == null ? void 0 : _a.appendChild(message);
         }
@@ -9887,7 +9467,7 @@
             minHeight: 200,
             maxWidth: () => Math.max(320, window.innerWidth - 40),
             maxHeight: () => Math.max(200, window.innerHeight - 120),
-            pointerResizeIndicatorText: i18n.t("transcript.resizeModeHint"),
+            pointerResizeIndicatorText: this.player.i18n.t("transcript.resizeModeHint"),
             onPointerResizeToggle: (enabled) => {
               this.transcriptResizeHandles.forEach((handle) => {
                 handle.style.display = enabled ? "block" : "none";
@@ -9928,7 +9508,7 @@
                 this.draggableResizable.manuallyPositioned = false;
                 this.positionTranscript();
                 this.updateResizeOptionState();
-                this.announceLive(i18n.t("transcript.positionReset"));
+                this.announceLive(this.player.i18n.t("transcript.positionReset"));
               }
               return;
             }
@@ -9955,7 +9535,7 @@
                 e.preventDefault();
                 e.stopPropagation();
                 this.draggableResizable.disableKeyboardDragMode();
-                this.announceLive(i18n.t("transcript.dragModeDisabled"));
+                this.announceLive(this.player.i18n.t("transcript.dragModeDisabled"));
                 return;
               }
               e.preventDefault();
@@ -9985,11 +9565,11 @@
             const isEnabled = this.draggableResizable.keyboardDragMode;
             if (!wasEnabled && isEnabled) {
               this.enableMoveMode();
-              (_a = this._panel) == null ? void 0 : _a.showBadge(i18n.t("transcript.dragModeBadge"));
-              this.announceLive(i18n.t("transcript.dragModeEnabled"));
+              (_a = this._panel) == null ? void 0 : _a.showBadge(this.player.i18n.t("transcript.dragModeBadge"));
+              this.announceLive(this.player.i18n.t("transcript.dragModeEnabled"));
             } else if (wasEnabled && !isEnabled) {
               (_b = this._panel) == null ? void 0 : _b.hideBadge();
-              this.announceLive(i18n.t("transcript.dragModeDisabled"));
+              this.announceLive(this.player.i18n.t("transcript.dragModeDisabled"));
             }
             this.updateDragOptionState();
             if (this.settingsMenuVisible) {
@@ -10083,8 +9663,8 @@
           if (!this.showTimestampsButton) {
             return;
           }
-          const text = this.showTimestamps ? i18n.t("transcript.hideTimestamps") : i18n.t("transcript.showTimestamps");
-          const ariaLabel = this.showTimestamps ? i18n.t("transcript.hideTimestampsAria") : i18n.t("transcript.showTimestampsAria");
+          const text = this.showTimestamps ? this.player.i18n.t("transcript.hideTimestamps") : this.player.i18n.t("transcript.showTimestamps");
+          const ariaLabel = this.showTimestamps ? this.player.i18n.t("transcript.hideTimestampsAria") : this.player.i18n.t("transcript.showTimestampsAria");
           this.showTimestampsButton.setAttribute("aria-checked", this.showTimestamps ? "true" : "false");
           this.showTimestampsButton.setAttribute("aria-label", ariaLabel);
           if (this.showTimestampsText) {
@@ -10112,7 +9692,7 @@
         // consumer sweep confirms no external references.
         showResizeModeIndicator() {
           var _a;
-          (_a = this._panel) == null ? void 0 : _a.showBadge(i18n.t("transcript.resizeModeBadge"));
+          (_a = this._panel) == null ? void 0 : _a.showBadge(this.player.i18n.t("transcript.resizeModeBadge"));
         }
         hideResizeModeIndicator() {
           var _a;
@@ -10122,11 +9702,11 @@
           var _a, _b;
           this.updateResizeOptionState();
           if (enabled) {
-            (_a = this._panel) == null ? void 0 : _a.showBadge(i18n.t("transcript.resizeModeBadge"));
-            this.announceLive(i18n.t("transcript.resizeModeEnabled"));
+            (_a = this._panel) == null ? void 0 : _a.showBadge(this.player.i18n.t("transcript.resizeModeBadge"));
+            this.announceLive(this.player.i18n.t("transcript.resizeModeEnabled"));
           } else {
             (_b = this._panel) == null ? void 0 : _b.hideBadge();
-            this.announceLive(i18n.t("transcript.resizeModeDisabled"));
+            this.announceLive(this.player.i18n.t("transcript.resizeModeDisabled"));
           }
         }
         /**
@@ -10171,39 +9751,49 @@
           });
           this.styleDialog = styleDialog;
           const title = DOMUtils.createElement("h4", {
-            textContent: i18n.t("transcript.styleTitle"),
+            textContent: this.player.i18n.t("transcript.styleTitle"),
             className: `${this.player.options.classPrefix}-transcript-style-title`
           });
           styleDialog.appendChild(title);
-          const fontSizeControl = this.createStyleSelectControl(i18n.t("captions.fontSize"), "fontSize", [
-            { label: i18n.t("fontSizes.small"), value: "90%" },
-            { label: i18n.t("fontSizes.normal"), value: "100%" },
-            { label: i18n.t("fontSizes.large"), value: "110%" },
-            { label: i18n.t("fontSizes.xlarge"), value: "120%" }
-          ]);
+          const fontSizeControl = this.createStyleSelectControl(
+            this.player.i18n.t("captions.fontSize"),
+            "fontSize",
+            [
+              { label: this.player.i18n.t("fontSizes.small"), value: "90%" },
+              { label: this.player.i18n.t("fontSizes.normal"), value: "100%" },
+              { label: this.player.i18n.t("fontSizes.large"), value: "110%" },
+              { label: this.player.i18n.t("fontSizes.xlarge"), value: "120%" }
+            ]
+          );
           styleDialog.appendChild(fontSizeControl);
           const fontFamilyControl = this.createStyleSelectControl(
-            i18n.t("captions.fontFamily"),
+            this.player.i18n.t("captions.fontFamily"),
             "fontFamily",
             [
-              { label: i18n.t("fontFamilies.sansSerif"), value: "sans-serif" },
-              { label: i18n.t("fontFamilies.serif"), value: "serif" },
-              { label: i18n.t("fontFamilies.monospace"), value: "monospace" }
+              { label: this.player.i18n.t("fontFamilies.sansSerif"), value: "sans-serif" },
+              { label: this.player.i18n.t("fontFamilies.serif"), value: "serif" },
+              { label: this.player.i18n.t("fontFamilies.monospace"), value: "monospace" }
             ]
           );
           styleDialog.appendChild(fontFamilyControl);
-          const colorControl = this.createStyleColorControl(i18n.t("captions.color"), "color");
+          const colorControl = this.createStyleColorControl(
+            this.player.i18n.t("captions.color"),
+            "color"
+          );
           styleDialog.appendChild(colorControl);
           const bgColorControl = this.createStyleColorControl(
-            i18n.t("captions.backgroundColor"),
+            this.player.i18n.t("captions.backgroundColor"),
             "backgroundColor"
           );
           styleDialog.appendChild(bgColorControl);
-          const opacityControl = this.createStyleOpacityControl(i18n.t("captions.opacity"), "opacity");
+          const opacityControl = this.createStyleOpacityControl(
+            this.player.i18n.t("captions.opacity"),
+            "opacity"
+          );
           styleDialog.appendChild(opacityControl);
           const closeBtn = DOMUtils.createElement("button", {
             className: `${this.player.options.classPrefix}-transcript-style-close`,
-            textContent: i18n.t("settings.close"),
+            textContent: this.player.i18n.t("settings.close"),
             attributes: {
               type: "button"
             }
@@ -10935,6 +10525,8 @@ ${options.integrity ?? ""}`;
           __publicField(this, "embedCaptionBridgeActive", false);
           __publicField(this, "youtubeEmbedCaptionMenu", []);
           __publicField(this, "youtubeEmbedCaptionTracks", /* @__PURE__ */ new Map());
+          /** Set in destroy(); init() may still be waiting for the provider API. */
+          __publicField(this, "destroyed", false);
           this.player = player;
           this.media = player.element;
           this.youtube = null;
@@ -11067,9 +10659,11 @@ ${options.integrity ?? ""}`;
           this.player.syncEmbedChromeClass("youtube");
           try {
             await this.loadYouTubeAPI();
+            if (this.destroyed) return;
             this.createIframe();
             await this.initializePlayer();
           } catch (error) {
+            if (this.destroyed) return;
             this.clearEmbedChromeClassesOnInitFailure();
             throw error;
           }
@@ -11321,6 +10915,7 @@ ${options.integrity ?? ""}`;
               },
               events: {
                 onReady: (_event) => {
+                  if (this.destroyed) return;
                   this.isReady = true;
                   _YouTubeRenderer.applyEmbedReferrerPolicy(this.youtube);
                   this.applyChromelessEmbedAccessibility();
@@ -11565,6 +11160,7 @@ ${options.integrity ?? ""}`;
         }
         destroy() {
           var _a, _b, _c;
+          this.destroyed = true;
           if (this.timeUpdateInterval) {
             clearInterval(this.timeUpdateInterval);
           }
@@ -11663,6 +11259,8 @@ ${options.integrity ?? ""}`;
           __publicField(this, "isReady");
           __publicField(this, "iframe");
           __publicField(this, "volumeBeforeMute");
+          /** Set in destroy(); init() may still be waiting for the provider API. */
+          __publicField(this, "destroyed", false);
           this.player = player;
           this.media = player.element;
           this.vimeo = null;
@@ -11680,9 +11278,11 @@ ${options.integrity ?? ""}`;
           this.player.syncEmbedChromeClass("vimeo");
           try {
             await this.loadVimeoAPI();
+            if (this.destroyed) return;
             this.createIframe();
             await this.initializePlayer();
           } catch (error) {
+            if (this.destroyed) return;
             this.clearEmbedChromeClassesOnInitFailure();
             throw error;
           }
@@ -11698,6 +11298,34 @@ ${options.integrity ?? ""}`;
         }
         chromelessEmbedActive() {
           return !this.usesProviderChrome();
+        }
+        /**
+         * Chromeless mode: VidPly owns keyboard focus. Keep the cross-origin iframe
+         * out of the tab order and assistive-tech traversal.
+         */
+        applyChromelessEmbedAccessibility() {
+          const host = this.iframe;
+          const iframe = host == null ? void 0 : host.querySelector("iframe");
+          if (this.usesProviderChrome()) {
+            host == null ? void 0 : host.removeAttribute("inert");
+            iframe == null ? void 0 : iframe.removeAttribute("tabindex");
+            iframe == null ? void 0 : iframe.removeAttribute("aria-hidden");
+            return;
+          }
+          host == null ? void 0 : host.setAttribute("inert", "");
+          iframe == null ? void 0 : iframe.setAttribute("tabindex", "-1");
+          iframe == null ? void 0 : iframe.setAttribute("aria-hidden", "true");
+        }
+        /** The SDK keeps the first video's iframe title after an in-place swap. */
+        async updateIframeTitle(videoId) {
+          var _a, _b, _c;
+          let title = "";
+          try {
+            title = await ((_a = this.vimeo) == null ? void 0 : _a.getVideoTitle()) ?? "";
+          } catch {
+          }
+          if (this.destroyed || videoId !== this.videoId) return;
+          (_c = (_b = this.iframe) == null ? void 0 : _b.querySelector("iframe")) == null ? void 0 : _c.setAttribute("title", title || this.player.i18n.t("player.vimeoPlayer"));
         }
         applyChromelessIdlePoster() {
           applyChromelessIdlePosterFromElement(this.player);
@@ -11786,6 +11414,7 @@ ${options.integrity ?? ""}`;
           }
           this.vimeo = new window.Vimeo.Player(this.iframe.id, options);
           await this.vimeo.ready();
+          if (this.destroyed) return;
           this.isReady = true;
           const vimeoIframe = (_a = this.iframe) == null ? void 0 : _a.querySelector("iframe");
           if (vimeoIframe) {
@@ -11795,14 +11424,17 @@ ${options.integrity ?? ""}`;
             vimeoIframe.setAttribute("height", "100%");
           }
           this.player.syncEmbedChromeClass("vimeo");
+          this.applyChromelessEmbedAccessibility();
           this.attachEvents();
           try {
             const duration = await this.vimeo.getDuration();
+            if (this.destroyed) return;
             this.player.state.duration = duration;
             this.player.emit("loadedmetadata");
           } catch (error) {
             this.player.log("Error getting duration:", error, "warn");
           }
+          if (this.destroyed) return;
           void ((_b = this.player.captionManager) == null ? void 0 : _b.refreshTracks());
           void syncVimeoEmbedAspectRatio(this.player, this.vimeo);
         }
@@ -11907,6 +11539,9 @@ ${options.integrity ?? ""}`;
           this.player.currentSource = src;
           if (this.isReady && this.vimeo) {
             await this.vimeo.loadVideo(Number(videoId));
+            if (this.destroyed || videoId !== this.videoId) return;
+            this.applyChromelessEmbedAccessibility();
+            void this.updateIframeTitle(videoId);
             void syncVimeoEmbedAspectRatio(this.player, this.vimeo);
             if (this.chromelessEmbedActive()) {
               this.setVimeoIdleCover(true);
@@ -12003,18 +11638,20 @@ ${options.integrity ?? ""}`;
           }
         }
         destroy() {
-          var _a, _b, _c, _d;
+          var _a, _b, _c, _d, _e;
+          this.destroyed = true;
           if (this.vimeo && this.vimeo.destroy) {
             this.vimeo.destroy().catch((error) => {
               this.player.log("Vimeo destroy error:", error, "warn");
             });
           }
+          (_a = this.iframe) == null ? void 0 : _a.removeAttribute("inert");
           if (this.iframe && this.iframe.parentNode) {
             this.iframe.parentNode.removeChild(this.iframe);
           }
           clearEmbedIdleCover(this.player);
-          (_b = (_a = this.player).setEmbedChromeReproducing) == null ? void 0 : _b.call(_a, false);
-          (_d = (_c = this.player).clearEmbedAspectRatio) == null ? void 0 : _d.call(_c);
+          (_c = (_b = this.player).setEmbedChromeReproducing) == null ? void 0 : _c.call(_b, false);
+          (_e = (_d = this.player).clearEmbedAspectRatio) == null ? void 0 : _e.call(_d);
           if (this.player.element) {
             this.player.element.style.display = "";
           }
@@ -12345,8 +11982,13 @@ ${options.integrity ?? ""}`;
             }
           }
           const { HTML5Renderer: HTML5Renderer2 } = await Promise.resolve().then(() => (init_HTML5Renderer(), HTML5Renderer_exports));
+          if (this._listenerController.signal.aborted) return;
           const native = new HTML5Renderer2(this.player);
           await native.init();
+          if (this._listenerController.signal.aborted) {
+            native.destroy();
+            return;
+          }
           this.play = () => native.play();
           this.pause = () => native.pause();
           this.seek = (time) => native.seek(time);
@@ -12421,6 +12063,7 @@ ${options.integrity ?? ""}`;
           if (!window.Hls) {
             await this.loadHlsJs();
           }
+          if (this._listenerController.signal.aborted) return;
           const HlsCtor = window.Hls;
           if (!(HlsCtor == null ? void 0 : HlsCtor.isSupported())) {
             throw new Error("HLS is not supported in this browser");
@@ -12797,6 +12440,10 @@ ${options.integrity ?? ""}`;
           if (data.response) {
             this.player.log(`Response code: ${data.response.code}, URL: ${data.response.url}`, "warn");
           }
+          if (data.fatal && /^manifest/.test(data.details)) {
+            this.player.handleError(new Error(`HLS Error: ${data.type} - ${data.details}`), this);
+            return;
+          }
           if (data.fatal) {
             const ErrorTypes = (_a = window.Hls) == null ? void 0 : _a.ErrorTypes;
             switch (data.type) {
@@ -12814,7 +12461,7 @@ ${options.integrity ?? ""}`;
                 break;
               default:
                 this.player.log("Fatal error, cannot recover", "error");
-                this.player.handleError(new Error(`HLS Error: ${data.type} - ${data.details}`));
+                this.player.handleError(new Error(`HLS Error: ${data.type} - ${data.details}`), this);
                 (_c = this.hls) == null ? void 0 : _c.destroy();
                 break;
             }
@@ -12850,9 +12497,13 @@ ${options.integrity ?? ""}`;
             }
             this._didDeferredLoad = true;
           }
+          this.player._playRequested = true;
           const promise = this.media.play();
           if (promise !== void 0) {
             promise.catch((error) => {
+              if (error.name === "NotAllowedError") {
+                this.player._playRequested = false;
+              }
               this.player.state.buffering = false;
               this.player.emit("canplay");
               this.player.log("Play failed:", error, "warn");
@@ -13019,12 +12670,13 @@ ${options.integrity ?? ""}`;
   __export(DASHRenderer_exports, {
     DASHRenderer: () => DASHRenderer
   });
-  var DASHRenderer;
+  var MANIFEST_ERROR_CODES, DASHRenderer;
   var init_DASHRenderer = __esm({
     "src/renderers/DASHRenderer.ts"() {
       "use strict";
       init_ScriptLoader();
       init_StreamingShared();
+      MANIFEST_ERROR_CODES = /* @__PURE__ */ new Set([10, 11, 25, 31, 32]);
       DASHRenderer = class {
         constructor(player) {
           __publicField(this, "rendererType", "dash");
@@ -13050,6 +12702,8 @@ ${options.integrity ?? ""}`;
           // Deferred 'ready' handler from updateCaptionButtonsForStreaming, removed on
           // destroy if it never fired.
           __publicField(this, "_pendingReadyHandler");
+          /** A stream was set up from the manifest; later manifest errors may be temporary. */
+          __publicField(this, "_streamInitialized", false);
           /** Last quality count announced via dashmanifestparsed (re-emit when reps grow). */
           __publicField(this, "_dashLastEmittedQualityCount", -1);
           /** Bumped on destroy / re-init so delayed quality probes no-op. */
@@ -13084,6 +12738,7 @@ ${options.integrity ?? ""}`;
           if (!window.dashjs) {
             await this.loadDashJs();
           }
+          if (this._listenerController.signal.aborted) return;
           const sourceElements = Array.from(this.media.querySelectorAll("source"));
           let originalSrc = null;
           if (sourceElements.length > 0) {
@@ -13299,6 +12954,7 @@ ${options.integrity ?? ""}`;
           });
           dash.on(dashEvents.STREAM_INITIALIZED, () => {
             var _a;
+            this._streamInitialized = true;
             this.player.log("DASH stream initialized");
             this.player.emit("dashstreaminitialized");
             (_a = this.player.liveStreamManager) == null ? void 0 : _a.evaluateDash(this.dash);
@@ -13535,9 +13191,10 @@ ${options.integrity ?? ""}`;
           const code = error.code ?? "";
           const message = error.message || "";
           this.player.log(`DASH Error - Code: ${code}, Message: ${message}`, "warn");
-          if (typeof code === "number" && code >= 100) {
+          const manifestFailed = !this._streamInitialized && MANIFEST_ERROR_CODES.has(Number(code));
+          if (manifestFailed || typeof code === "number" && code >= 100) {
             this.player.log("Fatal DASH error", "error");
-            this.player.handleError(new Error(`DASH Error: ${code} - ${message}`));
+            this.player.handleError(new Error(`DASH Error: ${code} - ${message}`), this);
           } else {
             this.player.log("Non-fatal DASH error: " + (message || String(error)), "warn");
           }
@@ -13902,6 +13559,8 @@ ${options.integrity ?? ""}`;
           __publicField(this, "_initTimeoutId");
           // Detaches the iframe 'load' listener on destroy.
           __publicField(this, "_initController");
+          /** Set in destroy(); init() may still be waiting for the provider API. */
+          __publicField(this, "destroyed", false);
           this.player = player;
           this.media = player.element;
           this.widget = null;
@@ -13922,9 +13581,11 @@ ${options.integrity ?? ""}`;
           this.player.syncEmbedChromeClass("soundcloud");
           try {
             await this.loadSoundCloudAPI();
+            if (this.destroyed) return;
             this.createIframe();
             await this.initializeWidget();
           } catch (error) {
+            if (this.destroyed) return;
             this.clearEmbedChromeClassesOnInitFailure();
             throw error;
           }
@@ -14011,6 +13672,7 @@ ${options.integrity ?? ""}`;
           this.iframeId = `soundcloud-player-${Math.random().toString(36).slice(2, 11)}`;
           this.iframe = document.createElement("iframe");
           this.iframe.id = this.iframeId;
+          this.iframe.title = this.player.i18n.t("player.soundcloudPlayer");
           this.iframe.setAttribute("scrolling", "no");
           this.iframe.setAttribute("frameborder", "no");
           this.iframe.allow = "autoplay";
@@ -14232,6 +13894,7 @@ ${options.integrity ?? ""}`;
           });
         }
         destroy() {
+          this.destroyed = true;
           if (this._initTimeoutId !== null) {
             clearTimeout(this._initTimeoutId);
             this._initTimeoutId = null;
@@ -14316,8 +13979,8 @@ ${options.integrity ?? ""}`;
   // src/controls/ControlBar.ts
   init_DOMUtils();
   init_TimeUtils();
+  init_RegionLabel();
   init_Icons();
-  init_i18n();
   init_FocusUtils();
   init_PerformanceUtils();
   init_VideoFrameCapture();
@@ -15194,7 +14857,7 @@ ${options.integrity ?? ""}`;
         className: `${this.player.options.classPrefix}-controls`,
         attributes: {
           role: "region",
-          "aria-label": i18n.t("player.label") + " controls"
+          "aria-label": numberedRegionLabel(this.player, this.player.i18n.t("player.controlsLabel"))
         }
       });
     }
@@ -15243,10 +14906,10 @@ ${options.integrity ?? ""}`;
         this.ensureGoLiveButton();
       }
       if (this.player.options.volumeControl) {
-        if (this.isTouchDevice()) {
-          leftButtons.appendChild(this.createMuteButton());
-        } else {
+        if (!this.isTouchDevice()) {
           leftButtons.appendChild(this.createVolumeControl());
+        } else if (this.player.options.muteButton !== false) {
+          leftButtons.appendChild(this.createMuteButton());
         }
       }
       this.rightButtons = DOMUtils.createElement("div", {
@@ -15522,6 +15185,9 @@ ${options.integrity ?? ""}`;
       return false;
     }
     hasAudioDescription() {
+      if (this.player.options.audioDescription === false) {
+        return false;
+      }
       if (this.player.audioDescriptionSrc && this.player.audioDescriptionSrc.length > 0) {
         return true;
       }
@@ -15529,6 +15195,9 @@ ${options.integrity ?? ""}`;
       return textTracks.some((track) => track.kind === "descriptions");
     }
     hasSignLanguage() {
+      if (this.player.options.signLanguage === false) {
+        return false;
+      }
       const hasSingleSource = this.player.signLanguageSrc && this.player.signLanguageSrc.length > 0;
       const hasMultipleSources = this.player.signLanguageSources && Object.keys(this.player.signLanguageSources).length > 0;
       return hasSingleSource || hasMultipleSources;
@@ -15538,7 +15207,7 @@ ${options.integrity ?? ""}`;
         className: `${this.player.options.classPrefix}-progress-container`,
         attributes: {
           role: "slider",
-          "aria-label": i18n.t("player.progress"),
+          "aria-label": this.player.i18n.t("player.progress"),
           "aria-orientation": "horizontal",
           "aria-valuemin": "0",
           "aria-valuemax": "100",
@@ -15838,7 +15507,7 @@ ${options.integrity ?? ""}`;
       const behindSeconds = Math.max(0, end - seekTime);
       const threshold = Number(this.player.options.liveBehindThreshold) >= 0 ? Number(this.player.options.liveBehindThreshold) : 5;
       if (behindSeconds <= threshold) {
-        return i18n.t("player.live");
+        return this.player.i18n.t("player.live");
       }
       return TimeUtils.formatBehindLive(behindSeconds);
     }
@@ -15964,7 +15633,7 @@ ${options.integrity ?? ""}`;
         className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-play-pause`,
         attributes: {
           type: "button",
-          "aria-label": i18n.t("player.play")
+          "aria-label": this.player.i18n.t("player.play")
         }
       });
       button.appendChild(createIconElement("play"));
@@ -15981,7 +15650,7 @@ ${options.integrity ?? ""}`;
         className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-restart`,
         attributes: {
           type: "button",
-          "aria-label": i18n.t("player.restart"),
+          "aria-label": this.player.i18n.t("player.restart"),
           hidden: "true"
         }
       });
@@ -15999,7 +15668,7 @@ ${options.integrity ?? ""}`;
         className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-previous`,
         attributes: {
           type: "button",
-          "aria-label": i18n.t("player.previous")
+          "aria-label": this.player.i18n.t("player.previous")
         }
       });
       button.appendChild(createIconElement("skipPrevious"));
@@ -16020,7 +15689,7 @@ ${options.integrity ?? ""}`;
         className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-next`,
         attributes: {
           type: "button",
-          "aria-label": i18n.t("player.next")
+          "aria-label": this.player.i18n.t("player.next")
         }
       });
       button.appendChild(createIconElement("skipNext"));
@@ -16071,7 +15740,7 @@ ${options.integrity ?? ""}`;
         className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-playlist-toggle`,
         attributes: {
           type: "button",
-          "aria-label": i18n.t("player.playlist"),
+          "aria-label": this.player.i18n.t("player.playlist"),
           "aria-expanded": "false",
           "aria-pressed": "false",
           "aria-controls": panelId
@@ -16094,7 +15763,7 @@ ${options.integrity ?? ""}`;
         className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-rewind`,
         attributes: {
           type: "button",
-          "aria-label": i18n.t("player.rewindSeconds", { seconds })
+          "aria-label": this.player.i18n.t("player.rewindSeconds", { seconds })
         }
       });
       button.appendChild(createIconElement("rewind"));
@@ -16111,7 +15780,7 @@ ${options.integrity ?? ""}`;
         className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-forward`,
         attributes: {
           type: "button",
-          "aria-label": i18n.t("player.forwardSeconds", { seconds }),
+          "aria-label": this.player.i18n.t("player.forwardSeconds", { seconds }),
           hidden: "true"
         }
       });
@@ -16129,10 +15798,10 @@ ${options.integrity ?? ""}`;
         className: `${prefix}-button ${prefix}-go-live`,
         attributes: {
           type: "button",
-          "aria-label": i18n.t("player.goLive"),
+          "aria-label": this.player.i18n.t("player.goLive"),
           hidden: "true"
         },
-        textContent: i18n.t("player.goLiveShort")
+        textContent: this.player.i18n.t("player.goLiveShort")
       });
       button.addEventListener("click", () => {
         this.player.seekToLive();
@@ -16144,7 +15813,7 @@ ${options.integrity ?? ""}`;
         className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-mute`,
         attributes: {
           type: "button",
-          "aria-label": i18n.t("player.mute")
+          "aria-label": this.player.i18n.t("player.mute")
         }
       });
       muteButton.appendChild(createIconElement("volumeHigh"));
@@ -16161,15 +15830,17 @@ ${options.integrity ?? ""}`;
         className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-mute`,
         attributes: {
           type: "button",
-          "aria-label": i18n.t("player.volume"),
+          "aria-label": this.player.i18n.t("player.volume"),
           "aria-expanded": "false"
         }
       });
       muteButton.appendChild(createIconElement("volumeHigh"));
-      muteButton.addEventListener("contextmenu", (e) => {
-        e.preventDefault();
-        this.player.toggleMute();
-      });
+      if (this.player.options.muteButton !== false) {
+        muteButton.addEventListener("contextmenu", (e) => {
+          e.preventDefault();
+          this.player.toggleMute();
+        });
+      }
       muteButton.addEventListener("click", () => {
         this.showVolumeSlider(muteButton);
       });
@@ -16195,12 +15866,12 @@ ${options.integrity ?? ""}`;
         className: `${this.player.options.classPrefix}-volume-slider`,
         attributes: {
           role: "slider",
-          "aria-label": i18n.t("player.volume"),
+          "aria-label": this.player.i18n.t("player.volume"),
           "aria-orientation": "vertical",
           "aria-valuemin": "0",
           "aria-valuemax": "100",
           "aria-valuenow": String(initialPercent),
-          "aria-valuetext": this.player.state.muted ? i18n.t("player.muted") : i18n.t("player.volumePercent", { percent: initialPercent }),
+          "aria-valuetext": this.player.state.muted ? this.player.i18n.t("player.muted") : this.player.i18n.t("player.volumePercent", { percent: initialPercent }),
           tabindex: "0"
         }
       });
@@ -16306,7 +15977,7 @@ ${options.integrity ?? ""}`;
         className: `${this.player.options.classPrefix}-time`,
         attributes: {
           role: "group",
-          "aria-label": i18n.t("time.display")
+          "aria-label": this.player.i18n.t("time.display")
         }
       });
       this.controls.currentTimeDisplay = DOMUtils.createElement("span", {
@@ -16320,7 +15991,7 @@ ${options.integrity ?? ""}`;
       });
       const currentTimeAccessible = DOMUtils.createElement("span", {
         className: "vidply-sr-only",
-        textContent: i18n.t("time.seconds", { count: 0 })
+        textContent: this.player.i18n.t("time.seconds", { count: 0 })
       });
       this.controls.currentTimeDisplay.appendChild(currentTimeVisual);
       this.controls.currentTimeDisplay.appendChild(currentTimeAccessible);
@@ -16345,7 +16016,7 @@ ${options.integrity ?? ""}`;
       });
       const durationAccessible = DOMUtils.createElement("span", {
         className: "vidply-sr-only",
-        textContent: i18n.t("time.durationPrefix") + i18n.t("time.seconds", { count: 0 })
+        textContent: this.player.i18n.t("time.durationPrefix") + this.player.i18n.t("time.seconds", { count: 0 })
       });
       this.controls.durationDisplay.appendChild(durationVisual);
       this.controls.durationDisplay.appendChild(durationAccessible);
@@ -16403,14 +16074,14 @@ ${options.integrity ?? ""}`;
       }
       const liveBadgeAccessible = DOMUtils.createElement("span", {
         className: "vidply-sr-only",
-        textContent: i18n.t("player.live")
+        textContent: this.player.i18n.t("player.live")
       });
       const liveBadgeVisual = DOMUtils.createElement("span", {
         className: `${this.player.options.classPrefix}-live-badge`,
         attributes: {
           "aria-hidden": "true"
         },
-        textContent: i18n.t("player.live")
+        textContent: this.player.i18n.t("player.live")
       });
       this.controls.liveBadge = DOMUtils.createElement("span", {
         className: `${this.player.options.classPrefix}-live-indicator`
@@ -16454,7 +16125,7 @@ ${options.integrity ?? ""}`;
         className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-chapters`,
         attributes: {
           type: "button",
-          "aria-label": i18n.t("player.chapters"),
+          "aria-label": this.player.i18n.t("player.chapters"),
           "aria-expanded": "false"
         }
       });
@@ -16473,14 +16144,14 @@ ${options.integrity ?? ""}`;
         className: `${this.player.options.classPrefix}-chapters-menu ${this.player.options.classPrefix}-menu`,
         attributes: {
           role: "menu",
-          "aria-label": i18n.t("player.chapters")
+          "aria-label": this.player.i18n.t("player.chapters")
         }
       });
       const chapterTracks = Array.from(this.player.element.textTracks).filter((track) => track.kind === "chapters");
       if (chapterTracks.length === 0) {
         const noChaptersItem = DOMUtils.createElement("div", {
           className: `${this.player.options.classPrefix}-menu-item ${this.player.options.classPrefix}-menu-item-disabled`,
-          textContent: i18n.t("player.noChapters"),
+          textContent: this.player.i18n.t("player.noChapters"),
           attributes: {
             role: "menuitem",
             "aria-disabled": "true",
@@ -16497,7 +16168,7 @@ ${options.integrity ?? ""}`;
         if (!chapterTrack.cues || chapterTrack.cues.length === 0) {
           const loadingItem = DOMUtils.createElement("div", {
             className: `${this.player.options.classPrefix}-menu-item ${this.player.options.classPrefix}-menu-item-disabled`,
-            textContent: i18n.t("player.loadingChapters"),
+            textContent: this.player.i18n.t("player.loadingChapters"),
             attributes: {
               role: "menuitem",
               "aria-disabled": "true",
@@ -16533,7 +16204,7 @@ ${options.integrity ?? ""}`;
               className: `${this.player.options.classPrefix}-chapter-time`,
               textContent: TimeUtils.formatTime(cue.startTime),
               attributes: {
-                "aria-label": TimeUtils.formatDuration(cue.startTime)
+                "aria-label": TimeUtils.formatDuration(cue.startTime, this.player.i18n)
               }
             });
             const titleLabel = DOMUtils.createElement("span", {
@@ -16564,7 +16235,7 @@ ${options.integrity ?? ""}`;
       this.attachMenuCloseHandler(menu, button);
     }
     createQualityButton() {
-      const ariaLabel = i18n.t("player.quality");
+      const ariaLabel = this.player.i18n.t("player.quality");
       const button = DOMUtils.createElement("button", {
         className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-quality`,
         attributes: {
@@ -16596,7 +16267,7 @@ ${options.integrity ?? ""}`;
         className: `${this.player.options.classPrefix}-quality-menu ${this.player.options.classPrefix}-menu`,
         attributes: {
           role: "menu",
-          "aria-label": i18n.t("player.quality")
+          "aria-label": this.player.i18n.t("player.quality")
         }
       });
       if (this.player.renderer && this.player.renderer.getQualities) {
@@ -16606,7 +16277,7 @@ ${options.integrity ?? ""}`;
         if (qualities.length === 0) {
           const noQualityItem = DOMUtils.createElement("div", {
             className: `${this.player.options.classPrefix}-menu-item`,
-            textContent: i18n.t("player.autoQuality"),
+            textContent: this.player.i18n.t("player.autoQuality"),
             attributes: {
               role: "menuitem"
             },
@@ -16618,7 +16289,7 @@ ${options.integrity ?? ""}`;
           if (hasAutoQuality) {
             const autoItem = DOMUtils.createElement("button", {
               className: `${this.player.options.classPrefix}-menu-item`,
-              textContent: i18n.t("player.auto"),
+              textContent: this.player.i18n.t("player.auto"),
               attributes: {
                 type: "button",
                 role: "menuitem",
@@ -16675,7 +16346,7 @@ ${options.integrity ?? ""}`;
       } else {
         const noSupportItem = DOMUtils.createElement("div", {
           className: `${this.player.options.classPrefix}-menu-item`,
-          textContent: i18n.t("player.noQuality"),
+          textContent: this.player.i18n.t("player.noQuality"),
           style: { opacity: "0.5", cursor: "default" }
         });
         menu.appendChild(noSupportItem);
@@ -16684,7 +16355,7 @@ ${options.integrity ?? ""}`;
       this.attachMenuCloseHandler(menu, button);
     }
     createCaptionStyleButton() {
-      const ariaLabel = i18n.t("player.captionStyling");
+      const ariaLabel = this.player.i18n.t("player.captionStyling");
       const button = DOMUtils.createElement("button", {
         className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-caption-style`,
         attributes: {
@@ -16718,7 +16389,7 @@ ${options.integrity ?? ""}`;
         className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-speed`,
         attributes: {
           type: "button",
-          "aria-label": i18n.t("player.speed"),
+          "aria-label": this.player.i18n.t("player.speed"),
           "aria-expanded": "false"
         }
       });
@@ -16737,9 +16408,9 @@ ${options.integrity ?? ""}`;
     }
     formatSpeedLabel(speed) {
       if (speed === 1) {
-        return i18n.t("speeds.normal");
+        return this.player.i18n.t("speeds.normal");
       }
-      const speedStr = speed.toLocaleString(i18n.getLanguage(), {
+      const speedStr = speed.toLocaleString(this.player.i18n.getLanguage(), {
         minimumFractionDigits: 0,
         maximumFractionDigits: 2
       });
@@ -16793,7 +16464,7 @@ ${options.integrity ?? ""}`;
         className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-captions-button`,
         attributes: {
           type: "button",
-          "aria-label": i18n.t("player.captions"),
+          "aria-label": this.player.i18n.t("player.captions"),
           "aria-expanded": "false"
         }
       });
@@ -16818,13 +16489,13 @@ ${options.integrity ?? ""}`;
         className: `${this.player.options.classPrefix}-captions-menu ${this.player.options.classPrefix}-menu`,
         attributes: {
           role: "menu",
-          "aria-label": i18n.t("captions.select")
+          "aria-label": this.player.i18n.t("captions.select")
         }
       });
       if (!this.player.captionManager || this.player.captionManager.tracks.length === 0) {
         const noTracksItem = DOMUtils.createElement("div", {
           className: `${this.player.options.classPrefix}-menu-item`,
-          textContent: i18n.t("player.noCaptions"),
+          textContent: this.player.i18n.t("player.noCaptions"),
           attributes: {
             role: "menuitem"
           },
@@ -16838,7 +16509,7 @@ ${options.integrity ?? ""}`;
       let activeItem = null;
       const offItem = DOMUtils.createElement("button", {
         className: `${this.player.options.classPrefix}-menu-item`,
-        textContent: i18n.t("captions.off"),
+        textContent: this.player.i18n.t("captions.off"),
         attributes: {
           type: "button",
           role: "menuitem",
@@ -16904,7 +16575,7 @@ ${options.integrity ?? ""}`;
         className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-transcript`,
         attributes: {
           type: "button",
-          "aria-label": i18n.t("player.transcript"),
+          "aria-label": this.player.i18n.t("player.transcript"),
           "aria-expanded": "false"
         }
       });
@@ -16921,7 +16592,7 @@ ${options.integrity ?? ""}`;
       this.controls.transcript.setAttribute("aria-expanded", isVisible ? "true" : "false");
     }
     createHelpButton() {
-      const ariaLabel = i18n.t("help.button");
+      const ariaLabel = this.player.i18n.t("help.button");
       const button = DOMUtils.createElement("button", {
         className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-help`,
         attributes: {
@@ -16939,7 +16610,7 @@ ${options.integrity ?? ""}`;
       return button;
     }
     createAudioDescriptionButton() {
-      const ariaLabel = i18n.t("player.audioDescription");
+      const ariaLabel = this.player.i18n.t("player.audioDescription");
       const button = DOMUtils.createElement("button", {
         className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-audio-description`,
         attributes: {
@@ -16967,7 +16638,7 @@ ${options.integrity ?? ""}`;
       this.controls.audioDescription.setAttribute("aria-checked", isEnabled ? "true" : "false");
     }
     createSignLanguageButton() {
-      const ariaLabel = i18n.t("player.signLanguage");
+      const ariaLabel = this.player.i18n.t("player.signLanguage");
       const button = DOMUtils.createElement("button", {
         className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-sign-language`,
         attributes: {
@@ -16995,14 +16666,14 @@ ${options.integrity ?? ""}`;
       this.controls.signLanguage.setAttribute("aria-expanded", isEnabled ? "true" : "false");
       this.controls.signLanguage.setAttribute(
         "aria-label",
-        isEnabled ? i18n.t("signLanguage.hide") : i18n.t("signLanguage.show")
+        isEnabled ? this.player.i18n.t("signLanguage.hide") : this.player.i18n.t("signLanguage.show")
       );
     }
     /**
      * Create sign language in main view button (src swap, like audio description)
      */
     createSignLanguageInMainViewButton() {
-      const ariaLabel = i18n.t("signLanguage.showInMainView");
+      const ariaLabel = this.player.i18n.t("signLanguage.showInMainView");
       const button = DOMUtils.createElement("button", {
         className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-sign-language-main-view`,
         attributes: {
@@ -17027,7 +16698,7 @@ ${options.integrity ?? ""}`;
       const btn = this.controls.signLanguageMainView;
       if (!btn) return;
       const isEnabled = this.player.state.signLanguageInMainView;
-      const newLabel = isEnabled ? i18n.t("signLanguage.hideInMainView") : i18n.t("signLanguage.showInMainView");
+      const newLabel = isEnabled ? this.player.i18n.t("signLanguage.hideInMainView") : this.player.i18n.t("signLanguage.showInMainView");
       const iconName = isEnabled ? "signLanguageOn" : "signLanguage";
       const icon = btn.querySelector(".vidply-icon");
       if (icon) {
@@ -17132,7 +16803,7 @@ ${options.integrity ?? ""}`;
         className,
         attributes: {
           type: "button",
-          "aria-label": i18n.t(labelKey),
+          "aria-label": this.player.i18n.t(labelKey),
           "aria-pressed": "false"
         }
       });
@@ -17183,13 +16854,13 @@ ${options.integrity ?? ""}`;
     embedProviderLinkLabel(provider) {
       switch (provider) {
         case "youtube":
-          return i18n.t("player.openOnYoutube");
+          return this.player.i18n.t("player.openOnYoutube");
         case "vimeo":
-          return i18n.t("player.openOnVimeo");
+          return this.player.i18n.t("player.openOnVimeo");
         case "soundcloud":
-          return i18n.t("player.openOnSoundcloud");
+          return this.player.i18n.t("player.openOnSoundcloud");
         default:
-          return i18n.t("player.openOnProvider");
+          return this.player.i18n.t("player.openOnProvider");
       }
     }
     embedProviderIconName(provider) {
@@ -17271,7 +16942,7 @@ ${options.integrity ?? ""}`;
         className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-download`,
         attributes: {
           type: "button",
-          "aria-label": i18n.t("player.download")
+          "aria-label": this.player.i18n.t("player.download")
         }
       });
       button.appendChild(createIconElement("download"));
@@ -17451,13 +17122,13 @@ ${options.integrity ?? ""}`;
     /** Localized download label for a format/size pair. */
     composeDownloadLabel(format, sizeBytes) {
       return buildDownloadLabel({
-        baseLabel: i18n.t("player.download"),
+        baseLabel: this.player.i18n.t("player.download"),
         format,
         sizeBytes,
-        locale: i18n.getLanguage(),
-        withFormatSizeTemplate: i18n.t("player.downloadWithFormatSize"),
-        withFormatTemplate: i18n.t("player.downloadWithFormat"),
-        withSizeTemplate: i18n.t("player.downloadWithSize")
+        locale: this.player.i18n.getLanguage(),
+        withFormatSizeTemplate: this.player.i18n.t("player.downloadWithFormatSize"),
+        withFormatTemplate: this.player.i18n.t("player.downloadWithFormat"),
+        withSizeTemplate: this.player.i18n.t("player.downloadWithSize")
       });
     }
     /**
@@ -17504,7 +17175,7 @@ ${options.integrity ?? ""}`;
         className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-fullscreen`,
         attributes: {
           type: "button",
-          "aria-label": i18n.t("player.fullscreen")
+          "aria-label": this.player.i18n.t("player.fullscreen")
         }
       });
       button.appendChild(createIconElement("fullscreen"));
@@ -17590,7 +17261,7 @@ ${options.integrity ?? ""}`;
       if (icon) {
         icon.replaceWith(createIconElement(isPlaying ? "pause" : "play"));
       }
-      const newAriaLabel = isPlaying ? i18n.t("player.pause") : i18n.t("player.play");
+      const newAriaLabel = isPlaying ? this.player.i18n.t("player.pause") : this.player.i18n.t("player.play");
       this.controls.playPause.setAttribute("aria-label", newAriaLabel);
       DOMUtils.attachTooltip(this.controls.playPause, newAriaLabel, this.player.options.classPrefix);
     }
@@ -17605,23 +17276,29 @@ ${options.integrity ?? ""}`;
         this.controls.progress.setAttribute("aria-valuenow", String(Math.round(percent)));
         if (this.player.state.isLive) {
           if (this.player.state.behindLive) {
-            const behindText = TimeUtils.formatDuration(this.player.getSecondsBehindLive());
+            const behindText = TimeUtils.formatDuration(
+              this.player.getSecondsBehindLive(),
+              this.player.i18n
+            );
             this.controls.progress.setAttribute(
               "aria-valuetext",
-              `${Math.round(percent)}%, ${i18n.t("time.behindLive", { time: behindText })}, ${i18n.t("player.live")}`
+              `${Math.round(percent)}%, ${this.player.i18n.t("time.behindLive", { time: behindText })}, ${this.player.i18n.t("player.live")}`
             );
           } else {
             this.controls.progress.setAttribute(
               "aria-valuetext",
-              `${Math.round(percent)}%, ${i18n.t("player.live")}`
+              `${Math.round(percent)}%, ${this.player.i18n.t("player.live")}`
             );
           }
         } else {
-          const currentTimeText = TimeUtils.formatDuration(this.player.state.currentTime);
-          const durationText = TimeUtils.formatDuration(this.player.state.duration);
+          const currentTimeText = TimeUtils.formatDuration(
+            this.player.state.currentTime,
+            this.player.i18n
+          );
+          const durationText = TimeUtils.formatDuration(this.player.state.duration, this.player.i18n);
           this.controls.progress.setAttribute(
             "aria-valuetext",
-            `${Math.round(percent)}%, ${currentTimeText} ${i18n.t("time.of")} ${durationText}`
+            `${Math.round(percent)}%, ${currentTimeText} ${this.player.i18n.t("time.of")} ${durationText}`
           );
         }
       }
@@ -17630,15 +17307,18 @@ ${options.integrity ?? ""}`;
           const behindSeconds = this.player.getSecondsBehindLive();
           this.controls.currentTimeVisual.textContent = TimeUtils.formatBehindLive(behindSeconds);
           if (this.controls.currentTimeAccessible) {
-            this.controls.currentTimeAccessible.textContent = i18n.t("time.behindLive", {
-              time: TimeUtils.formatDuration(behindSeconds)
+            this.controls.currentTimeAccessible.textContent = this.player.i18n.t("time.behindLive", {
+              time: TimeUtils.formatDuration(behindSeconds, this.player.i18n)
             });
           }
         } else if (!this.player.state.isLive) {
           const currentTime2 = this.player.state.currentTime;
           this.controls.currentTimeVisual.textContent = TimeUtils.formatTime(currentTime2);
           if (this.controls.currentTimeAccessible) {
-            this.controls.currentTimeAccessible.textContent = TimeUtils.formatDuration(currentTime2);
+            this.controls.currentTimeAccessible.textContent = TimeUtils.formatDuration(
+              currentTime2,
+              this.player.i18n
+            );
           }
         }
       }
@@ -17654,7 +17334,7 @@ ${options.integrity ?? ""}`;
         const duration = this.player.state.duration;
         this.controls.durationVisual.textContent = TimeUtils.formatTime(duration);
         if (this.controls.durationAccessible) {
-          this.controls.durationAccessible.textContent = i18n.t("time.durationPrefix") + TimeUtils.formatDuration(duration);
+          this.controls.durationAccessible.textContent = this.player.i18n.t("time.durationPrefix") + TimeUtils.formatDuration(duration, this.player.i18n);
         }
       }
     }
@@ -17690,7 +17370,7 @@ ${options.integrity ?? ""}`;
         this.controls.volumeSlider.setAttribute("aria-valuenow", String(rounded));
         this.controls.volumeSlider.setAttribute(
           "aria-valuetext",
-          this.player.state.muted ? i18n.t("player.muted") : i18n.t("player.volumePercent", { percent: rounded })
+          this.player.state.muted ? this.player.i18n.t("player.muted") : this.player.i18n.t("player.volumePercent", { percent: rounded })
         );
       }
       if (this.controls.mute) {
@@ -17708,7 +17388,7 @@ ${options.integrity ?? ""}`;
           }
           icon.replaceWith(createIconElement(iconName));
           const volumePercent = this.player.state.muted ? 0 : Math.round(percent);
-          const newMuteAriaLabel = this.isTouchDevice() ? this.player.state.muted ? i18n.t("player.unmute") : i18n.t("player.mute") : `${i18n.t("player.volume")} ${volumePercent}%`;
+          const newMuteAriaLabel = this.isTouchDevice() ? this.player.state.muted ? this.player.i18n.t("player.unmute") : this.player.i18n.t("player.mute") : `${this.player.i18n.t("player.volume")} ${volumePercent}%`;
           this.controls.mute.setAttribute("aria-label", newMuteAriaLabel);
           DOMUtils.attachTooltip(
             this.controls.mute,
@@ -17741,7 +17421,7 @@ ${options.integrity ?? ""}`;
       }
       this.controls.fullscreen.setAttribute(
         "aria-label",
-        isFullscreen ? i18n.t("player.exitFullscreen") : i18n.t("player.fullscreen")
+        isFullscreen ? this.player.i18n.t("player.exitFullscreen") : this.player.i18n.t("player.fullscreen")
       );
     }
     /**
@@ -17960,7 +17640,7 @@ ${options.integrity ?? ""}`;
       }
       this.controls.qualityText.textContent = currentQualityText;
       if (this.controls.quality) {
-        const baseLabel = i18n.t("player.quality");
+        const baseLabel = this.player.i18n.t("player.quality");
         const compositeLabel = currentQualityText ? `${baseLabel}: ${currentQualityText}` : baseLabel;
         this.controls.quality.setAttribute("aria-label", compositeLabel);
       }
@@ -18018,7 +17698,7 @@ ${options.integrity ?? ""}`;
       showControls();
     }
     createOverflowMenuButton() {
-      const ariaLabel = i18n.t("player.moreOptions");
+      const ariaLabel = this.player.i18n.t("player.moreOptions");
       const button = DOMUtils.createElement("button", {
         className: `${this.player.options.classPrefix}-button ${this.player.options.classPrefix}-overflow-menu`,
         attributes: {
@@ -18044,7 +17724,7 @@ ${options.integrity ?? ""}`;
         className: `${this.player.options.classPrefix}-overflow-menu-list ${this.player.options.classPrefix}-menu`,
         attributes: {
           role: "menu",
-          "aria-label": i18n.t("player.moreOptions")
+          "aria-label": this.player.i18n.t("player.moreOptions")
         }
       });
       const overflowButtons = [
@@ -18058,7 +17738,7 @@ ${options.integrity ?? ""}`;
       if (overflowButtons.length === 0) {
         const noItemsText = DOMUtils.createElement("div", {
           className: `${this.player.options.classPrefix}-menu-item ${this.player.options.classPrefix}-menu-item-disabled`,
-          textContent: i18n.t("player.noMoreOptions"),
+          textContent: this.player.i18n.t("player.noMoreOptions"),
           attributes: {
             role: "menuitem",
             "aria-disabled": "true",
@@ -18554,7 +18234,6 @@ ${options.integrity ?? ""}`;
   init_CaptionManager();
 
   // src/controls/KeyboardManager.ts
-  init_i18n();
   init_PerformanceUtils();
   var KeyboardManager = class {
     constructor(player) {
@@ -18577,7 +18256,7 @@ ${options.integrity ?? ""}`;
         const percent = Math.round(this.player.state.volume * 100);
         if (percent === this._prevVolumePercent) return;
         this._prevVolumePercent = percent;
-        this.announce(i18n.t("player.volumePercent", { percent }));
+        this.announce(this.player.i18n.t("player.volumePercent", { percent }));
       }, 500);
       this.init();
     }
@@ -18616,23 +18295,25 @@ ${options.integrity ?? ""}`;
         event: "ready",
         handler: onReady
       });
-      register("play", () => this.announce(i18n.t("player.playing")));
-      register("pause", () => this.announce(i18n.t("player.paused")));
-      register("captionsenabled", () => this.announce(i18n.t("player.captionsOn")));
-      register("captionsdisabled", () => this.announce(i18n.t("player.captionsOff")));
+      register("play", () => this.announce(this.player.i18n.t("player.playing")));
+      register("pause", () => this.announce(this.player.i18n.t("player.paused")));
+      register("captionsenabled", () => this.announce(this.player.i18n.t("player.captionsOn")));
+      register("captionsdisabled", () => this.announce(this.player.i18n.t("player.captionsOff")));
       register("fullscreenchange", () => {
         this.announce(
-          this.player.state.fullscreen ? i18n.t("player.fullscreen") : i18n.t("player.exitFullscreen")
+          this.player.state.fullscreen ? this.player.i18n.t("player.fullscreen") : this.player.i18n.t("player.exitFullscreen")
         );
       });
       register("ratechange", () => {
         const rate = this.player.state.playbackSpeed;
-        this.announce(i18n.t("player.speedRate", { rate: String(rate) }));
+        this.announce(this.player.i18n.t("player.speedRate", { rate: String(rate) }));
       });
       register("volumechange", () => {
         if (this.player.state.muted !== this._prevMuted) {
           this._prevMuted = this.player.state.muted;
-          this.announce(this.player.state.muted ? i18n.t("player.muted") : i18n.t("player.unmuted"));
+          this.announce(
+            this.player.state.muted ? this.player.i18n.t("player.muted") : this.player.i18n.t("player.unmuted")
+          );
           return;
         }
         if (!this.player.state.muted) {
@@ -18799,11 +18480,11 @@ ${options.integrity ?? ""}`;
           }
           return false;
         case "transcript-toggle":
-          if (this.player.transcriptManager) {
-            this.player.transcriptManager.toggleTranscript();
-            return true;
+          if (!this.canToggleTranscript()) {
+            return false;
           }
-          return false;
+          void this.player.toggleTranscript();
+          return true;
         case "help":
           this.player.toggleKeyboardHelp();
           return true;
@@ -18811,32 +18492,39 @@ ${options.integrity ?? ""}`;
           return false;
       }
     }
+    canToggleTranscript() {
+      var _a;
+      const { player } = this;
+      if ((_a = player.transcriptManager) == null ? void 0 : _a.isVisible) return true;
+      if (!player.options.transcript && !player.options.transcriptButton) return false;
+      return player.controlBar ? player.controlBar.hasTranscriptSource() : true;
+    }
     announceAction(action) {
       if (!this.player.options.screenReaderAnnouncements) return;
       let message = "";
       switch (action) {
         case "play-pause":
-          message = this.player.state.playing ? i18n.t("player.playing") : i18n.t("player.paused");
+          message = this.player.state.playing ? this.player.i18n.t("player.playing") : this.player.i18n.t("player.paused");
           break;
         case "volume-up":
         case "volume-down": {
           const percent = Math.round(this.player.state.volume * 100);
-          message = i18n.t("player.volumePercent", { percent });
+          message = this.player.i18n.t("player.volumePercent", { percent });
           break;
         }
         case "mute":
-          message = this.player.state.muted ? i18n.t("player.muted") : i18n.t("player.unmuted");
+          message = this.player.state.muted ? this.player.i18n.t("player.muted") : this.player.i18n.t("player.unmuted");
           break;
         case "fullscreen":
-          message = this.player.state.fullscreen ? i18n.t("player.fullscreen") : i18n.t("player.exitFullscreen");
+          message = this.player.state.fullscreen ? this.player.i18n.t("player.fullscreen") : this.player.i18n.t("player.exitFullscreen");
           break;
         case "captions":
-          message = this.player.state.captionsEnabled ? i18n.t("player.captionsOn") : i18n.t("player.captionsOff");
+          message = this.player.state.captionsEnabled ? this.player.i18n.t("player.captionsOn") : this.player.i18n.t("player.captionsOff");
           break;
         case "speed-up":
         case "speed-down": {
           const rate = this.player.state.playbackSpeed;
-          message = i18n.t("player.speedRate", { rate: String(rate) });
+          message = this.player.i18n.t("player.speedRate", { rate: String(rate) });
           break;
         }
       }
@@ -19146,7 +18834,505 @@ ${options.integrity ?? ""}`;
   // src/core/Player.ts
   init_HTML5Renderer();
   init_Icons();
-  init_i18n();
+  init_RegionLabel();
+
+  // src/i18n/languages/en.ts
+  var en = {
+    player: {
+      label: "Video Player",
+      controlsLabel: "Video Player controls",
+      play: "Play",
+      pause: "Pause",
+      stop: "Stop",
+      restart: "Restart from beginning",
+      rewind: "Rewind",
+      forward: "Forward",
+      rewindSeconds: "Rewind {seconds} seconds",
+      forwardSeconds: "Forward {seconds} seconds",
+      live: "Live",
+      goLive: "Go to live broadcast",
+      goLiveShort: "Live",
+      previous: "Previous track",
+      next: "Next track",
+      playlist: "Toggle playlist",
+      volume: "Volume",
+      mute: "Mute",
+      unmute: "Unmute",
+      fullscreen: "Fullscreen",
+      exitFullscreen: "Exit Fullscreen",
+      captions: "Captions",
+      chapters: "Chapters",
+      quality: "Quality",
+      captionStyling: "Caption styling",
+      transcript: "Toggle transcript",
+      audioDescription: "Audio description",
+      signLanguage: "Sign language video",
+      settings: "Settings",
+      speed: "Playback Speed",
+      pip: "Picture in Picture",
+      floatingPlayer: "Floating player",
+      floatingPlayerClose: "Close floating player",
+      floatingPlayerEnter: "Pop out video",
+      floatingPlayerExit: "Dock video",
+      floatingPlayerDialog: "Floating video player. Press D to drag, R to resize, Escape to close.",
+      download: "Download",
+      openOnYoutube: "Open on YouTube (opens in new tab)",
+      openOnVimeo: "Open on Vimeo (opens in new tab)",
+      openOnSoundcloud: "Open on SoundCloud (opens in new tab)",
+      openOnProvider: "Open on provider site (opens in new tab)",
+      soundcloudPlayer: "SoundCloud audio player",
+      vimeoPlayer: "Vimeo video player",
+      downloadWithFormat: "Download {format}",
+      downloadWithSize: "Download ({size})",
+      downloadWithFormatSize: "Download {format} ({size})",
+      currentTime: "Current time",
+      duration: "Duration",
+      progress: "Progress",
+      seekForward: "Seek forward {seconds} seconds",
+      seekBackward: "Seek backward {seconds} seconds",
+      volumeUp: "Volume up",
+      volumeDown: "Volume down",
+      loading: "Loading...",
+      loadingChapters: "Loading chapters...",
+      error: "Error loading media",
+      buffering: "Buffering...",
+      signLanguageVideo: "Sign Language Video",
+      closeSignLanguage: "Close sign language video",
+      signLanguageSettings: "Sign language settings",
+      startPlaybackFirst: "Please start playback first.",
+      startPlaybackForAudioDescription: "Please start playback first to use audio description.",
+      startPlaybackForSignLanguage: "Please start playback first to use sign language video.",
+      noChapters: "No chapters available",
+      noCaptions: "No captions available",
+      auto: "Auto",
+      autoQuality: "Auto (no quality selection available)",
+      noQuality: "Quality selection not available",
+      signLanguageDragResize: "Sign Language Video - Press D to drag with keyboard, R to resize",
+      signLanguageDragActive: "Sign Language Video - Drag mode active. Use arrow keys to move, Escape to exit.",
+      signLanguageResizeActive: "Sign Language Video - Resize mode active. Use left/right arrow keys to resize, Escape to exit.",
+      enableSignDragMode: "Enable drag mode. Shortcut: D key",
+      disableSignDragMode: "Disable drag mode. Shortcut: D key",
+      enableSignDragModeAria: "Enable toggle keyboard drag mode with arrow keys. Shortcut: D key",
+      disableSignDragModeAria: "Disable toggle keyboard drag mode with arrow keys. Shortcut: D key",
+      enableSignResizeMode: "Enable resize mode. Shortcut: R key",
+      disableSignResizeMode: "Disable resize mode. Shortcut: R key",
+      enableSignResizeModeAria: "Enable keyboard resize mode with arrow keys. Shortcut: R key",
+      disableSignResizeModeAria: "Disable keyboard resize mode with arrow keys. Shortcut: R key",
+      signDragModeHint: "Drag mode: arrow keys to move, Esc to exit",
+      signResizeModeHint: "Resize mode: arrow keys to resize, Esc to exit",
+      signDragModeDisabled: "Sign language drag mode disabled.",
+      signResizeModeDisabled: "Sign language resize mode disabled.",
+      resizeHandle: "Resize {direction} corner",
+      moreOptions: "More options",
+      noMoreOptions: "No additional options available",
+      // Screen-reader announcements (used by KeyboardManager.announceAction)
+      playing: "Playing",
+      paused: "Paused",
+      muted: "Muted",
+      unmuted: "Unmuted",
+      captionsOn: "Captions on",
+      captionsOff: "Captions off",
+      volumePercent: "Volume {percent} percent",
+      volumePercentMuted: "Muted",
+      speedRate: "Speed {rate}x"
+    },
+    captions: {
+      off: "Off",
+      select: "Select captions",
+      fontSize: "Font Size",
+      fontFamily: "Font Family",
+      color: "Text Color",
+      backgroundColor: "Background Color",
+      opacity: "Opacity"
+    },
+    fontSizes: {
+      small: "Small",
+      normal: "Normal",
+      large: "Large",
+      xlarge: "X-Large"
+    },
+    fontFamilies: {
+      sansSerif: "Sans-serif",
+      serif: "Serif",
+      monospace: "Monospace"
+    },
+    styleLabels: {
+      textColor: "Text Color",
+      background: "Background",
+      font: "Font",
+      fontSize: "Font Size",
+      opacity: "Opacity"
+    },
+    audioDescription: {
+      enable: "Enable audio description",
+      disable: "Disable audio description"
+    },
+    signLanguage: {
+      show: "Show sign language video",
+      hide: "Hide sign language video",
+      showInMainView: "Show sign language in main video",
+      hideInMainView: "Hide sign language from main video"
+    },
+    transcript: {
+      title: "Transcript",
+      ariaLabel: "Video Transcript",
+      close: "Close transcript",
+      loading: "Loading transcript...",
+      noTranscript: "No transcript available for this video.",
+      settings: "Transcript settings. Press Enter to open menu, or D to enable drag mode",
+      keyboardDragMode: "Toggle keyboard drag mode with arrow keys. Shortcut: D key",
+      keyboardDragActive: "⌨️ Keyboard Drag Mode Active (Arrow keys to move, Shift+Arrows for large steps, D or ESC to exit)",
+      dragResizePrompt: "Press D to drag or R to resize. Use Home to reset position, Esc to close.",
+      dragModeEnabled: "Keyboard drag mode enabled. Use arrow keys to move, Shift+Arrow for larger steps. Press D or Esc to exit.",
+      dragModeDisabled: "Keyboard drag mode disabled.",
+      enableDragMode: "Enable drag mode. Shortcut: D key",
+      disableDragMode: "Disable drag mode. Shortcut: D key",
+      enableDragModeAria: "Enable toggle keyboard drag mode with arrow keys. Shortcut: D key",
+      disableDragModeAria: "Disable toggle keyboard drag mode with arrow keys. Shortcut: D key",
+      resizeWindow: "Resize Window",
+      disableResizeWindow: "Disable Resize Mode",
+      enableResizeMode: "Enable resize mode. Shortcut: R key",
+      disableResizeMode: "Disable resize mode. Shortcut: R key",
+      enableResizeModeAria: "Enable keyboard resize mode with arrow keys. Shortcut: R key",
+      disableResizeModeAria: "Disable keyboard resize mode with arrow keys. Shortcut: R key",
+      resizeModeHint: "Resize handles enabled. Drag edges or corners to adjust. Press Esc or R to exit.",
+      resizeModeEnabled: "Resize mode enabled. Drag edges or corners to adjust. Press Esc or R to exit.",
+      resizeModeDisabled: "Resize mode disabled.",
+      dragModeBadge: "Drag mode: arrow keys to move, Esc to exit",
+      resizeModeBadge: "Resize mode: drag edges or corners, Esc to exit",
+      positionReset: "Transcript position reset.",
+      styleTranscript: "Open transcript style settings",
+      closeMenu: "Close Menu",
+      styleTitle: "Transcript Style",
+      autoscroll: "Autoscroll",
+      settingsMenu: "Transcript dialog settings",
+      showTimestamps: "Show timestamps",
+      hideTimestamps: "Hide timestamps",
+      showTimestampsAria: "Show timestamps in transcript",
+      hideTimestampsAria: "Hide timestamps in transcript",
+      seekTo: "Seek to {time}"
+    },
+    settings: {
+      title: "Settings",
+      quality: "Quality",
+      speed: "Speed",
+      captions: "Captions",
+      language: "Language",
+      reset: "Reset to defaults",
+      close: "Close"
+    },
+    help: {
+      title: "Keyboard shortcuts",
+      button: "Keyboard shortcuts",
+      close: "Close",
+      or: "or",
+      liveSectionTitle: "Live stream controls",
+      keys: {
+        space: "Space"
+      },
+      actions: {
+        "play-pause": "Play / Pause",
+        "seek-backward": "Seek backward",
+        "seek-forward": "Seek forward",
+        "seek-forward-live": "Seek forward (when behind live)",
+        "volume-up": "Volume up",
+        "volume-down": "Volume down",
+        mute: "Mute / Unmute",
+        captions: "Toggle captions",
+        "caption-style-menu": "Caption styling",
+        "speed-down": "Decrease speed",
+        "speed-up": "Increase speed",
+        "speed-menu": "Playback speed",
+        "quality-menu": "Quality",
+        "chapters-menu": "Chapters",
+        "transcript-toggle": "Toggle transcript",
+        fullscreen: "Toggle fullscreen",
+        help: "Keyboard shortcuts"
+      },
+      live: {
+        skipBack: "Skip back",
+        skipBackDesc: "{seconds} seconds — always available",
+        skipForward: "Skip forward",
+        skipForwardDesc: "{seconds} seconds — only when you are behind the live broadcast",
+        goLive: "Go live",
+        goLiveDesc: "Jump to the current live edge and resume playback",
+        progress: "Progress bar",
+        progressDesc: "Shows your position within the available rewind window; the right edge is live",
+        liveBadge: "LIVE badge",
+        liveBadgeDesc: "Shown at the live edge; when you rewind, the time before it shows how far behind live you are"
+      }
+    },
+    speeds: {
+      normal: "Normal"
+    },
+    time: {
+      display: "Time display",
+      durationPrefix: "Duration: ",
+      behindLive: "{time} behind live",
+      of: "of",
+      hour: "{count} hour",
+      hours: "{count} hours",
+      minute: "{count} minute",
+      minutes: "{count} minutes",
+      second: "{count} second",
+      seconds: "{count} seconds"
+    },
+    resume: {
+      prompt: "Resume from {time}?",
+      resume: "Resume",
+      startOver: "Start Over"
+    },
+    playlist: {
+      title: "Playlist",
+      trackOf: "Track {current} of {total}",
+      nowPlaying: "Now playing: Track {current} of {total}. {title}{artist}",
+      by: " by ",
+      untitled: "Untitled",
+      trackUntitled: "Track {number}",
+      currentlyPlaying: "Currently playing",
+      notPlaying: "Not playing",
+      pressEnterPlay: "Press Enter to play",
+      pressEnterRestart: "Press Enter to restart",
+      keyboardInstructions: "Playlist navigation: Use Up and Down arrow keys to move between tracks. Press Page Up or Page Down to skip 5 tracks. Press Home to go to first track, End to go to last track. Press Enter or Space to play the selected track.",
+      endOfPlaylist: "End of playlist. {current} of {total}.",
+      beginningOfPlaylist: "Beginning of playlist. 1 of {total}.",
+      jumpedToLastTrack: "Jumped to last track. {current} of {total}.",
+      jumpedToFirstTrack: "Jumped to first track. 1 of {total}.",
+      firstTrack: "First track. 1 of {total}.",
+      lastTrack: "Last track. {current} of {total}."
+    },
+    trackInfo: {
+      descriptionShow: "Show description",
+      descriptionHide: "Hide description"
+    }
+  };
+
+  // src/i18n/translations.ts
+  var builtInLanguageLoaders = {
+    de: () => Promise.resolve().then(() => (init_de(), de_exports)),
+    es: () => Promise.resolve().then(() => (init_es(), es_exports)),
+    fr: () => Promise.resolve().then(() => (init_fr(), fr_exports)),
+    ja: () => Promise.resolve().then(() => (init_ja(), ja_exports))
+  };
+  function getBaseTranslations() {
+    return { en };
+  }
+  function getBuiltInLanguageLoaders() {
+    return builtInLanguageLoaders;
+  }
+  async function loadBuiltInTranslation(lang) {
+    const loader = builtInLanguageLoaders[lang];
+    if (!loader) return null;
+    const module = await loader();
+    return module[lang] || module.default || null;
+  }
+  var translations = getBaseTranslations();
+
+  // src/i18n/i18n.ts
+  init_Sanitize();
+  function escapeRegExp(input) {
+    return input.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+  function deepSanitizeTranslations(input) {
+    return deepSanitize(input);
+  }
+  function interpolate(template, replacements) {
+    let result = template;
+    for (const [placeholder, replacement] of Object.entries(replacements)) {
+      if (isForbiddenKey(placeholder)) continue;
+      const safe = escapeRegExp(placeholder);
+      const value = String(replacement);
+      result = result.replace(new RegExp(`\\{${safe}\\}`, "g"), () => value);
+    }
+    return result;
+  }
+  var I18n = class {
+    constructor() {
+      __publicField(this, "currentLanguage");
+      __publicField(this, "translations");
+      __publicField(this, "loadingPromises");
+      __publicField(this, "builtInLanguageLoaders");
+      this.currentLanguage = "en";
+      this.translations = /* @__PURE__ */ Object.create(null);
+      Object.assign(this.translations, getBaseTranslations());
+      this.loadingPromises = /* @__PURE__ */ new Map();
+      this.builtInLanguageLoaders = getBuiltInLanguageLoaders();
+    }
+    setLanguage(lang) {
+      if (this.translations[lang]) {
+        this.currentLanguage = lang;
+      } else {
+        console.warn(`Language "${lang}" not found, falling back to English`);
+        this.currentLanguage = "en";
+      }
+    }
+    getLanguage() {
+      return this.currentLanguage;
+    }
+    async ensureLanguage(lang) {
+      const normalizedLang = (lang || "").toLowerCase();
+      if (!normalizedLang) return this.currentLanguage;
+      if (this.translations[normalizedLang]) {
+        return normalizedLang;
+      }
+      if (this.loadingPromises.has(normalizedLang)) {
+        await this.loadingPromises.get(normalizedLang);
+        return this.translations[normalizedLang] ? normalizedLang : null;
+      }
+      if (!this.builtInLanguageLoaders[normalizedLang]) {
+        return null;
+      }
+      const loadPromise = (async () => {
+        try {
+          const loaded = await loadBuiltInTranslation(normalizedLang);
+          if (loaded) {
+            this.translations[normalizedLang] = deepSanitizeTranslations(loaded);
+          }
+        } catch (error) {
+          console.warn(`Language "${normalizedLang}" failed to load:`, error);
+        } finally {
+          this.loadingPromises.delete(normalizedLang);
+        }
+      })();
+      this.loadingPromises.set(normalizedLang, loadPromise);
+      await loadPromise;
+      return this.translations[normalizedLang] ? normalizedLang : null;
+    }
+    t(key, replacements = {}) {
+      return this.translate(this.currentLanguage, key, replacements);
+    }
+    /** Look up `key` in `lang` with English as fallback; returns the key when unknown. */
+    translate(lang, key, replacements = {}) {
+      const keys = key.split(".");
+      let value = this.translations[lang];
+      for (const k of keys) {
+        if (value && typeof value === "object" && k in value) {
+          value = value[k];
+        } else {
+          value = this.translations.en;
+          for (const fallbackKey of keys) {
+            if (value && typeof value === "object" && fallbackKey in value) {
+              value = value[fallbackKey];
+            } else {
+              return key;
+            }
+          }
+          break;
+        }
+      }
+      return typeof value === "string" ? interpolate(value, replacements) : key;
+    }
+    addTranslation(lang, newTranslations) {
+      if (isForbiddenKey(lang)) {
+        console.warn(`[VidPly] Refusing to register language with forbidden name "${lang}"`);
+        return;
+      }
+      if (!this.translations[lang]) {
+        this.translations[lang] = /* @__PURE__ */ Object.create(null);
+      }
+      const sanitized = deepSanitizeTranslations(newTranslations);
+      Object.assign(this.translations[lang], sanitized);
+    }
+    /**
+     * Load a translation file from a URL. Bounded by an `AbortSignal.timeout`
+     * (default 8s) plus an optional caller-supplied signal — typically the
+     * Player's lifecycle controller — so a torn-down player does not keep
+     * the request alive.
+     */
+    async loadLanguageFromUrl(langCode, url, options = {}) {
+      if (this.loadingPromises.has(url)) {
+        return this.loadingPromises.get(url);
+      }
+      const loadPromise = (async () => {
+        var _a;
+        const signals = [];
+        if (options.signal) signals.push(options.signal);
+        if (typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function") {
+          signals.push(AbortSignal.timeout(options.timeoutMs ?? 8e3));
+        }
+        const signal = signals.length === 0 ? void 0 : signals.length === 1 ? signals[0] : ((_a = AbortSignal.any) == null ? void 0 : _a.call(AbortSignal, signals)) ?? signals[0];
+        try {
+          const response = await fetch(url, { signal });
+          if (!response.ok) {
+            throw new Error(`Failed to load language file: ${response.statusText}`);
+          }
+          const contentType = response.headers.get("content-type") || "";
+          let loadedTranslations;
+          const buffer = await response.arrayBuffer();
+          const utf8Text = new TextDecoder("utf-8").decode(buffer);
+          if (contentType.includes("application/json") || url.endsWith(".json")) {
+            loadedTranslations = JSON.parse(utf8Text);
+          } else if (contentType.includes("text/yaml") || contentType.includes("application/x-yaml") || url.endsWith(".yaml") || url.endsWith(".yml")) {
+            try {
+              loadedTranslations = JSON.parse(utf8Text);
+            } catch {
+              if (typeof window !== "undefined" && window.jsyaml) {
+                loadedTranslations = window.jsyaml.load(utf8Text);
+              } else {
+                console.warn(
+                  "YAML parsing requires js-yaml library. Please include it or use JSON format."
+                );
+                throw new Error(
+                  "YAML parsing not available. Please use JSON format or include js-yaml library."
+                );
+              }
+            }
+          } else {
+            loadedTranslations = JSON.parse(utf8Text);
+          }
+          this.addTranslation(langCode, loadedTranslations);
+          return loadedTranslations;
+        } catch (error) {
+          console.error(`Error loading language file from ${url}:`, error);
+          throw error;
+        } finally {
+          this.loadingPromises.delete(url);
+        }
+      })();
+      this.loadingPromises.set(url, loadPromise);
+      return loadPromise;
+    }
+    async loadLanguagesFromUrls(languageMap, options = {}) {
+      const promises = Object.entries(languageMap).map(
+        ([langCode, url]) => this.loadLanguageFromUrl(langCode, url, options)
+      );
+      await Promise.all(promises);
+    }
+  };
+  var i18n = new I18n();
+  var Translator = class {
+    /**
+     * @param overrides Custom labels by full key (`player.play`) or by short key
+     *   (`play`, meaning `player.play`). Non-string values are ignored.
+     */
+    constructor(overrides = {}) {
+      __publicField(this, "language", "en");
+      __publicField(this, "overrides");
+      this.overrides = /* @__PURE__ */ new Map();
+      if (!overrides || typeof overrides !== "object") return;
+      for (const [key, value] of Object.entries(overrides)) {
+        if (typeof value !== "string") continue;
+        this.overrides.set(key.includes(".") ? key : `player.${key}`, value);
+      }
+    }
+    setLanguage(lang) {
+      if (i18n.translations[lang]) {
+        this.language = lang;
+      } else {
+        console.warn(`Language "${lang}" not found, falling back to English`);
+        this.language = "en";
+      }
+    }
+    getLanguage() {
+      return this.language;
+    }
+    t(key, replacements = {}) {
+      const override = this.overrides.get(key);
+      return override === void 0 ? i18n.translate(this.language, key, replacements) : interpolate(override, replacements);
+    }
+  };
+
+  // src/core/Player.ts
   init_StorageManager();
   init_PerformanceUtils();
 
@@ -19514,7 +19700,6 @@ ${options.integrity ?? ""}`;
 
   // src/core/ResumeManager.ts
   init_DOMUtils();
-  init_i18n();
   init_PerformanceUtils();
   var ResumeManager = class {
     constructor(player) {
@@ -19633,7 +19818,7 @@ ${options.integrity ?? ""}`;
       if (player.state.resumePromptVisible || !player.container) return;
       this.previouslyFocused = document.activeElement;
       const formattedTime = this.formatTime(savedTime);
-      const promptText = i18n.t("resume.prompt", { time: formattedTime });
+      const promptText = this.player.i18n.t("resume.prompt", { time: formattedTime });
       player.resumePromptElement = DOMUtils.createElement("div", {
         className: `${player.options.classPrefix}-resume-prompt`,
         attributes: {
@@ -19654,7 +19839,7 @@ ${options.integrity ?? ""}`;
       });
       const resumeButton = DOMUtils.createElement("button", {
         className: `${player.options.classPrefix}-resume-prompt-button ${player.options.classPrefix}-resume-prompt-button-primary`,
-        textContent: i18n.t("resume.resume"),
+        textContent: this.player.i18n.t("resume.resume"),
         attributes: { type: "button" }
       });
       resumeButton.addEventListener("click", () => {
@@ -19664,7 +19849,7 @@ ${options.integrity ?? ""}`;
       });
       const startOverButton = DOMUtils.createElement("button", {
         className: `${player.options.classPrefix}-resume-prompt-button`,
-        textContent: i18n.t("resume.startOver"),
+        textContent: this.player.i18n.t("resume.startOver"),
         attributes: { type: "button" }
       });
       startOverButton.addEventListener("click", () => {
@@ -20953,23 +21138,27 @@ ${options.integrity ?? ""}`;
 
   // src/core/TrackInfoView.ts
   init_Icons();
-  init_i18n();
   init_TimeUtils();
   var _TrackInfoView = class _TrackInfoView {
-    constructor(classPrefix = "vidply") {
+    constructor(i18n2, classPrefix = "vidply") {
       __publicField(this, "element");
+      /** Replaced when a playlist moves this view to a recreated player. */
+      __publicField(this, "i18n");
       __publicField(this, "classPrefix");
       __publicField(this, "titleElementId");
       __publicField(this, "longDescPanelId");
       __publicField(this, "handleClick");
       _TrackInfoView.instanceCounter += 1;
+      this.i18n = i18n2;
       this.classPrefix = classPrefix;
       this.titleElementId = `${classPrefix}-track-info-title-${_TrackInfoView.instanceCounter}`;
       this.longDescPanelId = `${classPrefix}-track-longdesc-panel-${_TrackInfoView.instanceCounter}`;
       this.element = DOMUtils.createElement("div", {
         className: `${classPrefix}-track-info`,
         attributes: {
-          role: "region",
+          // The name is the track title, which can repeat on a page, so this must
+          // not be a landmark (landmark names have to be unique).
+          role: "group",
           "aria-labelledby": this.titleElementId
         }
       });
@@ -20999,7 +21188,7 @@ ${options.integrity ?? ""}`;
         return;
       }
       const prefix = this.classPrefix;
-      const trackTitle = (data.title ?? "").trim() || i18n.t("playlist.untitled");
+      const trackTitle = (data.title ?? "").trim() || this.i18n.t("playlist.untitled");
       const trackArtist = (data.artist ?? "").trim();
       const trackDescription = (data.description ?? "").trim();
       const trackDate = (data.date ?? "").trim();
@@ -21010,13 +21199,13 @@ ${options.integrity ?? ""}`;
       const isPlaylistContext = totalTracks > 1;
       const effectiveDuration = isPlaylistContext && typeof data.duration === "number" && data.duration > 0 ? data.duration : 0;
       const trackDuration = effectiveDuration ? TimeUtils.formatTime(effectiveDuration) : "";
-      const trackDurationReadable = effectiveDuration ? TimeUtils.formatDuration(effectiveDuration) : "";
-      const artistPart = trackArtist ? i18n.t("playlist.by") + trackArtist : "";
+      const trackDurationReadable = effectiveDuration ? TimeUtils.formatDuration(effectiveDuration, this.i18n) : "";
+      const artistPart = trackArtist ? this.i18n.t("playlist.by") + trackArtist : "";
       const datePart = trackDate ? `. ${trackDate}` : "";
       const durationPart = trackDurationReadable ? `. ${trackDurationReadable}` : "";
       let playlistAnnouncement = trackTitle + artistPart + datePart + durationPart;
       if (showTrackHeader) {
-        playlistAnnouncement = i18n.t("playlist.nowPlaying", {
+        playlistAnnouncement = this.i18n.t("playlist.nowPlaying", {
           current: trackNumber,
           total: totalTracks,
           title: trackTitle,
@@ -21040,7 +21229,7 @@ ${options.integrity ?? ""}`;
         header.appendChild(
           DOMUtils.createElement("span", {
             className: `${prefix}-track-number`,
-            textContent: i18n.t("playlist.trackOf", { current: trackNumber, total: totalTracks })
+            textContent: this.i18n.t("playlist.trackOf", { current: trackNumber, total: totalTracks })
           })
         );
         if (trackDuration) {
@@ -21085,7 +21274,7 @@ ${options.integrity ?? ""}`;
         );
       }
       if (longDescription) {
-        const showLabel = i18n.t("trackInfo.descriptionShow");
+        const showLabel = this.i18n.t("trackInfo.descriptionShow");
         const toggle = DOMUtils.createElement("button", {
           className: `${prefix}-track-longdesc-toggle`,
           attributes: {
@@ -21103,7 +21292,7 @@ ${options.integrity ?? ""}`;
           ]
         });
         toggle.dataset.labelShow = showLabel;
-        toggle.dataset.labelHide = i18n.t("trackInfo.descriptionHide");
+        toggle.dataset.labelHide = this.i18n.t("trackInfo.descriptionHide");
         toggle.dataset.trackTitle = trackTitle;
         const actions = DOMUtils.createElement("div", {
           className: `${prefix}-track-actions`
@@ -21143,7 +21332,7 @@ ${options.integrity ?? ""}`;
       const expanded = button.getAttribute("aria-expanded") !== "true";
       button.setAttribute("aria-expanded", String(expanded));
       panel.toggleAttribute("hidden", !expanded);
-      const label = expanded ? button.dataset.labelHide ?? i18n.t("trackInfo.descriptionHide") : button.dataset.labelShow ?? i18n.t("trackInfo.descriptionShow");
+      const label = expanded ? button.dataset.labelHide ?? this.i18n.t("trackInfo.descriptionHide") : button.dataset.labelShow ?? this.i18n.t("trackInfo.descriptionShow");
       const text = button.querySelector(`.${this.classPrefix}-track-longdesc-toggle-text`);
       if (text instanceof HTMLElement) {
         text.textContent = label;
@@ -21168,7 +21357,6 @@ ${options.integrity ?? ""}`;
   // src/controls/KeyboardHelp.ts
   init_DOMUtils();
   init_Icons();
-  init_i18n();
   init_FocusUtils();
   var ACTION_ORDER = [
     "play-pause",
@@ -21221,7 +21409,7 @@ ${options.integrity ?? ""}`;
     formatKey(key) {
       switch (key) {
         case " ":
-          return i18n.t("help.keys.space");
+          return this.player.i18n.t("help.keys.space");
         case "ArrowUp":
           return "↑";
         case "ArrowDown":
@@ -21254,14 +21442,14 @@ ${options.integrity ?? ""}`;
         className: `${this.prefix}-settings-header`
       });
       const title = DOMUtils.createElement("h2", {
-        textContent: i18n.t("help.title"),
+        textContent: this.player.i18n.t("help.title"),
         attributes: { id: titleId }
       });
       const closeButton = DOMUtils.createElement("button", {
         className: `${this.prefix}-button ${this.prefix}-settings-close`,
         attributes: {
           type: "button",
-          "aria-label": i18n.t("help.close")
+          "aria-label": this.player.i18n.t("help.close")
         }
       });
       closeButton.appendChild(createIconElement("close"));
@@ -21324,9 +21512,9 @@ ${options.integrity ?? ""}`;
     getActionLabel(action) {
       var _a;
       if (((_a = this.player.state) == null ? void 0 : _a.isLive) && action === "seek-forward") {
-        return i18n.t("help.actions.seek-forward-live");
+        return this.player.i18n.t("help.actions.seek-forward-live");
       }
-      return i18n.t(`help.actions.${action}`);
+      return this.player.i18n.t(`help.actions.${action}`);
     }
     buildLiveControlsSection() {
       var _a;
@@ -21340,7 +21528,7 @@ ${options.integrity ?? ""}`;
       section.appendChild(
         DOMUtils.createElement("h3", {
           className: `${this.prefix}-help-live-title`,
-          textContent: i18n.t("help.liveSectionTitle")
+          textContent: this.player.i18n.t("help.liveSectionTitle")
         })
       );
       const list = DOMUtils.createElement("dl", {
@@ -21348,28 +21536,28 @@ ${options.integrity ?? ""}`;
       });
       const rows = [
         {
-          term: i18n.t("help.live.skipBack"),
-          desc: i18n.t("help.live.skipBackDesc", { seconds: seekSeconds })
+          term: this.player.i18n.t("help.live.skipBack"),
+          desc: this.player.i18n.t("help.live.skipBackDesc", { seconds: seekSeconds })
         },
         {
-          term: i18n.t("help.live.skipForward"),
-          desc: i18n.t("help.live.skipForwardDesc", { seconds: seekSeconds })
+          term: this.player.i18n.t("help.live.skipForward"),
+          desc: this.player.i18n.t("help.live.skipForwardDesc", { seconds: seekSeconds })
         }
       ];
       if (this.player.options.goLiveButton) {
         rows.push({
-          term: i18n.t("help.live.goLive"),
-          desc: i18n.t("help.live.goLiveDesc")
+          term: this.player.i18n.t("help.live.goLive"),
+          desc: this.player.i18n.t("help.live.goLiveDesc")
         });
       }
       rows.push(
         {
-          term: i18n.t("help.live.progress"),
-          desc: i18n.t("help.live.progressDesc")
+          term: this.player.i18n.t("help.live.progress"),
+          desc: this.player.i18n.t("help.live.progressDesc")
         },
         {
-          term: i18n.t("help.live.liveBadge"),
-          desc: i18n.t("help.live.liveBadgeDesc")
+          term: this.player.i18n.t("help.live.liveBadge"),
+          desc: this.player.i18n.t("help.live.liveBadgeDesc")
         }
       );
       for (const row of rows) {
@@ -21419,7 +21607,7 @@ ${options.integrity ?? ""}`;
             desc.appendChild(
               DOMUtils.createElement("span", {
                 className: `${this.prefix}-help-key-sep`,
-                textContent: i18n.t("help.or")
+                textContent: this.player.i18n.t("help.or")
               })
             );
           }
@@ -21617,8 +21805,18 @@ ${options.integrity ?? ""}`;
       __publicField(this, "liveStreamManager", null);
       __publicField(this, "storage");
       __publicField(this, "instanceId");
+      /** Translations in this player's language, including its `ariaLabels`. */
+      __publicField(this, "i18n");
       __publicField(this, "_audioDescriptionDesiredState");
       __publicField(this, "_fallbackSources", null);
+      /** Source that `_fallbackSources` belongs to; other sources must not use them. */
+      __publicField(this, "_fallbackSourcesFor", null);
+      /** First error of the fallback source that is currently starting. */
+      __publicField(this, "_fallbackError", null);
+      /** play() was called on the media element and not taken back or refused since. */
+      __publicField(this, "_playRequested", false);
+      /** Playback was requested before the source failed. */
+      __publicField(this, "_resumeAfterFallback", false);
       __publicField(this, "_isAudioContent");
       __publicField(this, "_isFallingBack");
       __publicField(this, "_managersLoading", null);
@@ -21709,6 +21907,17 @@ ${options.integrity ?? ""}`;
       /** While `initializeRenderer()` is running, defer `play()` until init finishes. */
       __publicField(this, "_rendererInitInFlight", null);
       __publicField(this, "_playRequestedDuringRendererInit", false);
+      /** Set first in {@link destroy}; async work that resumes later must stop. */
+      __publicField(this, "_destroyed", false);
+      /** Identifies the newest {@link initializeRenderer} run. */
+      __publicField(this, "_rendererInitToken", 0);
+      /** Releases an older renderer init that waits for a torn-down embed. */
+      __publicField(this, "_supersedeRendererInit", null);
+      /** Identifies the newest {@link load} call. */
+      __publicField(this, "_loadGeneration", 0);
+      /** Releases an older {@link load} that waits for an in-place source swap. */
+      __publicField(this, "_supersedeLoad", null);
+      __publicField(this, "_transcriptManagerPromise", null);
       /** Set during {@link load} when iOS primed playback must survive {@link initializeRenderer}. */
       __publicField(this, "_preservePlaybackDuringRendererInit", false);
       this.element = typeof element === "string" ? document.querySelector(element) : element;
@@ -21851,8 +22060,6 @@ ${options.integrity ?? ""}`;
         signLanguageMediaSourcesByLang: {},
         // Transcripts
         transcript: false,
-        transcriptPosition: "external",
-        transcriptContainer: null,
         // Keyboard
         keyboard: true,
         keyboardShortcuts: {
@@ -21877,11 +22084,11 @@ ${options.integrity ?? ""}`;
         ariaLabels: {},
         screenReaderAnnouncements: true,
         highContrast: false,
-        focusHighlight: true,
         metadataAlerts: {},
         metadataHashtags: {},
         // Languages
-        language: "en",
+        language: "",
+        // empty: language of the page, otherwise English
         languages: ["en"],
         // Resume Playback
         resumePlayback: false,
@@ -21933,6 +22140,10 @@ ${options.integrity ?? ""}`;
       };
       this.options.metadataAlerts = this.options.metadataAlerts || {};
       this.options.metadataHashtags = this.options.metadataHashtags || {};
+      if (this.options.highContrast === true) {
+        this.options.theme = "high-contrast";
+      }
+      this.i18n = new Translator(this.options.ariaLabels);
       this.noticeElement = null;
       this.noticeTimeout = null;
       this._preferencesConfigKey = `${Boolean(this.options.muted)}|${Number(this.options.volume)}`;
@@ -22121,6 +22332,10 @@ ${options.integrity ?? ""}`;
     get lifecycleSignal() {
       return this._lifecycleController.signal;
     }
+    /** True once {@link destroy} has run. */
+    get isDestroyed() {
+      return this._destroyed;
+    }
     /**
      * Get cached text tracks array
      * @returns {Array} Array of text tracks
@@ -22211,16 +22426,21 @@ ${options.integrity ?? ""}`;
           } catch (error) {
             console.warn("Failed to load some language files:", error);
           }
+          if (this._destroyed) return;
         }
         if (this.options.languageFile && this.options.languageFileUrl) {
           try {
-            await i18n.loadLanguageFromUrl(this.options.languageFile, this.options.languageFileUrl);
+            await i18n.loadLanguageFromUrl(
+              this.options.languageFile,
+              this.options.languageFileUrl
+            );
             this.log(`Custom language file loaded for ${this.options.languageFile}`);
           } catch (error) {
             console.warn(`Failed to load language file for ${this.options.languageFile}:`, error);
           }
+          if (this._destroyed) return;
         }
-        if (!this.options.language || this.options.language === "en") {
+        if (!this.options.language) {
           const htmlLang = this.detectHtmlLanguage();
           if (htmlLang) {
             this.options.language = htmlLang;
@@ -22231,7 +22451,8 @@ ${options.integrity ?? ""}`;
           this.options.language = "en";
         }
         await i18n.ensureLanguage(this.options.language);
-        i18n.setLanguage(this.options.language);
+        if (this._destroyed) return;
+        this.i18n.setLanguage(this.options.language);
         this.createContainer();
         this.initStandaloneTrackInfo();
         if (this.options.floating && this.element && this.element.tagName === "VIDEO") {
@@ -22247,11 +22468,13 @@ ${options.integrity ?? ""}`;
         }
         const src = this.element.src || ((_a = this.element.querySelector("source")) == null ? void 0 : _a.src);
         if (src) {
-          await this.initializeRenderer();
+          await this.initializeRendererWithFallbacks();
+          if (this._destroyed) return;
         } else {
           this.log("No initial source - waiting for playlist or manual load");
         }
         await this.initFeatureManagers();
+        if (this._destroyed) return;
         if (this.options.controls) {
           this.controlBar = new ControlBar(this);
           (_b = this.videoWrapper) == null ? void 0 : _b.appendChild(this.controlBar.element);
@@ -22261,6 +22484,7 @@ ${options.integrity ?? ""}`;
         }
         if (this.options.transcript) {
           await this.ensureTranscriptManager();
+          if (this._destroyed) return;
         }
         this.setupMetadataHandling();
         if (this.options.keyboard) {
@@ -22274,6 +22498,7 @@ ${options.integrity ?? ""}`;
           this.seek(this.options.startTime);
         }
         requestAnimationFrame(() => {
+          if (this._destroyed) return;
           this.applyVolumeAndMuteSettings();
         });
         if (this.options.resumePlayback) {
@@ -22286,9 +22511,11 @@ ${options.integrity ?? ""}`;
         this.state.ready = true;
         this._originalElement.classList.add("vidply-initialized");
         this.emit("ready");
+        if (this._destroyed) return;
         if (this.options.onReady) {
           this.options.onReady.call(this);
         }
+        if (this._destroyed) return;
         if (this.options.autoplay) {
           this.play();
         }
@@ -22302,19 +22529,28 @@ ${options.integrity ?? ""}`;
      * This keeps the initial load fast when transcripts are not needed.
      */
     async ensureTranscriptManager() {
+      if (this._destroyed) {
+        return null;
+      }
       if (this.transcriptManager) {
         return this.transcriptManager;
       }
       if (!this.options.transcript && !this.options.transcriptButton) {
         return null;
       }
+      this._transcriptManagerPromise ?? (this._transcriptManagerPromise = this.createTranscriptManager().finally(() => {
+        this._transcriptManagerPromise = null;
+      }));
+      return this._transcriptManagerPromise;
+    }
+    async createTranscriptManager() {
       const module = await Promise.resolve().then(() => (init_TranscriptManager(), TranscriptManager_exports));
       const fallbackDefault = module.default;
       const Manager = module.TranscriptManager || fallbackDefault;
-      if (!Manager) {
+      if (!Manager || this._destroyed) {
         return null;
       }
-      this.transcriptManager = new Manager(this);
+      this.transcriptManager ?? (this.transcriptManager = new Manager(this));
       return this.transcriptManager;
     }
     /**
@@ -22322,7 +22558,7 @@ ${options.integrity ?? ""}`;
      */
     async toggleTranscript() {
       const manager = await this.ensureTranscriptManager();
-      if (!manager) return;
+      if (!manager || this._destroyed) return;
       manager.toggleTranscript();
       if (this.controlBar) {
         this.controlBar.updateTranscriptButton();
@@ -22333,6 +22569,9 @@ ${options.integrity ?? ""}`;
      * This keeps the initial load fast when an audio description is not needed.
      */
     async ensureAudioDescriptionManager() {
+      if (this._destroyed) {
+        return null;
+      }
       if (this.audioDescriptionManager) {
         return this.audioDescriptionManager;
       }
@@ -22340,7 +22579,10 @@ ${options.integrity ?? ""}`;
         return null;
       }
       const AudioDescManager = await loadAudioDescriptionManager();
-      this.audioDescriptionManager = new AudioDescManager(this);
+      if (this._destroyed) {
+        return null;
+      }
+      this.audioDescriptionManager ?? (this.audioDescriptionManager = new AudioDescManager(this));
       return this.audioDescriptionManager;
     }
     /**
@@ -22351,6 +22593,9 @@ ${options.integrity ?? ""}`;
      * button visibility stay in lock-step.
      */
     hasAudioDescriptionContent() {
+      if (this.options.audioDescription === false) {
+        return false;
+      }
       if (this.options.audioDescriptionSrc || this.audioDescriptionSrc) {
         return true;
       }
@@ -22371,6 +22616,9 @@ ${options.integrity ?? ""}`;
      * This keeps the initial load fast when sign language is not needed.
      */
     async ensureSignLanguageManager() {
+      if (this._destroyed) {
+        return null;
+      }
       if (this.signLanguageManager) {
         this.signLanguageManager.src = this.resolveSignLanguageSrc();
         this.signLanguageManager.sources = this.resolveSignLanguageSources();
@@ -22380,7 +22628,10 @@ ${options.integrity ?? ""}`;
         return null;
       }
       const SignLangManager = await loadSignLanguageManager();
-      this.signLanguageManager = new SignLangManager(this);
+      if (this._destroyed) {
+        return null;
+      }
+      this.signLanguageManager ?? (this.signLanguageManager = new SignLangManager(this));
       return this.signLanguageManager;
     }
     /**
@@ -22389,6 +22640,9 @@ ${options.integrity ?? ""}`;
      * `ControlBar.hasSignLanguage()`.
      */
     hasSignLanguageContent() {
+      if (this.options.signLanguage === false) {
+        return false;
+      }
       const src = this.signLanguageSrc ?? this.options.signLanguageSrc ?? null;
       if (src && src.length > 0) {
         return true;
@@ -22412,6 +22666,9 @@ ${options.integrity ?? ""}`;
      * <video>. Audio-only players never float.
      */
     async ensureFloatingPlayerManager() {
+      if (this._destroyed) {
+        return null;
+      }
       if (this.floatingPlayerManager) {
         return this.floatingPlayerManager;
       }
@@ -22422,7 +22679,10 @@ ${options.integrity ?? ""}`;
         return null;
       }
       const FloatingManager = await loadFloatingPlayerManager();
-      this.floatingPlayerManager = new FloatingManager(this);
+      if (this._destroyed) {
+        return null;
+      }
+      this.floatingPlayerManager ?? (this.floatingPlayerManager = new FloatingManager(this));
       return this.floatingPlayerManager;
     }
     /**
@@ -22442,6 +22702,7 @@ ${options.integrity ?? ""}`;
       if (promises.length > 0) {
         await Promise.all(promises);
       }
+      if (this._destroyed) return;
       if (this.audioDescriptionManager) {
         this.audioDescriptionManager.initFromSourceElements(this.sourceElements, this.trackElements);
       }
@@ -22493,7 +22754,7 @@ ${options.integrity ?? ""}`;
       if (!data) {
         return;
       }
-      this.trackInfoView = new TrackInfoView(this.options.classPrefix);
+      this.trackInfoView = new TrackInfoView(this.i18n, this.options.classPrefix);
       this.trackInfoView.mount(this.container);
       this.trackInfoView.render(data);
     }
@@ -22583,7 +22844,7 @@ ${options.integrity ?? ""}`;
     }
     createContainer() {
       var _a;
-      const playerLabel = this.instanceId > 1 ? `${i18n.t("player.label")} ${this.instanceId}` : i18n.t("player.label");
+      const playerLabel = numberedRegionLabel(this, this.i18n.t("player.label"));
       this.container = DOMUtils.createElement("div", {
         className: `${this.options.classPrefix}-player`,
         attributes: {
@@ -22597,6 +22858,9 @@ ${options.integrity ?? ""}`;
       this.syncEmbedChromeClass();
       if (this.options.responsive) {
         this.container.classList.add(`${this.options.classPrefix}-responsive`);
+      }
+      if (this.options.fillContainer) {
+        this.container.classList.add(`${this.options.classPrefix}-fill-container`);
       }
       this.videoWrapper = DOMUtils.createElement("div", {
         className: `${this.options.classPrefix}-video-wrapper`
@@ -22760,7 +23024,7 @@ ${options.integrity ?? ""}`;
           className: `${this.options.classPrefix}-play-overlay-button`,
           attributes: {
             type: "button",
-            "aria-label": i18n.t("player.play")
+            "aria-label": this.i18n.t("player.play")
           }
         });
         button.appendChild(overlay);
@@ -22779,20 +23043,20 @@ ${options.integrity ?? ""}`;
         var _a;
         node.style.opacity = "0";
         node.style.pointerEvents = "none";
-        (_a = this.playButtonOverlayButton) == null ? void 0 : _a.setAttribute("aria-label", i18n.t("player.pause"));
+        (_a = this.playButtonOverlayButton) == null ? void 0 : _a.setAttribute("aria-label", this.i18n.t("player.pause"));
       });
       this.on("pause", () => {
         var _a;
         node.style.opacity = "1";
         node.style.pointerEvents = "auto";
-        (_a = this.playButtonOverlayButton) == null ? void 0 : _a.setAttribute("aria-label", i18n.t("player.play"));
+        (_a = this.playButtonOverlayButton) == null ? void 0 : _a.setAttribute("aria-label", this.i18n.t("player.play"));
         this.positionPlayOverlayOnMobile();
       });
       this.on("ended", () => {
         var _a;
         node.style.opacity = "1";
         node.style.pointerEvents = "auto";
-        (_a = this.playButtonOverlayButton) == null ? void 0 : _a.setAttribute("aria-label", i18n.t("player.play"));
+        (_a = this.playButtonOverlayButton) == null ? void 0 : _a.setAttribute("aria-label", this.i18n.t("player.play"));
         this.positionPlayOverlayOnMobile();
       });
       const debouncedPosition = debounce(() => {
@@ -22820,7 +23084,7 @@ ${options.integrity ?? ""}`;
         return;
       }
       const prefix = this.options.classPrefix;
-      const bufferingLabel = i18n.t("player.buffering");
+      const bufferingLabel = this.i18n.t("player.buffering");
       const loading = DOMUtils.createElement("div", {
         className: `${prefix}-loading`,
         attributes: {
@@ -22967,16 +23231,32 @@ ${options.integrity ?? ""}`;
       var _a;
       return Boolean((_a = this.container) == null ? void 0 : _a.classList.contains("vidply-playlist-panel-right")) && !this.state.fullscreen && isPlaylistPanelRightDesktopViewport();
     }
+    /**
+     * Create and initialize the renderer for the current source.
+     *
+     * @returns `false` when the player was destroyed or a newer call replaced this
+     *   one in the meantime. Rejects when the source itself cannot be used.
+     */
     async initializeRenderer() {
-      var _a, _b, _c, _d, _e, _f;
-      (_a = this.liveStreamManager) == null ? void 0 : _a.resetForSourceChange();
+      var _a, _b, _c, _d, _e, _f, _g;
+      if (this._destroyed) {
+        return false;
+      }
+      const token = ++this._rendererInitToken;
+      const isCurrent = () => !this._destroyed && token === this._rendererInitToken;
+      (_a = this._supersedeRendererInit) == null ? void 0 : _a.call(this);
+      const superseded = new Promise((resolve) => {
+        this._supersedeRendererInit = resolve;
+      });
+      this._rendererInitInFlight = null;
+      (_b = this.liveStreamManager) == null ? void 0 : _b.resetForSourceChange();
       if (!this._preservePlaybackDuringRendererInit) {
         this.resetPlaybackStateForSourceChange();
       }
       if (this.renderer) {
         this.renderer.destroy();
         this.renderer = null;
-        (_b = this.controlBar) == null ? void 0 : _b.removeHlsCaptionButtons(true);
+        (_c = this.controlBar) == null ? void 0 : _c.removeHlsCaptionButtons(true);
       }
       let src = this._pendingSource;
       let rendererClass = null;
@@ -22986,11 +23266,12 @@ ${options.integrity ?? ""}`;
           const negotiated = this._selectBestSource(sourceElements);
           src = negotiated.src;
           this._fallbackSources = negotiated.fallbacks;
+          this._fallbackSourcesFor = src;
         } else {
-          src = this.element.src || ((_c = sourceElements[0]) == null ? void 0 : _c.src);
+          src = this.element.src || ((_d = sourceElements[0]) == null ? void 0 : _d.src);
           this._fallbackSources = [];
         }
-      } else {
+      } else if (!this._hasFallbackFor(src)) {
         this._fallbackSources = [];
       }
       if (!src) {
@@ -23001,21 +23282,30 @@ ${options.integrity ?? ""}`;
       this.syncEmbedChromeClass(classifyRendererType(src));
       if (this.hasAudioDescriptionContent()) {
         await this.ensureAudioDescriptionManager();
+        if (!isCurrent()) return false;
       }
-      (_d = this.audioDescriptionManager) == null ? void 0 : _d.initFromSourceElements(this.sourceElements, this.trackElements);
+      (_e = this.audioDescriptionManager) == null ? void 0 : _e.initFromSourceElements(this.sourceElements, this.trackElements);
       if (!this.originalSrc) {
         this.originalSrc = src;
       }
-      rendererClass = await this._detectRendererClass(src);
+      try {
+        rendererClass = await this._detectRendererClass(src);
+      } catch (error) {
+        if (!isCurrent()) return false;
+        throw error;
+      }
+      if (!isCurrent()) return false;
       this.log(`Using ${(rendererClass == null ? void 0 : rendererClass.name) || "HTML5Renderer"} renderer`);
       const runInit = async () => {
         var _a2;
-        this.renderer = new rendererClass(this);
+        const renderer = new rendererClass(this);
+        this.renderer = renderer;
+        const ready = Promise.race([renderer.init(), superseded]);
         const initTimeout = (((_a2 = this._fallbackSources) == null ? void 0 : _a2.length) ?? 0) > 0 ? 1e4 : 0;
         if (initTimeout > 0) {
           let timer;
           await Promise.race([
-            this.renderer.init(),
+            ready,
             new Promise((_, reject) => {
               timer = setTimeout(
                 () => reject(new Error(`Renderer init timed out after ${initTimeout}ms`)),
@@ -23026,29 +23316,74 @@ ${options.integrity ?? ""}`;
             if (timer !== void 0) clearTimeout(timer);
           });
         } else {
-          await this.renderer.init();
+          await ready;
         }
-        this.syncEmbedChromeClass(this.renderer.rendererType);
+        if (!isCurrent()) return;
+        this.syncEmbedChromeClass(renderer.rendererType);
         this.invalidateTrackCache();
         rafWithTimeout(() => this.positionPlayOverlayOnMobile(), 100);
       };
       this._rendererInitInFlight = runInit();
       try {
         await this._rendererInitInFlight;
+      } catch (error) {
+        if (!isCurrent()) return false;
+        this._teardownFailedRenderer();
+        if (this._playRequestedDuringRendererInit && this._hasFallbackFor(src)) {
+          this._playRequestedDuringRendererInit = false;
+          this._resumeAfterFallback = true;
+        }
+        throw error;
       } finally {
-        this._rendererInitInFlight = null;
-        this._preservePlaybackDuringRendererInit = false;
-        if (this._playRequestedDuringRendererInit) {
+        if (this._destroyed) {
+          this._playRequestedDuringRendererInit = false;
+        }
+        if (isCurrent()) {
+          this._rendererInitInFlight = null;
+          this._preservePlaybackDuringRendererInit = false;
+        }
+        if (isCurrent() && this._playRequestedDuringRendererInit) {
           this._playRequestedDuringRendererInit = false;
           if (isIOS()) {
-            (_e = this.syncPlaybackUiFromMediaElement) == null ? void 0 : _e.call(this);
+            (_f = this.syncPlaybackUiFromMediaElement) == null ? void 0 : _f.call(this);
             if (!this.element.paused) {
-              (_f = this.hidePosterOverlay) == null ? void 0 : _f.call(this);
+              (_g = this.hidePosterOverlay) == null ? void 0 : _g.call(this);
             }
+          } else if (this._isFallingBack) {
+            this._resumeAfterFallback = true;
           } else {
             this.play();
           }
         }
+      }
+      return isCurrent();
+    }
+    /** Like {@link initializeRenderer}, but tries the remaining sources before rejecting. */
+    async initializeRendererWithFallbacks() {
+      try {
+        return await this.initializeRenderer();
+      } catch (error) {
+        if (!await this._fallbackToNextSource()) {
+          throw error;
+        }
+        return !this._destroyed;
+      }
+    }
+    /** Whether untried alternatives exist for exactly this source. */
+    _hasFallbackFor(src) {
+      var _a;
+      return Boolean(
+        src && ((_a = this._fallbackSources) == null ? void 0 : _a.length) && this._fallbackSourcesFor && this.resolveMediaSourceUrl(src) === this.resolveMediaSourceUrl(this._fallbackSourcesFor)
+      );
+    }
+    /** A renderer whose source failed must not stay behind half-initialized. */
+    _teardownFailedRenderer() {
+      const failed = this.renderer;
+      this.renderer = null;
+      try {
+        failed == null ? void 0 : failed.destroy();
+      } catch (error) {
+        this.log("Failed to destroy renderer:", error, "warn");
       }
     }
     async _detectRendererClass(src) {
@@ -23097,27 +23432,68 @@ ${options.integrity ?? ""}`;
       return negotiateMediaSources(candidatesFromTrack(track), options);
     }
     async _fallbackToNextSource() {
-      if (!this._fallbackSources || this._fallbackSources.length === 0) {
+      var _a, _b, _c;
+      if (this._destroyed) {
+        return true;
+      }
+      const next = this._hasFallbackFor(this.currentSource) ? (_a = this._fallbackSources) == null ? void 0 : _a.shift() : null;
+      if (!next) {
+        this._resumeAfterFallback = false;
         return false;
       }
-      const next = this._fallbackSources.shift();
-      if (!next) return false;
+      const generation = this._loadGeneration;
+      this._resumeAfterFallback || (this._resumeAfterFallback = !this.element.paused || this._playRequested && this.element.readyState === 0);
+      this._playRequested = false;
       this.log(`Falling back to next source: ${next.src}`);
       try {
+        const failedRendererType = (_b = this.renderer) == null ? void 0 : _b.rendererType;
         if (this.renderer && typeof this.renderer.destroy === "function") {
           this.renderer.destroy();
           this.renderer = null;
         }
         this.currentSource = next.src;
         this._pendingSource = next.src;
+        this._fallbackSourcesFor = next.src;
         this._isFallingBack = true;
-        await this.initializeRenderer();
+        this._fallbackError = null;
+        this._switchingRenderer = false;
+        this._bindFallbackSource(next.src, failedRendererType === "html5");
+        const initialized = await this.initializeRenderer();
+        if (this._destroyed || generation !== this._loadGeneration || !initialized) {
+          return true;
+        }
         this._isFallingBack = false;
+        if (this._fallbackError) {
+          this.log(`Fallback source failed: ${next.src}`, "warn");
+          return await this._fallbackToNextSource();
+        }
+        if (this._resumeAfterFallback) {
+          this._resumeAfterFallback = false;
+          void ((_c = this.renderer) == null ? void 0 : _c.play());
+        }
         return true;
       } catch {
+        if (this._destroyed || generation !== this._loadGeneration) {
+          return true;
+        }
         this.log(`Fallback source failed: ${next.src}`, "warn");
         this._isFallingBack = false;
         return this._fallbackToNextSource();
+      }
+    }
+    /** Point the media element at a fallback that it plays itself (not through MSE). */
+    _bindFallbackSource(src, failedNatively) {
+      if (classifyRendererType(src) !== "html5") {
+        return;
+      }
+      const url = this.resolveMediaSourceUrl(src);
+      const listed = Array.from(this.element.querySelectorAll("source")).some(
+        (source) => source.src === url
+      );
+      if (listed && !failedNatively) {
+        this.element.removeAttribute("src");
+      } else {
+        this.element.src = url;
       }
     }
     /**
@@ -23198,7 +23574,7 @@ ${options.integrity ?? ""}`;
         loading.setAttribute("aria-busy", "true");
         const srAnnouncer = loading.querySelector(`.${prefix}-sr-only`);
         if (srAnnouncer) {
-          srAnnouncer.textContent = i18n.t("player.buffering");
+          srAnnouncer.textContent = this.i18n.t("player.buffering");
         }
       }
       this.positionPlayOverlayOnMobile();
@@ -23258,6 +23634,7 @@ ${options.integrity ?? ""}`;
     setManagedTimeout(callback, delay) {
       const timeoutId = setTimeout(() => {
         this.timeouts.delete(timeoutId);
+        if (this._destroyed) return;
         callback();
       }, delay);
       this.timeouts.add(timeoutId);
@@ -23274,16 +23651,6 @@ ${options.integrity ?? ""}`;
       }
     }
     /**
-     * Load new media source (for playlists)
-     * @param {Object} config - Media configuration
-     * @param {string} config.src - Media source URL
-     * @param {string} config.type - Media MIME type
-     * @param {string} [config.poster] - Poster image URL
-     * @param {Array} [config.tracks] - Text tracks (captions, chapters, etc.)
-     * @param {string} [config.audioDescriptionSrc] - Audio description video URL
-     * @param {string} [config.signLanguageSrc] - Sign language video URL
-     */
-    /**
      * Check if a source URL requires an external renderer (YouTube, Vimeo, SoundCloud, HLS, DASH)
      * @param {string} src - Source URL
      * @returns {boolean}
@@ -23292,14 +23659,40 @@ ${options.integrity ?? ""}`;
       if (!src) return false;
       return classifyRendererType(src) !== "html5";
     }
+    /**
+     * Load new media source (for playlists). Errors are reported through the
+     * `error` event and `onError`; the promise never rejects.
+     * @param {Object} config - Media configuration
+     * @param {string} config.src - Media source URL
+     * @param {string} config.type - Media MIME type
+     * @param {string} [config.poster] - Poster image URL
+     * @param {Array} [config.tracks] - Text tracks (captions, chapters, etc.)
+     * @param {string} [config.audioDescriptionSrc] - Audio description video URL
+     * @param {string} [config.signLanguageSrc] - Sign language video URL
+     * @returns {Promise<boolean>} `true` when this source was loaded, `false` when
+     *   it failed, was replaced by a newer call, or the player was destroyed
+     */
     async load(config) {
-      var _a, _b, _c, _d, _e;
+      var _a, _b, _c, _d, _e, _f, _g;
+      if (this._destroyed) {
+        return false;
+      }
+      const generation = ++this._loadGeneration;
+      const isCurrent = () => !this._destroyed && generation === this._loadGeneration;
+      (_a = this._supersedeLoad) == null ? void 0 : _a.call(this);
+      const superseded = new Promise((resolve) => {
+        this._supersedeLoad = resolve;
+      });
       const retainMediaPlayback = Boolean(config.retainMediaPlayback);
       const preserveElementPlayback = retainMediaPlayback && !this.element.paused;
       this._preservePlaybackDuringRendererInit = preserveElementPlayback;
+      const forceReinit = this._isFallingBack === true || this._rendererInitInFlight !== null && !preserveElementPlayback && ((_b = this.renderer) == null ? void 0 : _b.rendererType) !== "html5";
+      this._isFallingBack = false;
+      this._resumeAfterFallback = false;
+      this._playRequested = false;
       try {
         this.log("Loading new media:", config.src);
-        (_a = this.liveStreamManager) == null ? void 0 : _a.resetForSourceChange();
+        (_c = this.liveStreamManager) == null ? void 0 : _c.resetForSourceChange();
         const nativeHls = Boolean(config.src && canPlayNativeHls());
         if (this.renderer && !preserveElementPlayback) {
           this.pause();
@@ -23423,24 +23816,25 @@ ${options.integrity ?? ""}`;
         const needsFullReinit = Boolean(
           !shouldChangeRenderer && streamingRenderer && (streamingRenderer.dash || streamingRenderer.hls && streamingRenderer.isStreaming !== false)
         );
-        if ((shouldChangeRenderer || needsFullReinit) && this.renderer) {
+        if ((shouldChangeRenderer || needsFullReinit || forceReinit) && this.renderer) {
           this.renderer.destroy();
           this.renderer = null;
           if (this.controlBar) {
             this.controlBar.removeHlsCaptionButtons(true);
           }
-          if ((_b = this.transcriptManager) == null ? void 0 : _b.isVisible) {
+          if ((_d = this.transcriptManager) == null ? void 0 : _d.isVisible) {
             this.transcriptManager.hideTranscript();
           }
         }
-        if (!this.renderer || shouldChangeRenderer || needsFullReinit) {
-          await this.initializeRenderer();
+        let initialized = true;
+        if (!this.renderer || shouldChangeRenderer || needsFullReinit || forceReinit) {
+          initialized = await this.initializeRendererWithFallbacks();
         } else {
           this.renderer.media = this.element;
           const sourceChanged = Boolean(config.src && config.src !== this.currentSource);
           if (sourceChanged && isExternalRenderer && typeof this.renderer.loadSource === "function") {
             this.currentSource = config.src;
-            await this.renderer.loadSource(config.src);
+            await Promise.race([this.renderer.loadSource(config.src), superseded]);
           } else if (this.options.deferLoad) {
             try {
               this.element.preload = this.options.preload || "metadata";
@@ -23477,12 +23871,17 @@ ${options.integrity ?? ""}`;
             this._pendingSource = config.src;
             this.renderer.destroy();
             this.renderer = null;
-            await this.initializeRenderer();
+            initialized = await this.initializeRendererWithFallbacks();
           }
         }
+        if (!isCurrent()) return false;
+        if (initialized === false) {
+          this._switchingRenderer = false;
+          return false;
+        }
         if (isExternalRenderer) {
-          setTimeout(() => {
-            this._switchingRenderer = false;
+          this.setManagedTimeout(() => {
+            if (isCurrent()) this._switchingRenderer = false;
           }, 500);
         } else {
           this._switchingRenderer = false;
@@ -23492,7 +23891,7 @@ ${options.integrity ?? ""}`;
             this.captionManager.disable();
             this.captionManager.tracks = [];
           }
-          if ((_c = this.transcriptManager) == null ? void 0 : _c.isVisible) {
+          if ((_e = this.transcriptManager) == null ? void 0 : _e.isVisible) {
             this.transcriptManager.hideTranscript();
           }
         } else {
@@ -23505,6 +23904,7 @@ ${options.integrity ?? ""}`;
             this.transcriptManager.destroy();
             this.transcriptManager = null;
             const newManager = await this.ensureTranscriptManager();
+            if (!isCurrent()) return false;
             if (wasTranscriptVisible && this.controlBar && this.controlBar.hasCaptionTracks()) {
               newManager == null ? void 0 : newManager.showTranscript();
             }
@@ -23514,23 +23914,33 @@ ${options.integrity ?? ""}`;
           }
         }
         if (wasSignLanguageEnabled && this.signLanguageSrc) {
-          setTimeout(() => {
-            void this.enableSignLanguage();
+          this.setManagedTimeout(() => {
+            if (isCurrent()) void this.enableSignLanguage();
           }, 150);
         }
         if (wasAudioDescriptionEnabled && this.audioDescriptionSrc) {
-          setTimeout(() => {
-            void this.enableAudioDescription();
+          this.setManagedTimeout(() => {
+            if (isCurrent()) void this.enableAudioDescription();
           }, 150);
         }
         this.emit("sourcechange", config);
+        if (!isCurrent()) return false;
         this.syncPlaybackUiFromMediaElement();
         this.log("Media loaded successfully");
-      } catch (error) {
-        this.handleError(error);
-      } finally {
         this._preservePlaybackDuringRendererInit = false;
-        (_e = (_d = this.playlistManager) == null ? void 0 : _d.tryConsumePendingUserPlay) == null ? void 0 : _e.call(_d);
+        (_g = (_f = this.playlistManager) == null ? void 0 : _f.tryConsumePendingUserPlay) == null ? void 0 : _g.call(_f);
+        return isCurrent();
+      } catch (error) {
+        if (!isCurrent()) return false;
+        this._teardownFailedRenderer();
+        this._switchingRenderer = false;
+        this._preservePlaybackDuringRendererInit = false;
+        this.handleError(error);
+        return false;
+      } finally {
+        if (isCurrent()) {
+          this._preservePlaybackDuringRendererInit = false;
+        }
       }
     }
     /**
@@ -23603,11 +24013,11 @@ ${options.integrity ?? ""}`;
       if (playing) {
         overlayNode.style.opacity = "0";
         overlayNode.style.pointerEvents = "none";
-        (_a = this.playButtonOverlayButton) == null ? void 0 : _a.setAttribute("aria-label", i18n.t("player.pause"));
+        (_a = this.playButtonOverlayButton) == null ? void 0 : _a.setAttribute("aria-label", this.i18n.t("player.pause"));
       } else if (!ended) {
         overlayNode.style.opacity = "1";
         overlayNode.style.pointerEvents = "auto";
-        (_b = this.playButtonOverlayButton) == null ? void 0 : _b.setAttribute("aria-label", i18n.t("player.play"));
+        (_b = this.playButtonOverlayButton) == null ? void 0 : _b.setAttribute("aria-label", this.i18n.t("player.play"));
       }
     }
     syncPlaybackUiFromMediaElement() {
@@ -23987,6 +24397,8 @@ ${options.integrity ?? ""}`;
       }
     }
     pause() {
+      this._resumeAfterFallback = false;
+      this._playRequested = false;
       if (this.renderer) {
         this.renderer.pause();
       }
@@ -24435,7 +24847,7 @@ ${options.integrity ?? ""}`;
     async toggleAudioDescription() {
       var _a, _b, _c;
       if (this.options.requirePlaybackForAccessibilityToggles && !this.renderer && ((_b = (_a = this.playlistManager) == null ? void 0 : _a.tracks) == null ? void 0 : _b.length)) {
-        this.showNotice(i18n.t("player.startPlaybackForAudioDescription"));
+        this.showNotice(this.i18n.t("player.startPlaybackForAudioDescription"));
         return;
       }
       const manager = await this.ensureAudioDescriptionManager();
@@ -24461,7 +24873,7 @@ ${options.integrity ?? ""}`;
     async toggleSignLanguage() {
       var _a, _b, _c;
       if (this.options.requirePlaybackForAccessibilityToggles && !this.renderer && ((_b = (_a = this.playlistManager) == null ? void 0 : _a.tracks) == null ? void 0 : _b.length)) {
-        this.showNotice(i18n.t("player.startPlaybackForSignLanguage"));
+        this.showNotice(this.i18n.t("player.startPlaybackForSignLanguage"));
         return;
       }
       const manager = await this.ensureSignLanguageManager();
@@ -24562,8 +24974,15 @@ ${options.integrity ?? ""}`;
     isFullscreen() {
       return this.state.fullscreen;
     }
-    handleError(error) {
+    /**
+     * @param source Renderer whose own source failed. Such an error is certain to
+     *   belong to the current source, so it is handled during a source switch too.
+     */
+    handleError(error, source) {
       var _a, _b;
+      if (this._destroyed || source && source !== this.renderer) {
+        return;
+      }
       const mediaEl = this.element instanceof HTMLMediaElement ? this.element : null;
       const detail = formatUnknownForLog(error, mediaEl);
       const MediaErrorCtor = typeof globalThis.MediaError !== "undefined" ? globalThis.MediaError : null;
@@ -24572,14 +24991,19 @@ ${options.integrity ?? ""}`;
         this.log(`Media error (aborted, ignored): ${detail}`, "debug");
         return;
       }
-      if (this._switchingRenderer || this._isFallingBack || this._preservePlaybackDuringRendererInit) {
+      if (this._isFallingBack) {
+        this._fallbackError ?? (this._fallbackError = error);
+        this.log(`Error while a fallback source starts: ${detail}`, "debug");
+        return;
+      }
+      if (!source && (this._switchingRenderer || this._preservePlaybackDuringRendererInit)) {
         this.log(`Suppressing error during renderer switch: ${detail}`, "debug");
         return;
       }
-      if (this._fallbackSources && this._fallbackSources.length > 0) {
+      if (this._hasFallbackFor(this.currentSource)) {
         this.log(`Renderer error, attempting fallback: ${detail}`, "warn");
         void this._fallbackToNextSource().then((success) => {
-          if (!success) {
+          if (!success && !this._destroyed) {
             this.log("All fallback sources exhausted", "error");
             this.emit("error", error);
             if (this.options.onError) {
@@ -24655,8 +25079,14 @@ ${options.integrity ?? ""}`;
     // every manager we own, and finally removes this instance from the
     // global `Player.instances` registry.
     destroy() {
-      var _a, _b;
+      var _a, _b, _c, _d;
+      if (this._destroyed) {
+        return;
+      }
       this.log("Destroying player");
+      this._destroyed = true;
+      (_a = this._supersedeRendererInit) == null ? void 0 : _a.call(this);
+      (_b = this._supersedeLoad) == null ? void 0 : _b.call(this);
       if (this.debugOverlay) {
         this.debugOverlay.destroy();
         this.debugOverlay = null;
@@ -24668,6 +25098,7 @@ ${options.integrity ?? ""}`;
       }
       if (this.renderer) {
         this.renderer.destroy();
+        this.renderer = null;
       }
       if (this.controlBar) {
         this.controlBar.destroy();
@@ -24754,7 +25185,7 @@ ${options.integrity ?? ""}`;
         this.loadingOverlayElement.remove();
         this.loadingOverlayElement = null;
       }
-      (_a = this.responsiveManager) == null ? void 0 : _a.cleanup();
+      (_c = this.responsiveManager) == null ? void 0 : _c.cleanup();
       if (this.pseudoFullscreen && this.state.fullscreen) {
         try {
           this.pseudoFullscreen.disable();
@@ -24773,7 +25204,7 @@ ${options.integrity ?? ""}`;
         }
         this.metadataCueChangeHandler = null;
       }
-      (_b = this.metadataAlertsManager) == null ? void 0 : _b.cleanup();
+      (_d = this.metadataAlertsManager) == null ? void 0 : _d.cleanup();
       const idx = _Player.instances.indexOf(this);
       if (idx >= 0) {
         _Player.instances.splice(idx, 1);
@@ -24853,8 +25284,8 @@ ${options.integrity ?? ""}`;
   // src/features/PlaylistManager.ts
   init_DOMUtils();
   init_Icons();
-  init_i18n();
   init_TimeUtils();
+  init_RegionLabel();
   init_UrlSafe();
   init_PerformanceUtils();
   var playlistInstanceCounter = 0;
@@ -24885,6 +25316,8 @@ ${options.integrity ?? ""}`;
       __publicField(this, "_pendingUserPlay", false);
       /** Supersedes in-flight {@link loadTrack} / {@link play} when the user picks another track. */
       __publicField(this, "_trackLoadGeneration", 0);
+      /** Running {@link Player.load} calls; their errors are handled by the caller. */
+      __publicField(this, "_playerLoadsInFlight", 0);
       /** Prefetch track 0 (src + renderer) before the first user tap. */
       __publicField(this, "_trackPreparePromise", null);
       /** iOS: caption/chapter <track> nodes are attached after the media resource loads. */
@@ -24953,6 +25386,8 @@ ${options.integrity ?? ""}`;
      * Recreate the player with the appropriate element type for the track
      * @param {Object} track - Track to load
      * @param {boolean} autoPlay - Whether to auto-play after creation
+     * @returns {Promise<boolean>} `false` when the track could not be loaded or
+     *   another track replaced it in the meantime
      */
     async recreatePlayerForTrack(track, autoPlay = false) {
       var _a, _b, _c;
@@ -24960,6 +25395,7 @@ ${options.integrity ?? ""}`;
         console.warn("VidPly Playlist: Cannot recreate player - missing hostElement or PlayerClass");
         return false;
       }
+      const loadGeneration = this._trackLoadGeneration;
       const mediaType = this.getTrackMediaType(track);
       const elementType = mediaType === "audio" ? "audio" : "video";
       const wasVisible = this.isPanelVisible;
@@ -25028,7 +25464,9 @@ ${options.integrity ?? ""}`;
         signLanguageSrc: track.signLanguageSrc || null,
         signLanguageMediaSources: track.signLanguageMediaSources || []
       });
-      this.player = new this.PlayerClass(mediaElement, playerOptions);
+      const player = new this.PlayerClass(mediaElement, playerOptions);
+      this.player = player;
+      this.hostElement._vidplyPlayer = player;
       this.player.playlistManager = this;
       await new Promise((resolve) => {
         var _a2;
@@ -25045,16 +25483,21 @@ ${options.integrity ?? ""}`;
         this.player.once("ready", done);
         this.setManagedTimeout(done, 5e3);
       });
+      if (this.player !== player || player.isDestroyed) {
+        return false;
+      }
       this.player.on("ended", this.handleTrackEnd);
       this.player.on("error", this.handleTrackError);
       if (this.player.container) {
         if (this.trackInfoView) {
+          this.trackInfoView.i18n = this.player.i18n;
           this.player.container.appendChild(this.trackInfoView.element);
         }
         if (this.navigationFeedback) {
           this.player.container.appendChild(this.navigationFeedback);
         }
         if (this.playlistPanel) {
+          this.labelPlaylistPanel();
           this.player.container.appendChild(this.playlistPanel);
         }
       }
@@ -25073,6 +25516,9 @@ ${options.integrity ?? ""}`;
       if (this.playlistPanel) {
         this.playlistPanel.style.display = wasVisible ? "" : "none";
       }
+      if (loadGeneration !== this._trackLoadGeneration) {
+        return false;
+      }
       const loadConfig = {
         src: track.src ?? "",
         type: track.type,
@@ -25082,18 +25528,35 @@ ${options.integrity ?? ""}`;
         signLanguageSrc: track.signLanguageSrc || null,
         signLanguageMediaSources: track.signLanguageMediaSources || []
       };
-      await this.player.load({
-        ...loadConfig
-      });
-      if (autoPlay && !isIOS()) {
-        void ((_c = this.player.renderer) == null ? void 0 : _c.play());
-      }
-      if (this.hostElement) {
-        this.hostElement._vidplyPlayer = this.player;
+      const loaded = await this.loadIntoPlayer(loadConfig);
+      if (loadGeneration !== this._trackLoadGeneration || this.player !== player) {
+        return false;
       }
       this.updateTrackInfo(track);
       this.finalizeTrackArtworkForTrack(track);
+      if (!loaded) {
+        return false;
+      }
+      if (autoPlay && !isIOS()) {
+        void ((_c = this.player.renderer) == null ? void 0 : _c.play());
+      }
       return true;
+    }
+    /** Run {@link Player.load} on the current player; `false` when it did not succeed. */
+    async loadIntoPlayer(config) {
+      this._playerLoadsInFlight += 1;
+      try {
+        return await this.player.load(config) !== false;
+      } finally {
+        this._playerLoadsInFlight -= 1;
+      }
+    }
+    /** The current track could not be loaded: unlock the playlist, start nothing. */
+    handleTrackLoadFailure() {
+      var _a, _b;
+      this.isChangingTrack = false;
+      this._pendingUserPlay = false;
+      (_b = (_a = this.player).syncPlaybackUiFromMediaElement) == null ? void 0 : _b.call(_a);
     }
     init() {
       this.player.on("ended", this.handleTrackEnd);
@@ -25358,13 +25821,7 @@ ${options.integrity ?? ""}`;
       if (!track) {
         return false;
       }
-      const playback = this.resolveTrackPlaybackSource(track, {
-        preferNativeElement: isIOS()
-      });
-      if (!playback.src) {
-        return false;
-      }
-      if (!this.canPlayTrackWithoutReload(playback.src)) {
+      if (!candidatesFromTrack(track).some(({ src }) => this.canPlayTrackWithoutReload(src))) {
         return false;
       }
       const media = this.player.element;
@@ -25418,6 +25875,7 @@ ${options.integrity ?? ""}`;
         src: s.src,
         type: s.type ?? ""
       })) : [];
+      this.player._fallbackSourcesFor = negotiated.src;
       return { src: negotiated.src, type: (match == null ? void 0 : match.type) ?? track.type };
     }
     /** True when Safari can drive this URL via a plain `src` on the media element. */
@@ -25578,6 +26036,9 @@ ${options.integrity ?? ""}`;
       var _a, _b;
       if (isIOS()) {
         this.ensureInlineVideoPlaybackAttributes();
+        const finishInitUi = (initialized) => {
+          if (initialized !== false) finishUi();
+        };
         const finishUi = () => {
           this.player.endPreservedPlaybackDuringRendererInit();
           this.completeNativeGesturePlayUi(index, track);
@@ -25609,7 +26070,7 @@ ${options.integrity ?? ""}`;
             abortGesturePlay();
             return;
           }
-          void this.player.initializeRenderer().then(finishUi).catch(abortGesturePlay);
+          void this.player.initializeRenderer().then(finishInitUi).catch(abortGesturePlay);
           return;
         }
         const needsRendererSwap = Boolean(this.player.renderer) && this.player.shouldChangeRenderer(srcToLoad);
@@ -25625,7 +26086,7 @@ ${options.integrity ?? ""}`;
             abortGesturePlay();
             return;
           }
-          void this.player.initializeRenderer().then(finishUi).catch(abortGesturePlay);
+          void this.player.initializeRenderer().then(finishInitUi).catch(abortGesturePlay);
           return;
         }
         if (this.player.isRendererInitializing()) {
@@ -25768,7 +26229,7 @@ ${options.integrity ?? ""}`;
         return;
       }
       if (failed) {
-        this.isChangingTrack = false;
+        this.handleTrackLoadFailure();
         return;
       }
       this.updateTrackInfo(track);
@@ -25868,8 +26329,15 @@ ${options.integrity ?? ""}`;
         const newElementType = newMediaType === "audio" || newMediaType === "soundcloud" ? "audio" : "video";
         if (currentMediaType !== newElementType) {
           this.isChangingTrack = true;
-          await this.recreatePlayerForTrack(track, false);
+          const recreated = await this.recreatePlayerForTrack(track, false);
+          if (loadGeneration !== this._trackLoadGeneration) {
+            return;
+          }
           this.selectTrack(index);
+          if (recreated === false) {
+            this.handleTrackLoadFailure();
+            return;
+          }
           this.player.emit("playlisttrackchange", {
             index,
             item: track,
@@ -25885,7 +26353,7 @@ ${options.integrity ?? ""}`;
       }
       try {
         const playback = this.resolveTrackPlaybackSource(track);
-        await this.player.load({
+        const loaded = await this.loadIntoPlayer({
           src: playback.src || track.src || "",
           type: playback.type ?? track.type,
           poster: track.poster,
@@ -25898,13 +26366,16 @@ ${options.integrity ?? ""}`;
         if (loadGeneration !== this._trackLoadGeneration) {
           return;
         }
+        if (!loaded) {
+          this.handleTrackLoadFailure();
+          return;
+        }
         if (!isIOS() && ((_b = (_a = this.player) == null ? void 0 : _a.options) == null ? void 0 : _b.deferLoad) && typeof this.player.ensureLoaded === "function") {
           this.player.ensureLoaded();
         }
       } catch {
         if (loadGeneration === this._trackLoadGeneration) {
-          this.isChangingTrack = false;
-          this.fulfillPendingUserPlay();
+          this.handleTrackLoadFailure();
         }
         return;
       }
@@ -26043,10 +26514,17 @@ ${options.integrity ?? ""}`;
         const newMediaType = this.getTrackMediaType(track);
         const newElementType = newMediaType === "audio" || newMediaType === "soundcloud" ? "audio" : "video";
         if (currentMediaType !== newElementType) {
-          await this.recreatePlayerForTrack(track, false);
+          const recreated = await this.recreatePlayerForTrack(track, false);
+          if (loadGeneration !== this._trackLoadGeneration) {
+            return;
+          }
           this.updateTrackInfo(track);
           this.updatePlaylistUI();
           this.refreshDownloadButton();
+          if (recreated === false) {
+            this.handleTrackLoadFailure();
+            return;
+          }
           this.player.emit("playlisttrackchange", {
             index,
             item: track,
@@ -26086,15 +26564,12 @@ ${options.integrity ?? ""}`;
         signLanguageSources: track.signLanguageSources || {},
         signLanguageMediaSources: track.signLanguageMediaSources || []
       };
+      let loaded = false;
       try {
-        await this.player.load(loadConfig);
+        loaded = await this.loadIntoPlayer(loadConfig);
       } catch {
-        if (loadGeneration === this._trackLoadGeneration) {
-          this.isChangingTrack = false;
-        }
-        return;
       }
-      this.finishPlayAfterLoad(loadGeneration, index, track, false);
+      this.finishPlayAfterLoad(loadGeneration, index, track, !loaded);
     }
     /**
      * Play next track
@@ -26152,7 +26627,7 @@ ${options.integrity ?? ""}`;
       if (currentTrack && currentTrack.src && this.isExternalRendererUrl(currentTrack.src)) {
         return;
       }
-      if (this.isChangingTrack) {
+      if (this.isChangingTrack || this._playerLoadsInFlight > 0) {
         return;
       }
       console.error("VidPly Playlist: Track error", e);
@@ -26201,11 +26676,11 @@ ${options.integrity ?? ""}`;
         const trackDuration = effectiveDuration ? TimeUtils.formatTime(effectiveDuration) : "";
         const durationBadge = item.querySelector(".vidply-playlist-duration-badge");
         if (durationBadge) {
-          durationBadge.textContent = trackDuration;
+          durationBadge.dataset.duration = trackDuration;
         }
         const inlineDuration = item.querySelector(".vidply-playlist-item-duration");
         if (inlineDuration) {
-          inlineDuration.textContent = trackDuration;
+          inlineDuration.dataset.duration = trackDuration;
         }
       });
     }
@@ -26262,7 +26737,7 @@ ${options.integrity ?? ""}`;
         console.warn("VidPly Playlist: No container found");
         return;
       }
-      this.trackInfoView = new TrackInfoView(this.player.options.classPrefix);
+      this.trackInfoView = new TrackInfoView(this.player.i18n, this.player.options.classPrefix);
       this.trackInfoView.mount(this.container);
       this.navigationFeedback = DOMUtils.createElement("div", {
         className: "vidply-sr-only",
@@ -26278,10 +26753,10 @@ ${options.integrity ?? ""}`;
         attributes: {
           id: `${this.uniqueId}-panel`,
           role: "region",
-          "aria-label": i18n.t("playlist.title"),
-          "aria-labelledby": `${this.uniqueId}-heading`
+          "aria-label": this.player.i18n.t("playlist.title")
         }
       });
+      this.labelPlaylistPanel();
       this.playlistPanel.style.display = this.isPanelVisible ? "none" : "none";
       this.container.appendChild(this.playlistPanel);
       this.applyPanelPositionClass();
@@ -26529,6 +27004,23 @@ ${options.integrity ?? ""}`;
       }
     }
     /**
+     * The panel is a landmark, so its name must be unique on the page: the heading
+     * names it for the first player, a numbered label for every further one.
+     */
+    labelPlaylistPanel() {
+      const panel = this.playlistPanel;
+      if (!panel) return;
+      panel.setAttribute(
+        "aria-label",
+        numberedRegionLabel(this.player, this.player.i18n.t("playlist.title"))
+      );
+      if (this.player.instanceId > 1) {
+        panel.removeAttribute("aria-labelledby");
+      } else {
+        panel.setAttribute("aria-labelledby", `${this.uniqueId}-heading`);
+      }
+    }
+    /**
      * Render playlist
      */
     renderPlaylist() {
@@ -26540,7 +27032,7 @@ ${options.integrity ?? ""}`;
           id: `${this.uniqueId}-heading`
         }
       });
-      header.textContent = `${i18n.t("playlist.title")} (${this.tracks.length})`;
+      header.textContent = `${this.player.i18n.t("playlist.title")} (${this.tracks.length})`;
       this.playlistPanel.appendChild(header);
       const instructions = DOMUtils.createElement("div", {
         className: "vidply-sr-only",
@@ -26548,7 +27040,7 @@ ${options.integrity ?? ""}`;
           id: `${this.uniqueId}-keyboard-instructions`
         }
       });
-      instructions.textContent = i18n.t("playlist.keyboardInstructions");
+      instructions.textContent = this.player.i18n.t("playlist.keyboardInstructions");
       this.playlistPanel.appendChild(instructions);
       const list = DOMUtils.createElement("ul", {
         className: "vidply-playlist-list",
@@ -26572,20 +27064,11 @@ ${options.integrity ?? ""}`;
      * Create playlist item element
      */
     createPlaylistItem(track, index) {
-      const trackTitle = track.title || i18n.t("playlist.trackUntitled", { number: index + 1 });
-      const trackArtist = track.artist ? i18n.t("playlist.by") + track.artist : "";
+      const trackTitle = track.title || this.player.i18n.t("playlist.trackUntitled", { number: index + 1 });
       const effectiveDuration = this.getEffectiveDuration(track);
       const trackDuration = effectiveDuration ? TimeUtils.formatTime(effectiveDuration) : "";
-      const trackDurationReadable = effectiveDuration ? TimeUtils.formatDuration(effectiveDuration) : "";
       const isActive = index === this.currentIndex;
       const trackDate = typeof track.date === "string" ? track.date : "";
-      let ariaLabel = `${trackTitle}${trackArtist}`;
-      if (trackDate) {
-        ariaLabel += `. ${trackDate}`;
-      }
-      if (trackDurationReadable) {
-        ariaLabel += `. ${trackDurationReadable}`;
-      }
       const item = DOMUtils.createElement("li", {
         className: isActive ? "vidply-playlist-item vidply-playlist-item-active" : "vidply-playlist-item",
         attributes: {
@@ -26599,7 +27082,7 @@ ${options.integrity ?? ""}`;
           type: "button",
           role: "option",
           tabIndex: index === 0 ? "0" : "-1",
-          "aria-label": ariaLabel,
+          "aria-label": this.getPlaylistItemLabel(track, index),
           "aria-posinset": String(index + 1),
           "aria-setsize": String(this.tracks.length),
           "aria-selected": isActive ? "true" : "false"
@@ -26631,7 +27114,7 @@ ${options.integrity ?? ""}`;
         const durationBadge = DOMUtils.createElement("span", {
           className: "vidply-playlist-duration-badge"
         });
-        durationBadge.textContent = trackDuration;
+        durationBadge.dataset.duration = trackDuration;
         thumbnailContainer.appendChild(durationBadge);
       }
       button.appendChild(thumbnailContainer);
@@ -26653,7 +27136,7 @@ ${options.integrity ?? ""}`;
         const inlineDuration = DOMUtils.createElement("span", {
           className: "vidply-playlist-item-duration"
         });
-        inlineDuration.textContent = trackDuration;
+        inlineDuration.dataset.duration = trackDuration;
         titleRow.appendChild(inlineDuration);
       }
       info.appendChild(titleRow);
@@ -26662,21 +27145,21 @@ ${options.integrity ?? ""}`;
           className: "vidply-playlist-item-artist"
         });
         artist.textContent = track.artist;
-        info.appendChild(artist);
+        info.append(" ", artist);
       }
       if (trackDate) {
         const date = DOMUtils.createElement("span", {
           className: "vidply-playlist-item-date"
         });
         date.textContent = trackDate;
-        info.appendChild(date);
+        info.append(" ", date);
       }
       if (track.description) {
         const description = DOMUtils.createElement("span", {
           className: "vidply-playlist-item-description"
         });
         description.textContent = track.description;
-        info.appendChild(description);
+        info.append(" ", description);
       }
       button.appendChild(info);
       const playIcon = createIconElement("play");
@@ -26700,6 +27183,21 @@ ${options.integrity ?? ""}`;
       });
       item.appendChild(button);
       return item;
+    }
+    /**
+     * Accessible name of a playlist row: its visible texts unchanged and in visual
+     * order, so speech input can use them (WCAG 2.5.3), then the spoken duration.
+     * Not taken from the content, because small fullscreen players hide the text.
+     */
+    getPlaylistItemLabel(track, index) {
+      const duration = this.getEffectiveDuration(track);
+      return [
+        track.title || this.player.i18n.t("playlist.trackUntitled", { number: index + 1 }),
+        track.artist,
+        track.date,
+        track.description,
+        duration ? TimeUtils.formatDuration(duration, this.player.i18n) : ""
+      ].filter((text) => typeof text === "string" && text.trim() !== "").map((text) => text.trim()).reduce((label, text) => `${label}${/[.!?…。！？]$/.test(label) ? "" : "."} ${text}`);
     }
     /**
      * Handle keyboard navigation in playlist items
@@ -26736,7 +27234,7 @@ ${options.integrity ?? ""}`;
           if (index < buttons.length - 1) {
             newIndex = index + 1;
           } else {
-            announcement = i18n.t("playlist.endOfPlaylist", {
+            announcement = this.player.i18n.t("playlist.endOfPlaylist", {
               current: buttons.length,
               total: buttons.length
             });
@@ -26748,7 +27246,9 @@ ${options.integrity ?? ""}`;
           if (index > 0) {
             newIndex = index - 1;
           } else {
-            announcement = i18n.t("playlist.beginningOfPlaylist", { total: buttons.length });
+            announcement = this.player.i18n.t("playlist.beginningOfPlaylist", {
+              total: buttons.length
+            });
           }
           break;
         case "PageDown":
@@ -26756,7 +27256,7 @@ ${options.integrity ?? ""}`;
           e.stopPropagation();
           newIndex = Math.min(index + 5, buttons.length - 1);
           if (newIndex === buttons.length - 1 && index !== newIndex) {
-            announcement = i18n.t("playlist.jumpedToLastTrack", {
+            announcement = this.player.i18n.t("playlist.jumpedToLastTrack", {
               current: newIndex + 1,
               total: buttons.length
             });
@@ -26767,7 +27267,9 @@ ${options.integrity ?? ""}`;
           e.stopPropagation();
           newIndex = Math.max(index - 5, 0);
           if (newIndex === 0 && index !== newIndex) {
-            announcement = i18n.t("playlist.jumpedToFirstTrack", { total: buttons.length });
+            announcement = this.player.i18n.t("playlist.jumpedToFirstTrack", {
+              total: buttons.length
+            });
           }
           break;
         case "Home":
@@ -26775,7 +27277,7 @@ ${options.integrity ?? ""}`;
           e.stopPropagation();
           newIndex = 0;
           if (index !== 0) {
-            announcement = i18n.t("playlist.firstTrack", { total: buttons.length });
+            announcement = this.player.i18n.t("playlist.firstTrack", { total: buttons.length });
           }
           break;
         case "End":
@@ -26783,7 +27285,7 @@ ${options.integrity ?? ""}`;
           e.stopPropagation();
           newIndex = buttons.length - 1;
           if (index !== buttons.length - 1) {
-            announcement = i18n.t("playlist.lastTrack", {
+            announcement = this.player.i18n.t("playlist.lastTrack", {
               current: buttons.length,
               total: buttons.length
             });
@@ -26824,31 +27326,18 @@ ${options.integrity ?? ""}`;
         if (!button) return;
         const track = this.tracks[index];
         if (!track) return;
-        const trackTitle = track.title || i18n.t("playlist.trackUntitled", { number: index + 1 });
-        const trackArtist = track.artist ? i18n.t("playlist.by") + track.artist : "";
-        const effectiveDuration = this.getEffectiveDuration(track);
-        const trackDurationReadable = effectiveDuration ? TimeUtils.formatDuration(effectiveDuration) : "";
+        button.setAttribute("aria-label", this.getPlaylistItemLabel(track, index));
         if (index === this.currentIndex) {
           item.classList.add("vidply-playlist-item-active");
           button.setAttribute("aria-current", "true");
           button.setAttribute("aria-selected", "true");
           button.setAttribute("tabIndex", "0");
-          let ariaLabel = `${trackTitle}${trackArtist}`;
-          if (trackDurationReadable) {
-            ariaLabel += `. ${trackDurationReadable}`;
-          }
-          button.setAttribute("aria-label", ariaLabel);
           scrollIntoViewWithinScrollParent(item);
         } else {
           item.classList.remove("vidply-playlist-item-active");
           button.removeAttribute("aria-current");
           button.setAttribute("aria-selected", "false");
           button.setAttribute("tabIndex", "-1");
-          let ariaLabel = `${trackTitle}${trackArtist}`;
-          if (trackDurationReadable) {
-            ariaLabel += `. ${trackDurationReadable}`;
-          }
-          button.setAttribute("aria-label", ariaLabel);
         }
       });
     }
@@ -27017,6 +27506,7 @@ ${options.integrity ?? ""}`;
       return id;
     }
     destroy() {
+      this._trackLoadGeneration += 1;
       this._timers.forEach((id) => clearTimeout(id));
       this._timers.clear();
       this.player.off("ended", this.handleTrackEnd);

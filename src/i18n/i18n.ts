@@ -31,6 +31,25 @@ function deepSanitizeTranslations(input: unknown): TranslationData {
   return deepSanitize<TranslationData>(input);
 }
 
+/** Fill `{placeholder}` tokens in a translated template. */
+function interpolate(template: string, replacements: Record<string, string | number>): string {
+  let result = template;
+  for (const [placeholder, replacement] of Object.entries(replacements)) {
+    if (isForbiddenKey(placeholder)) continue;
+    const safe = escapeRegExp(placeholder);
+    // Function-form replacement so `$`-sequences in the replacement value
+    // (e.g. `$&`, `$1`, `$$`) are inserted literally rather than being
+    // interpreted as String.prototype.replace special patterns.
+    const value = String(replacement);
+    result = result.replace(new RegExp(`\\{${safe}\\}`, 'g'), () => value);
+  }
+  return result;
+}
+
+/**
+ * Shared store of loaded translations. Every player translates through its own
+ * {@link Translator}, so players on one page can use different languages.
+ */
 class I18n {
   currentLanguage: string;
   translations: Record<string, TranslationData>;
@@ -95,8 +114,13 @@ class I18n {
   }
 
   t(key: string, replacements: Record<string, string | number> = {}): string {
+    return this.translate(this.currentLanguage, key, replacements);
+  }
+
+  /** Look up `key` in `lang` with English as fallback; returns the key when unknown. */
+  translate(lang: string, key: string, replacements: Record<string, string | number> = {}): string {
     const keys = key.split('.');
-    let value: unknown = this.translations[this.currentLanguage];
+    let value: unknown = this.translations[lang];
 
     for (const k of keys) {
       if (value && typeof value === 'object' && k in (value as Record<string, unknown>)) {
@@ -118,21 +142,7 @@ class I18n {
       }
     }
 
-    if (typeof value === 'string') {
-      let result = value;
-      for (const [placeholder, replacement] of Object.entries(replacements)) {
-        if (isForbiddenKey(placeholder)) continue;
-        const safe = escapeRegExp(placeholder);
-        // Function-form replacement so `$`-sequences in the replacement value
-        // (e.g. `$&`, `$1`, `$$`) are inserted literally rather than being
-        // interpreted as String.prototype.replace special patterns.
-        const value = String(replacement);
-        result = result.replace(new RegExp(`\\{${safe}\\}`, 'g'), () => value);
-      }
-      return result;
-    }
-
-    return typeof value === 'string' ? value : key;
+    return typeof value === 'string' ? interpolate(value, replacements) : key;
   }
 
   addTranslation(lang: string, newTranslations: TranslationData): void {
@@ -240,3 +250,45 @@ class I18n {
 }
 
 export const i18n = new I18n();
+
+/**
+ * Translations for one player: its own language and label overrides on top of
+ * the shared store.
+ */
+export class Translator {
+  private language = 'en';
+  private readonly overrides: Map<string, string>;
+
+  /**
+   * @param overrides Custom labels by full key (`player.play`) or by short key
+   *   (`play`, meaning `player.play`). Non-string values are ignored.
+   */
+  constructor(overrides: unknown = {}) {
+    this.overrides = new Map();
+    if (!overrides || typeof overrides !== 'object') return;
+    for (const [key, value] of Object.entries(overrides)) {
+      if (typeof value !== 'string') continue;
+      this.overrides.set(key.includes('.') ? key : `player.${key}`, value);
+    }
+  }
+
+  setLanguage(lang: string): void {
+    if (i18n.translations[lang]) {
+      this.language = lang;
+    } else {
+      console.warn(`Language "${lang}" not found, falling back to English`);
+      this.language = 'en';
+    }
+  }
+
+  getLanguage(): string {
+    return this.language;
+  }
+
+  t(key: string, replacements: Record<string, string | number> = {}): string {
+    const override = this.overrides.get(key);
+    return override === undefined
+      ? i18n.translate(this.language, key, replacements)
+      : interpolate(override, replacements);
+  }
+}
